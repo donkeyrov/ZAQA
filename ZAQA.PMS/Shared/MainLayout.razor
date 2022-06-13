@@ -4,7 +4,7 @@
 
 <div class="page">
     <div class="sidebar">
-        <NavMenu />
+         <NavMenu />
     </div>
 
     <main>
@@ -17,3 +17,12 @@
         </article>
     </main>
 </div>
+
+@code{
+    SfSidebar sidebarObj;
+    public bool SidebarToggle = false;
+    public void Close()
+    {
+        SidebarToggle = false;
+    }
+}
