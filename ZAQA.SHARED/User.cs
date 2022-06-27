@@ -1,12 +1,50 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace ZAQA.SHARED
 {
+    [Index(nameof(Username), IsUnique = true)]
     public class User
     {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int UserId { get; set; }
+        [Required]
+        [MinLength(5)]
+        [MaxLength(20)]
+        public string Username { get; set; }
+        [Required]
+        [MinLength(6)]
+        [DataType(DataType.Password)]
+        public string Password { get; set; }
+        [Required]
+        public string ManNUmber { get; set; }
+        public int DepartmentId { get; set; }
+        [Required]
+        public int SectionId { get; set; }
+        [Required]
+        public int EmployeeTypeId { get; set; }
+        [Required]
+        public int JobGradeId { get; set; }
+
+        [DefaultValue(false)]
+        public bool UseAD { get; set; }
+        [DefaultValue(true)]
+        public bool Active { get; set; }
+        [DataType(DataType.Date)]
+        public DateTime StartWorkDate { get; set; }
+        [DataType(DataType.Date)]
+        public DateTime EndWorkDate { get; set; }
+        public int? PersonDetailsId { get; set; }
+        public DateTime DateCreated { get; set; }
+        public string CreatedBy { get; set; }
+        
     }
 }
