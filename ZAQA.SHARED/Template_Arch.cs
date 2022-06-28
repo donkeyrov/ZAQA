@@ -8,5 +8,16 @@ namespace ZAQA.SHARED
 {
     public class Template_Arch
     {
+        public int TemplateId { get; set; }
+
+        public string Name { get; set; }
+
+        public string Description { get; set; }
+        
+        public bool Supervisor { get; set; }
+
+        public string CreatedBy { get; set; }
+
+        public DateTime CreatedDate { get; set; }
     }
 }

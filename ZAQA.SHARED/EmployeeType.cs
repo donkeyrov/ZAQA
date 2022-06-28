@@ -18,6 +18,8 @@ namespace ZAQA.SHARED
         public string Code { get; set; }
         [Required]
         public string Description { get; set; }
+        [DefaultValue(false)]
+        public bool IsSupervisor { get; set; }
         [DefaultValue(true)]
         public bool Active { get; set; }
         [DataType(DataType.Date)]

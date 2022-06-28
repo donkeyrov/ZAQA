@@ -1,12 +1,43 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace ZAQA.SHARED
 {
+    [Index(nameof(Name),IsUnique = true)]
     public class TemplateCategory
     {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int TemplateCategoryId { get; set; }
+
+        public int TemplateId { get; set; }
+        public string Name { get; set; }
+
+        public int OrderNo { get; set; }
+        /// <summary>
+        /// Section type can be [Scores Summary,Training, Recommendation, Future Plan, Custom]
+        /// </summary>
+        public SectionTypes Type { get; set; }
+
+        public float Weight { get; set; }
+        public string CreatedBy { get; set; }
+
+        public DateTime CreatedDate { get; set; }
+
+    }
+
+    public enum SectionTypes
+    {
+        Scores_Summary,
+        Training,
+        Recommendation,
+        Future_Plan,
+        Custom
     }
 }
