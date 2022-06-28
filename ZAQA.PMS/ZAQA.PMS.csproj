@@ -53,4 +53,8 @@
     <Folder Include="wwwroot\js\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ZAQA.SHARED\ZAQA.SHARED.csproj" />
+  </ItemGroup>
+
 </Project>

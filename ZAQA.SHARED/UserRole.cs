@@ -25,7 +25,8 @@ namespace ZAQA.SHARED
         public int UserId { get; set; }
         [Required]
         public int RoleId { get; set; }
-        public DateTime DateCreated { get; set; }
         public string CreatedBy { get; set; }
+        public DateTime DateCreated { get; set; }
+        
     }
 }

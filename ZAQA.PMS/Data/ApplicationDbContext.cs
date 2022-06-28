@@ -1,4 +1,4 @@
-﻿using ZAQA.PMS.Shared;
+﻿using ZAQA.SHARED;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;

@@ -1,0 +1,25 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace ZAQA.SHARED
+{
+    public class UserKpi_Arch
+    {
+        public int UserKpiId { get; set; }
+
+        public int UserId { get; set; }
+
+        public int KeyPerformanceIndicatorId { get; set; }
+
+        public int SubKeyPerformanceIndicatorId { get; set; }
+
+        public float Target { get; set; }
+
+        public float Actual { get; set; }
+
+        public float Weight { get; set; }
+    }
+}

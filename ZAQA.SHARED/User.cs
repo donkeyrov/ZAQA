@@ -11,6 +11,8 @@ using System.Threading.Tasks;
 namespace ZAQA.SHARED
 {
     [Index(nameof(Username), IsUnique = true)]
+    [Index(nameof(ManNumber), IsUnique = true)]
+    [Index(nameof(Email), IsUnique = true)]
     public class User
     {
         [Key]
@@ -25,14 +27,30 @@ namespace ZAQA.SHARED
         [DataType(DataType.Password)]
         public string Password { get; set; }
         [Required]
-        public string ManNUmber { get; set; }
+        public string ManNumber { get; set; }
+        [Required]
+        public string Firstname { get; set; }
+        [Required]
+        public string Surname { get; set; }
+        [Required]
+        [DataType(DataType.EmailAddress)]
+        public string Email { get; set; }
+        [DataType(DataType.PhoneNumber)]
+        public string Phone { get; set; }
+
+        public string Address { get; set; }
+        [Required]
+        public int BranchId { get; set; }
+        [Required]
         public int DepartmentId { get; set; }
         [Required]
         public int SectionId { get; set; }
         [Required]
         public int EmployeeTypeId { get; set; }
         [Required]
-        public int JobGradeId { get; set; }
+        public int PositionId { get; set; }
+  
+        public int SupervisorId { get; set; }
 
         [DefaultValue(false)]
         public bool UseAD { get; set; }
@@ -42,7 +60,6 @@ namespace ZAQA.SHARED
         public DateTime StartWorkDate { get; set; }
         [DataType(DataType.Date)]
         public DateTime EndWorkDate { get; set; }
-        public int? PersonDetailsId { get; set; }
         public DateTime DateCreated { get; set; }
         public string CreatedBy { get; set; }
         

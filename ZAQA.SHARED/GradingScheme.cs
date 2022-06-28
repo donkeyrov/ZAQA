@@ -17,7 +17,7 @@ namespace ZAQA.SHARED
 
         public float FromRange { get; set; }
 
-        public float ToRangev { get; set; }
+        public float ToRange { get; set; }
 
         public string Description { get; set; }
 
