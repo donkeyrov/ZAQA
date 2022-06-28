@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace ZAQA.SHARED
 {
-    public class AppriasalPeriod
+    public class AppraisalPeriod
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
