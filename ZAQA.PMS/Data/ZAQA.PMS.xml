@@ -26,6 +26,17 @@
             </summary>
             <param name="db"></param>
         </member>
+        <member name="T:ZAQA.PMS.Repositories.AppraisalPeriod_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.AppraisalPeriod_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
         <member name="T:ZAQA.PMS.Repositories.AppraisalRepository">
             <summary>
             
@@ -43,6 +54,72 @@
             </summary>
         </member>
         <member name="M:ZAQA.PMS.Repositories.Appraisal_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.BranchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.BranchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.CommentRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.CommentRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.DepartmentRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.DepartmentRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.EmployeeTypeRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.EmployeeTypeRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.FeedbackRequestRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.FeedbackRequestRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.FeedbackRequest_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.FeedbackRequest_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
             <summary>
             
             </summary>
@@ -126,12 +203,47 @@
             
             </summary>
         </member>
+        <member name="T:ZAQA.PMS.Repositories.IAppraisalPeriod_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
         <member name="T:ZAQA.PMS.Repositories.IAppraisalRepository">
             <summary>
             
             </summary>
         </member>
         <member name="T:ZAQA.PMS.Repositories.IAppraisal_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IBranchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ICommentRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IDepartmentRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IEmployeeTypeRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IFeedbackRepuestRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IFeedbackRequest_ArchRepository">
             <summary>
             
             </summary>
