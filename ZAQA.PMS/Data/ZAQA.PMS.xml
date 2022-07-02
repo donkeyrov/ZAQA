@@ -125,6 +125,17 @@
             </summary>
             <param name="db"></param>
         </member>
+        <member name="T:ZAQA.PMS.Repositories.GenderRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.GenderRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
         <member name="T:ZAQA.PMS.Repositories.GenericRepository`1">
             <summary>
             Generc repository that implements the iGenericRepository interface
@@ -198,6 +209,17 @@
             </summary>
             <param name="entities">List of entities to be updated</param>
         </member>
+        <member name="T:ZAQA.PMS.Repositories.GradingSchemeRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.GradingSchemeRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
         <member name="T:ZAQA.PMS.Repositories.IAppraisalPeriodRepository">
             <summary>
             
@@ -244,6 +266,11 @@
             </summary>
         </member>
         <member name="T:ZAQA.PMS.Repositories.IFeedbackRequest_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IGenderRepository">
             <summary>
             
             </summary>
@@ -309,6 +336,43 @@
             Deletes multiple entities from a collection
             </summary>
             <param name="entities">List of entities to be deleted from collection</param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IGradingSchemeRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IJobGradeRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IJobTitleRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.JobGradeRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.JobGradeRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.JobTitleRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.JobTitleRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
         </member>
     </members>
 </doc>
