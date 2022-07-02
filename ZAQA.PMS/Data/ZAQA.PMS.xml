@@ -352,6 +352,161 @@
             
             </summary>
         </member>
+        <member name="T:ZAQA.PMS.Repositories.IKeyPerformanceAreaRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IKeyPerformanceArea_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IKeyPerformanceIndicatorRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IKeyPerformanceIndicatorTempRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IKeyPerformanceIndicator_ArchRepository">
+             <summary>
+             
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IMailRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IMail_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IMeetingRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IModuleRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IPositionRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IRatingRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IRoleModuleRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IRoleRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ISectionRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ISettingsRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IStatusRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ISystemLogRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ITemplateCategoryRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ITemplateCategory_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ITemplateDetailRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ITemplateDetail_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ITemplateRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ITemplate_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ITownRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IUserAppraisalRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IUserAppraisal_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IUserKpiRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IUserKpi_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IUserLogRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IUserRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.IUserRoleRepository">
+            <summary>
+            
+            </summary>
+        </member>
         <member name="T:ZAQA.PMS.Repositories.JobGradeRepository">
             <summary>
             
@@ -369,6 +524,341 @@
             </summary>
         </member>
         <member name="M:ZAQA.PMS.Repositories.JobTitleRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.KeyPerformanceAreaRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.KeyPerformanceAreaRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.KeyPerformanceArea_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.KeyPerformanceArea_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.KeyPerformanceIndicatorRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.KeyPerformanceIndicatorRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.KeyPerformanceIndicatorTempRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.KeyPerformanceIndicatorTempRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.KeyPerformanceIndicator_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.KeyPerformanceIndicator_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.MailRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.MailRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.Mail_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.Mail_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.MeetingRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.MeetingRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.ModuleRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.ModuleRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.PositionRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.PositionRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.RatingRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.RatingRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.RoleModuleRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.RoleModuleRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.RoleRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.RoleRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.SectionRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.SectionRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.SettingsRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.SettingsRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.StatusRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.StatusRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.SystemLogRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.SystemLogRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.TemplateCategoryRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.TemplateCategoryRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.TemplateCategory_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.TemplateDetailRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.TemplateDetailRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.TemplateDetail_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.TemplateDetail_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.TemplateRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.TemplateRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.Template_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.Template_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.TownRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.TownRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.UserAppraisalRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.UserAppraisalRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.UserAppraisal_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.UserAppraisal_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.UserKpiRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.UserKpiRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.UserKpi_ArchRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.UserKpi_ArchRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.UserLogRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.UserLogRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.UserRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.UserRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
+            <summary>
+            
+            </summary>
+            <param name="db"></param>
+        </member>
+        <member name="T:ZAQA.PMS.Repositories.UserRoleRepository">
+            <summary>
+            
+            </summary>
+        </member>
+        <member name="M:ZAQA.PMS.Repositories.UserRoleRepository.#ctor(ZAQA.PMS.Data.ApplicationDbContext)">
             <summary>
             
             </summary>
