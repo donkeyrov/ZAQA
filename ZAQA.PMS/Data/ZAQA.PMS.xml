@@ -15,6 +15,11 @@
             </summary>
             <param name="options"></param>
         </member>
+        <member name="P:ZAQA.PMS.Data.ApplicationDbContext.AppraisalArches">
+            <summary>
+            
+            </summary>
+        </member>
         <member name="T:ZAQA.PMS.Repositories.AppraisalPeriodRepository">
             <summary>
             

@@ -20,7 +20,9 @@ namespace ZAQA.PMS.Data
             : base(options)
         {
         }
-
+        /// <summary>
+        /// 
+        /// </summary>
         public DbSet<Appraisal_Arch> AppraisalArches { get; set; }
         public DbSet<Appraisal> Appraisals { get; set; }
         public DbSet<AppraisalPeriod> AppraisalPeriods { get; set; }
