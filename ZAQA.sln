@@ -9,6 +9,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ZAQA.SHARED", "ZAQA.SHARED\
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ZAQA.UNIT_TESTS", "ZAQA.UNIT_TESTS\ZAQA.UNIT_TESTS.csproj", "{3C67958F-5816-4665-A19D-03EA27A72E8A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZAQA.PerformanceManagement", "ZAQA.PerformanceManagement\ZAQA.PerformanceManagement.csproj", "{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{3C67958F-5816-4665-A19D-03EA27A72E8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3C67958F-5816-4665-A19D-03EA27A72E8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3C67958F-5816-4665-A19D-03EA27A72E8A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
