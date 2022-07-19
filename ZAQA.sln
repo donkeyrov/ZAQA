@@ -3,13 +3,11 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.2.32526.322
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ZAQA.PMS", "ZAQA.PMS\ZAQA.PMS.csproj", "{0C79334F-5474-496B-B0E9-E68872CFF5DE}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ZAQA.SHARED", "ZAQA.SHARED\ZAQA.SHARED.csproj", "{55E01034-3735-4390-BA22-636013C828F6}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ZAQA.UNIT_TESTS", "ZAQA.UNIT_TESTS\ZAQA.UNIT_TESTS.csproj", "{3C67958F-5816-4665-A19D-03EA27A72E8A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZAQA.PerformanceManagement", "ZAQA.PerformanceManagement\ZAQA.PerformanceManagement.csproj", "{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ZAQA.PerformanceManagement", "ZAQA.PerformanceManagement\ZAQA.PerformanceManagement.csproj", "{76F97033-313E-465C-A3BE-C50662FAD4C7}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -17,10 +15,6 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{0C79334F-5474-496B-B0E9-E68872CFF5DE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{0C79334F-5474-496B-B0E9-E68872CFF5DE}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{0C79334F-5474-496B-B0E9-E68872CFF5DE}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{0C79334F-5474-496B-B0E9-E68872CFF5DE}.Release|Any CPU.Build.0 = Release|Any CPU
 		{55E01034-3735-4390-BA22-636013C828F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{55E01034-3735-4390-BA22-636013C828F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{55E01034-3735-4390-BA22-636013C828F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -29,10 +23,10 @@ Global
 		{3C67958F-5816-4665-A19D-03EA27A72E8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3C67958F-5816-4665-A19D-03EA27A72E8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3C67958F-5816-4665-A19D-03EA27A72E8A}.Release|Any CPU.Build.0 = Release|Any CPU
-		{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{405081B9-4BAA-486A-A49D-6D7CEE5B5F43}.Release|Any CPU.Build.0 = Release|Any CPU
+		{76F97033-313E-465C-A3BE-C50662FAD4C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76F97033-313E-465C-A3BE-C50662FAD4C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76F97033-313E-465C-A3BE-C50662FAD4C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76F97033-313E-465C-A3BE-C50662FAD4C7}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
