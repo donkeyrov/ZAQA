@@ -7,5 +7,6 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// </summary>
     public interface IBranchRepository : IGenericRepository<Branch>
     {
+        public IEnumerable<Branch> GetALlWithTowns();
     }
 }

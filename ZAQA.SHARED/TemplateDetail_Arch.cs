@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,6 +7,7 @@ using System.Threading.Tasks;
 
 namespace ZAQA.SHARED
 {
+    [Keyless]
     public class TemplateDetail_Arch
     {
         public int TemplateDetailId { get; set; }

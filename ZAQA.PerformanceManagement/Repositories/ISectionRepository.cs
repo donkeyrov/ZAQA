@@ -7,5 +7,6 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// </summary>
     public interface ISectionRepository: IGenericRepository<Section>
     {
+        public IEnumerable<Section> GetallSectionsWithDepartments();
     }
 }

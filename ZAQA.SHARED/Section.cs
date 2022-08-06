@@ -26,5 +26,7 @@ namespace ZAQA.SHARED
         public string Details { get; set; }
         public DateTime DateCreated { get; set; }
         public string CreateBy { get; set; }
+
+        public Department Department { get; set; }
     }
 }

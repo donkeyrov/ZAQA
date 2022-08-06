@@ -29,6 +29,7 @@ namespace ZAQA.SHARED
         [DataType(DataType.Date)]
         public DateTime DateCreated { get; set; }
         public string CreatedBy { get; set; }
-        
+
+        public Branch Branch { get; set; }
     }
 }

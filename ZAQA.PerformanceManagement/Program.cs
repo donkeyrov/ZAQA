@@ -1,16 +1,60 @@
 using Microsoft.EntityFrameworkCore;
 using ZAQA.PerformanceManagement.Data;
 using Microsoft.Extensions;
+using ZAQA.PerformanceManagement;
+using ZAQA.PerformanceManagement.Repositories;
+using Syncfusion.Blazor;
+using Blazored.SessionStorage;
+using System.Net;
+using Blazored.Toast;
+
+IConfiguration configuration = new ConfigurationBuilder()
+    .AddJsonFile("appsettings.json")
+    .Build();
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(
+        configuration.GetConnectionString("DefaultConnection")), ServiceLifetime.Transient);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddFluentEmail(configuration.GetSection("MailSettings").GetValue<string>("frommail"))
+    .AddRazorRenderer()
+    .AddSmtpSender(new System.Net.Mail.SmtpClient
+        {
+            EnableSsl = bool.Parse(configuration.GetSection("MailSettings").GetValue<string>("ssl")),
+            Host = configuration.GetSection("MailSettings").GetValue<string>("host"),
+            Port = configuration.GetSection("MailSettings").GetValue<int>("port"),
+            Credentials = new NetworkCredential(configuration.GetSection("MailSettings").GetValue<string>("username"), configuration.GetSection("MailSettings").GetValue<string>("pwd")),
+            DeliveryMethod = System.Net.Mail.SmtpDeliveryMethod.Network
+        }
+    );
 builder.Services.AddServerSideBlazor();
+builder.Services.AddBlazoredSessionStorage();
+builder.Services.AddSyncfusionBlazor(options => { options.IgnoreScriptIsolation = true; });
+builder.Services.AddBlazoredToast();
+builder.Services.AddTransient<UserRepository>();
+builder.Services.AddTransient<ModuleRepository>();
+builder.Services.AddTransient<UserRoleRepository>();
+builder.Services.AddTransient<UserLogRepository>();
+builder.Services.AddTransient<RoleModuleRepository>();
+builder.Services.AddTransient<SystemLogRepository>();
+builder.Services.AddTransient<FileUpload>();
+builder.Services.AddTransient<TownRepository>();
+builder.Services.AddTransient<BranchRepository>();
+builder.Services.AddTransient<DepartmentRepository>();
+builder.Services.AddTransient<SectionRepository>();
 
 
 var app = builder.Build();
+
+//Register Syncfusion license
+Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Mgo+DSMBMAY9C3t2VVhhQlFaclhJXGFWfVJpTGpQdk5xdV9DaVZUTWY/P1ZhSXxRdkNjWn5YdHdUT2FYUEw=;NjUwNjE4QDMyMzAyZTMxMmUzMEtINnBkUzUycms1OW93YWZsU3NrZEJRQXM5aXBqUG5SRnRRdjJLdHNkRzA9");
+//Register Bold license
+Bold.Licensing.BoldLicenseProvider.RegisterLicense("EYMyDobfUIHK24dtm0sUuepcwGUPG4Xv/qxBuQwN/7s=");
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

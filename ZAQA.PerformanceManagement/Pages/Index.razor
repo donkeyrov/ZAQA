@@ -1,10 +1,96 @@
 ﻿@layout LoginLayout
 @page "/"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject Blazored.SessionStorage.ISessionStorageService sessionStorage
+@inherits OwningComponentBase<UserRepository>
 
-<PageTitle>Index</PageTitle>
+<div class="flex-container">
+    <div class="flex-item-left">
+        <h1>Zambia Qualification Authority</h1>
+        <h2>Performance Management System</h2>
+    </div>
+    <div class="flex-item-right">
+        <div class="login-form">
+            <EditForm Model="currentUser" OnValidSubmit="Login">
+                <DataAnnotationsValidator />
+                <ValidationSummary/>
+                
+                <div class="form-group">
+                    <label for="ussername">Username</label>
+                    <InputText @bind-Value="currentUser.Username" placeholder="Username" class="form-control"></InputText>
+                </div>
+                <div class="form-group space">
+                    <label for="password">Password</label>
+                    <InputText type="password" @bind-Value="currentUser.Password" placeholder="Password" class="form-control"></InputText>
+                </div>
+                <div class="form-group space">
+                    <button type="submit" class="btn btn-info">Login</button>
+                </div>
+            </EditForm>
 
-<h1>Hello, world!</h1>
+        </div>
+    </div>
+</div>
 
-Welcome to your new app.
+        
+@code{
 
-<SurveyPrompt Title="How is Blazor working for you?" />
+    private MyUser currentUser = new MyUser();
+    private bool logginIn = false;
+    private bool processing = false;
+
+    private async Task Login()
+    {
+        await Task.Run(() => processing = true);
+        logginIn = true;
+        StateHasChanged();
+        UriHelper.NavigateTo("home");
+    //    var user = Service.Login(currentUser.Username, currentUser.Password);
+
+    //    if (user != null)
+    //    {
+    //        var staff = staffRepo.GetAllStaff().Where(s => s.PersonDetailsId == user.PersonDetailsId).FirstOrDefault();
+
+    //        if (staff != null)
+    //        {
+
+    ////person is member of staff
+    //            await sessionStorage.SetItemAsync("userId", user.Id);
+    //            await sessionStorage.SetItemAsync("staffId", staff.Id);
+    //            await sessionStorage.SetItemAsync("staffName", user.PersonDetails.FirstName + " " + user.PersonDetails.LastName);                
+    //            await sessionStorage.SetItemAsync("studentId", 0);
+    //            await sessionStorage.SetItemAsync("personDetails", user.PersonDetails);
+
+    //        }
+    //        else
+    //        {
+
+    //            var student = studentRepo.GetStudentByPersonDetailsId(int.Parse(user.PersonDetailsId.ToString()));
+    ////person is student
+    //            await sessionStorage.SetItemAsync("staffId", 0);
+    //            await sessionStorage.SetItemAsync("studentName", user.PersonDetails.FirstName + " " + user.PersonDetails.LastName);                
+    //            await sessionStorage.SetItemAsync("studentId", student.Id);
+    //            await sessionStorage.SetItemAsync("personDetails", user.PersonDetails);
+    //            await sessionStorage.SetItemAsync("userId", user.Id);
+    //        }
+    //        logginIn = false;
+    //        processing = false;
+    //        UriHelper.NavigateTo("home");
+    //    }
+    //    else
+    //    {
+    //        logginIn = false;
+    //        processing = false;
+    //        toastService.ShowInfo("Failed To Login, Please Check Your Username and/or Password", "System Information");
+    //    }
+    }
+
+    class MyUser
+    {
+        public string Username { get; set; }
+        public string Password { get; set; }
+    }
+
+}

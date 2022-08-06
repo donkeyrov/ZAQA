@@ -7,5 +7,6 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// </summary>
     public interface IDepartmentRepository: IGenericRepository<Department>
     {
+        public IEnumerable<Department> GetAllWithBranches();
     }
 }

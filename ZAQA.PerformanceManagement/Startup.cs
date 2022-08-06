@@ -4,8 +4,10 @@ using Syncfusion.Blazor;
 using System.Net;
 using ZAQA.PerformanceManagement.Data;
 using ZAQA.PerformanceManagement.Repositories;
+using Blazored.SessionStorage;
+using Blazored.Toast;
 
-namespace ZAQA.PMS
+namespace ZAQA.PerformanceManagement
 {
     public class Startup
     {
@@ -18,30 +20,32 @@ namespace ZAQA.PMS
 
         public void ConfigureServices(IServiceCollection services)
         {
-            //services.AddDbContext<ApplicationDbContext>(options =>
-            //    options.UseSqlServer(
-            //        Configuration.GetConnectionString("DefaultConnection")), ServiceLifetime.Transient);
+            services.AddDbContext<ApplicationDbContext>(options =>
+                options.UseSqlServer(
+                    Configuration.GetConnectionString("DefaultConnection")), ServiceLifetime.Transient);
             // Add services to the container.
             services.AddRazorPages();
-            //services.AddFluentEmail(Configuration.GetSection("MailSettings").GetValue<string>("frommail"))
-            //    .AddRazorRenderer()
-            //    .AddSmtpSender(new System.Net.Mail.SmtpClient
-            //        {
-            //            EnableSsl = bool.Parse(Configuration.GetSection("MailSettings").GetValue<string>("ssl")),
-            //            Host = Configuration.GetSection("MailSettings").GetValue<string>("host"),
-            //            Port = Configuration.GetSection("MailSettings").GetValue<int>("port"),
-            //            Credentials = new NetworkCredential(Configuration.GetSection("MailSettings").GetValue<string>("username"), Configuration.GetSection("MailSettings").GetValue<string>("pwd")),
-            //            DeliveryMethod = System.Net.Mail.SmtpDeliveryMethod.Network
-            //        }
-            //    );
+            services.AddFluentEmail(Configuration.GetSection("MailSettings").GetValue<string>("frommail"))
+                .AddRazorRenderer()
+                .AddSmtpSender(new System.Net.Mail.SmtpClient
+                {
+                    EnableSsl = bool.Parse(Configuration.GetSection("MailSettings").GetValue<string>("ssl")),
+                    Host = Configuration.GetSection("MailSettings").GetValue<string>("host"),
+                    Port = Configuration.GetSection("MailSettings").GetValue<int>("port"),
+                    Credentials = new NetworkCredential(Configuration.GetSection("MailSettings").GetValue<string>("username"), Configuration.GetSection("MailSettings").GetValue<string>("pwd")),
+                    DeliveryMethod = System.Net.Mail.SmtpDeliveryMethod.Network
+                }
+                );
 
             services.AddServerSideBlazor();
+            services.AddBlazoredSessionStorage();
             services.AddSyncfusionBlazor(options => { options.IgnoreScriptIsolation = true; });
-            //services.AddTransient<UserRepository>();
-            //services.AddTransient<UserRoleRepository>();
-            //services.AddTransient<UserLogRepository>();
-            //services.AddTransient<SystemLogRepository>();
-            //services.AddTransient<FileUpload>();
+            services.AddTransient<UserRepository>();
+            services.AddTransient<ModuleRepository>();
+            services.AddTransient<UserRoleRepository>();
+            services.AddTransient<UserLogRepository>();
+            services.AddTransient<SystemLogRepository>();
+            services.AddTransient<FileUpload>();
 
         }
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

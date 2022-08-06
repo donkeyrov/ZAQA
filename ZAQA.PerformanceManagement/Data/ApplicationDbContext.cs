@@ -23,6 +23,15 @@ namespace ZAQA.PerformanceManagement.Data
         /// <summary>
         /// 
         /// </summary>
+        /// <param name="modelBuilder"></param>
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            //modelBuilder.Entity<Appraisal_Arch>().HasNoKey();
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
         public DbSet<Appraisal_Arch> AppraisalArches { get; set; }
         public DbSet<Appraisal> Appraisals { get; set; }
         public DbSet<AppraisalPeriod> AppraisalPeriods { get; set; }

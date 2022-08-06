@@ -1,4 +1,5 @@
-﻿using ZAQA.PerformanceManagement.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using ZAQA.PerformanceManagement.Data;
 using ZAQA.SHARED;
 
 namespace ZAQA.PerformanceManagement.Repositories
@@ -15,6 +16,12 @@ namespace ZAQA.PerformanceManagement.Repositories
         public BranchRepository(ApplicationDbContext db):base(db)
         {
             
+        }
+        
+        public IEnumerable<Branch> GetALlWithTowns()
+        {
+            var branches = dbContext.Set<Branch>().Include(b => b.TownId).ToList();
+            return branches;
         }
     }
 }

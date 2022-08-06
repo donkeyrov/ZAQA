@@ -1,4 +1,5 @@
-﻿using ZAQA.PerformanceManagement.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using ZAQA.PerformanceManagement.Data;
 using ZAQA.SHARED;
 
 namespace ZAQA.PerformanceManagement.Repositories
@@ -15,6 +16,15 @@ namespace ZAQA.PerformanceManagement.Repositories
         public SectionRepository(ApplicationDbContext db):base(db)
         {
             
+        }
+
+        public IEnumerable<Section> GetallSectionsWithDepartments()
+        {
+            return dbContext.Set<Section>()
+                .Include(d => d.Department)
+                .ThenInclude(b => b.Branch)
+                .ThenInclude(t => t.Town)
+                .ToList();
         }
     }
 }

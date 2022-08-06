@@ -1,0 +1,195 @@
+﻿@page "/town"
+@using ZAQA.SHARED;
+@using ZAQA.PerformanceManagement.Repositories;
+@using ZAQA.PerformanceManagement.Components;
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inherits OwningComponentBase<TownRepository>
+
+<h3>Towns</h3>
+
+
+<div class="new-border3 blue-top">
+    <div style="margin-bottom:10px;">
+        <button class="btn btn-primary" @onclick="() => openModal(true)"><span class="oi oi-plus" aria-hidden="true"></span>Add New Record</button>
+    </div>
+
+    <br />
+    @if (popup)
+    {
+        <div class="modal modal2" tabindex="-1" style="display:block;">
+            <div class="modal-dialog  modal-dialog-centered ">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        @if (town.TownId > 0)
+                        {
+                            <h5 class="modal-title">Edit Town</h5>
+                        }
+                        else
+                        {
+                            <h5 class="modal-title">Add New Town</h5>
+                        }
+                    </div>
+                    <EditForm Model="town" OnValidSubmit="@Process">
+                        <div class="modal-body">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+                            <div>
+                                <div class="space">
+                                    <label for="towncode">Town Code</label>
+                                    <InputText @bind-Value="town.Code
+                                           " placeholder="Town Code" id="towncode" name="towncode" class="form-control" />
+                                </div>
+                                <div class="space">
+                                    <label for="townname">Town Name</label>
+                                    <InputText @bind-Value="town.Name" placeholder="Town Name" id="townname" name="townname" class="form-control" />
+
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+
+    }
+
+
+    <div class="col-lg-12 control-section">
+        <div class="content-wrapper">
+            <div class="row">
+                <SfGrid DataSource="@towns" Toolbar="@(new List<string>() { "Search" })" AllowPaging="true">
+                    <GridEditSettings AllowAdding="true" AllowDeleting="true" AllowEditing="true"></GridEditSettings>
+                    <GridColumns>                      
+                        
+                        <GridColumn Field=@nameof(town.Code) HeaderText="Town Code"></GridColumn>
+                        <GridColumn Field=@nameof(town.Name) HeaderText="Town Name"></GridColumn>
+                        <GridColumn>
+                            <Template>
+                                @{ 
+                                    var myTown = (context as ZAQA.SHARED.Town);
+                                    <SfButton @onclick="@(() => EditRecord(myTown))" IsToggle="true" IconCss="oi oi-pencil" CssClass="e-warning e-small">Edit</SfButton>
+                                 }
+                            </Template>
+                        </GridColumn>
+                        <GridColumn>
+                            <Template>
+                                @{ 
+                                    var myTown = (context as ZAQA.SHARED.Town);
+                                    <SfButton @onclick="@(() => ShowDelete(myTown))" IsToggle="true" IconCss="oi oi-trash" CssClass="e-danger e-small">Delete</SfButton>
+                                 }
+                            </Template>
+                        </GridColumn>
+                    </GridColumns>
+                </SfGrid>
+            </div>
+        </div>
+    </div>
+</div>
+    <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+            OnClickCallback="@(()=> DeletetRecord(town))">
+        @childContent
+    </Dialog>
+
+    @code {
+
+        
+        private ZAQA.SHARED.Town town = new ZAQA.SHARED.Town();        
+        private IEnumerable<ZAQA.SHARED.Town> towns { get; set; } = new List<ZAQA.SHARED.Town>();
+
+        private bool showModal = false;
+        private string title = "Default Title";
+        private string childContent = "Default Message";
+        private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+        private int townId = 0;
+        int provinceId = 0;
+        int countryId = 0;
+        private bool popup = false;
+
+        protected override void OnInitialized()
+        {
+            towns = Service.GetAll();
+
+            town = new ZAQA.SHARED.Town();
+            
+        }
+
+        protected void Process()
+        {
+            closeModal();
+
+            if (string.IsNullOrEmpty(town.TownId.ToString()) || town.TownId == 0)
+            {
+                town.CreatedBy = "USER";
+
+                Service.Add(town);
+                toastService.ShowSuccess("Town has been created", "System Information");
+            }
+            else
+            {
+                Service.Update(town);
+                toastService.ShowInfo("Town has been updated!", "System Information");
+            }
+
+            town = new ZAQA.SHARED.Town();
+            towns = Service.GetAll();
+        }
+
+        private void ShowDelete(ZAQA.SHARED.Town myTown)
+        {
+            townId = myTown.TownId;
+            town = myTown;// Service.Get(id);
+            modalType = Component.ModalTypes.Delete;
+            title = "Delete Record";
+            childContent = "Do You Want To Delete This Record(" + town.Name + ")?";
+            showModal = true;
+        }
+
+        protected void EditRecord(ZAQA.SHARED.Town myTown)
+        {
+            showModal = false;
+            town = myTown;
+            openModal();
+        }
+
+        protected void DeletetRecord(ZAQA.SHARED.Town myTown)
+        {
+            showModal = false;
+
+            townId = 0;
+            Service.Remove(myTown);
+            town = new ZAQA.SHARED.Town();
+            provinceId = 0;
+            countryId = 0;
+            towns = Service.GetAll();
+
+            toastService.ShowWarning("Town has been Deleted", "System Information");
+        }
+
+        void openModal(bool reset = false)
+        {
+            showModal = false;
+            if (reset)
+            {
+                town = new SHARED.Town();
+                provinceId = 0;
+                countryId = 0;
+            }
+
+
+            popup = true;
+        }
+
+        void closeModal()
+        {
+            popup = false;
+            showModal = false;
+        }
+
+    }

@@ -18,8 +18,8 @@ namespace ZAQA.SHARED
         public int SupervisorId { get; set; }
         public int EmployeeId { get; set; }
         public string Subject { get; set; }
-        public DateOnly MeetingDate { get; set; }
-        public TimeOnly MeetingTime { get; set; }
+        public DateTime MeetingDate { get; set; }
+        public DateTime MeetingTime { get; set; }
         public string Agenda { get; set; }
         public string Summary { get; set; }
         public int StatusId { get; set; }

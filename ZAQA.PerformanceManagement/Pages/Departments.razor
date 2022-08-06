@@ -1,0 +1,216 @@
+﻿@page "/department"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject TownRepository townRepo;
+@inject BranchRepository branchRepo;
+@inherits OwningComponentBase<DepartmentRepository>
+
+<h3>Departments </h3>
+
+
+<div class="new-border3 blue-top">
+@*    <div style="margin-bottom:10px;">
+        <button class="btn btn-primary" @onclick="() => openModal(true)">Add New Record</button>
+    </div>*@
+
+    <br />
+    @if (popup)
+    {
+        <div class="modal modal2" tabindex="-1" style="display:block;">
+            <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Department</h5>
+                    </div>
+                    <EditForm Model="department" OnValidSubmit="@Process">
+                        <div class="modal-body modal-body2">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+                            <div>
+                                <div class="row col-lg-12 col-md-12">
+                                    <div class="space col-lg-4 col-md-4">
+                                        <label for="town">Town</label>
+                                        <InputSelectNumber @bind-Value="mtown.TownId" placeholder="Town" id="town" name="town" class="form-control">
+                                            <option value="0">--- select ---</option>
+                                            @foreach (var town in towns)
+                                            {
+                                                <option value="@town.TownId">@town.Name</option>
+                                            }
+                                        </InputSelectNumber>
+                                    </div>
+                                    <div class="space col-lg-4 col-md-4">
+                                        <label for="town">Branch</label>
+                                        <InputSelectNumber @bind-Value="department.BranchId" placeholder="Town" id="town" name="town" class="form-control">
+                                            <option value="0">--- select ---</option>
+                                            @foreach (var myBranch in branches)
+                                            {
+                                                @if (myBranch.TownId == mtown.TownId)
+                                                {
+                                                    <option value="@myBranch.BranchId">@myBranch.Name</option>
+                                                }
+                                            }
+                                        </InputSelectNumber>
+                                    </div>
+                                </div>
+
+                                <div class="row col-lg-12 col-md-12">
+                                    <div class="space">
+                                        <label for="phone">Department Code</label>
+                                        <InputText @bind-Value="department.Code" placeholder="Code" id="code" name="code" class="form-control" />
+                                    </div>
+                                    <div class="space">
+                                        <label for="branchname">Department Name</label>
+                                        <InputText @bind-Value="department.Name" placeholder="Department Name" id="departmentname" name="departmentname" class="form-control"/>
+                                    </div>
+
+                                </div>
+                                <div class="row col-lg-12 col-md-12">
+                                    <div class="space">
+                                        <label for="departmentActive">Enabled</label>
+                                        <InputCheckbox @bind-Value="department.Active" id="departmentActive" name="departmentActive" class="form-control" />
+                                    </div>
+                                </div>
+                                
+                                </div>
+                            </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+
+
+    <div class="col-lg-12 control-section">
+        <div class="content-wrapper">
+            <div class="row">
+                <SfGrid DataSource="@departments" Toolbar="@(new List<string>() { "Search" })" AllowPaging="true">
+                    <GridColumns>
+                        <GridForeignColumn Field=@nameof(department.BranchId) HeaderText="Branch" TextAlign="TextAlign.Left" ForeignKeyValue="Name" Format="d" ForeignDataSource="@branches"></GridForeignColumn>
+                        <GridColumn Field=@nameof(department.Code) HeaderText="Department Code"></GridColumn>
+                        <GridColumn Field=@nameof(department.Name) HeaderText="Department Name"></GridColumn>
+                        <GridColumn Field=@nameof(department.Active) HeaderText="Is Enabled"></GridColumn>
+                        
+                        <GridColumn>
+                            <Template>
+                                @{ 
+                                    var myDepart = (context as ZAQA.SHARED.Department);
+                                    <SfButton @onclick="@(() => EditRecord(myDepart))" IsToggle="true" IconCss="oi oi-pencil" CssClass="e-warning e-small">Edit</SfButton>
+                                 }
+                            </Template>
+                        </GridColumn>
+                        <GridColumn>
+                            <Template>
+                                @{ 
+                                    var myDepart = (context as ZAQA.SHARED.Department);
+                                    <SfButton @onclick="@(() => ShowDelete(myDepart))" IsToggle="true" IconCss="oi oi-trash" CssClass="e-danger e-small">Delete</SfButton>
+                                 }
+                            </Template>
+                        </GridColumn>
+                    </GridColumns>
+                </SfGrid>
+            </div>
+        </div>
+    </div>
+</div>
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetRecord(department))">
+    @childContent
+</Dialog>
+
+    @code {
+        private ZAQA.SHARED.Department department = new ZAQA.SHARED.Department();        
+        private ZAQA.SHARED.Branch branch = new ZAQA.SHARED.Branch();        
+        private ZAQA.SHARED.Town mtown = new ZAQA.SHARED.Town();        
+        private IEnumerable<ZAQA.SHARED.Town> towns { get; set; } = new List<ZAQA.SHARED.Town>();
+        private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+        private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
+
+        private bool showModal = false;
+        private string title = "Default Title";
+        private string childContent = "Default Message";
+        private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+        private int departmentId = 0;
+        private bool popup = false;
+
+        protected override void OnInitialized()
+        {
+            departments = Service.GetAllWithBranches();
+            towns = townRepo.GetAll();
+            branches = branchRepo.GetALlWithTowns();
+
+            department = new ZAQA.SHARED.Department();
+        }
+
+        protected void Process()
+        {
+            closeModal();
+
+            if (string.IsNullOrEmpty(department.DepartmentId.ToString()) || department.DepartmentId == 0)
+            {
+                department.DateCreated = DateTime.Now;
+                department.CreatedBy = "USER";
+
+                Service.Add(department);
+                toastService.ShowSuccess("Department has been created", "System Information");
+            }
+            else
+            {
+                Service.Update(department);
+                toastService.ShowInfo("Department has been updated!", "System Information");
+            }
+
+            department = new ZAQA.SHARED.Department();
+            departments = Service.GetAllWithBranches();
+        }
+
+        private void ShowDelete(ZAQA.SHARED.Department myDepartment)
+        {
+            departmentId = myDepartment.BranchId;
+            department = myDepartment;// Service.Get(id);
+            modalType = Component.ModalTypes.Delete;
+            title = "Delete Record";
+            childContent = "Do You Want To Delete This Record(" + myDepartment.Name + ")?";
+            showModal = true;
+        }
+
+        protected void EditRecord(ZAQA.SHARED.Department myDepartment)
+        {
+            department = myDepartment;// Service.Get(id);
+            branch = branchRepo.Get(myDepartment.BranchId );
+            mtown = townRepo.Get(branch.TownId );
+            openModal();
+        }
+
+        protected void DeletetRecord(ZAQA.SHARED.Department myDepartment)
+        {
+            showModal = false;
+            Service.Remove(myDepartment);
+
+            departmentId = 0;
+            department = new ZAQA.SHARED.Department();
+            departments = Service.GetAllWithBranches();
+
+            toastService.ShowWarning("Department has been Deleted", "System Information");
+        }
+
+        void openModal(bool reset = false)
+        {
+            if (reset)
+            {
+                department = new SHARED.Department();
+            }
+
+            popup = true;
+        }
+
+        void closeModal()
+        {
+            popup = false;
+        }
+    }
