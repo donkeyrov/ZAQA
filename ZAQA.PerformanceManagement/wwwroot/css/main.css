@@ -2,6 +2,13 @@
   margin: 0 !important;
   padding: 0 !important;
 }
+body .superscript {
+  position: relative;
+  top: -0.5em;
+  font-size: 70%;
+  font-style: italic;
+  margin-left: 5px;
+}
 body div .login-header h1 {
   color: #FFFFFF !important;
   display: none;

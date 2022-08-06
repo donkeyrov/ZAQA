@@ -10,9 +10,9 @@
 
 
 <div class="new-border3 blue-top">
-@*    <div style="margin-bottom:10px;">
+    <div style="margin-bottom:10px;">
         <button class="btn btn-primary" @onclick="() => openModal(true)">Add New Record</button>
-    </div>*@
+    </div>
 
     <br />
     @if (popup)
@@ -29,7 +29,7 @@
                             <ValidationSummary />
                             <div>
                                 <div class="row col-lg-12 col-md-12">
-                                    <div class="space col-lg-4 col-md-4">
+                                    <div class="space col-lg-6 col-md-6">
                                         <label for="town">Town</label>
                                         <InputSelectNumber @bind-Value="mtown.TownId" placeholder="Town" id="town" name="town" class="form-control">
                                             <option value="0">--- select ---</option>
@@ -39,7 +39,7 @@
                                             }
                                         </InputSelectNumber>
                                     </div>
-                                    <div class="space col-lg-4 col-md-4">
+                                    <div class="space col-lg-6 col-md-6">
                                         <label for="town">Branch</label>
                                         <InputSelectNumber @bind-Value="department.BranchId" placeholder="Town" id="town" name="town" class="form-control">
                                             <option value="0">--- select ---</option>
@@ -48,6 +48,7 @@
                                                 @if (myBranch.TownId == mtown.TownId)
                                                 {
                                                     <option value="@myBranch.BranchId">@myBranch.Name</option>
+                                                    <option disabled class="superscript" >Town : @myBranch.Town.Name</option>
                                                 }
                                             }
                                         </InputSelectNumber>
@@ -55,20 +56,20 @@
                                 </div>
 
                                 <div class="row col-lg-12 col-md-12">
-                                    <div class="space">
+                                    <div class="space-md">
                                         <label for="phone">Department Code</label>
                                         <InputText @bind-Value="department.Code" placeholder="Code" id="code" name="code" class="form-control" />
                                     </div>
-                                    <div class="space">
+                                    <div class="space-md">
                                         <label for="branchname">Department Name</label>
                                         <InputText @bind-Value="department.Name" placeholder="Department Name" id="departmentname" name="departmentname" class="form-control"/>
                                     </div>
 
                                 </div>
                                 <div class="row col-lg-12 col-md-12">
-                                    <div class="space">
+                                    <div class="space-lg">
                                         <label for="departmentActive">Enabled</label>
-                                        <InputCheckbox @bind-Value="department.Active" id="departmentActive" name="departmentActive" class="form-control" />
+                                        <InputCheckbox @bind-Value="department.Active" id="departmentActive" name="departmentActive"  />
                                     </div>
                                 </div>
                                 
@@ -201,6 +202,7 @@
 
         void openModal(bool reset = false)
         {
+            showModal = false;
             if (reset)
             {
                 department = new SHARED.Department();
@@ -211,6 +213,7 @@
 
         void closeModal()
         {
+            showModal = false;
             popup = false;
         }
     }

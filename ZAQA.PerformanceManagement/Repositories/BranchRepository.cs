@@ -20,7 +20,7 @@ namespace ZAQA.PerformanceManagement.Repositories
         
         public IEnumerable<Branch> GetALlWithTowns()
         {
-            var branches = dbContext.Set<Branch>().Include(b => b.TownId).ToList();
+            var branches = dbContext.Set<Branch>().Include(b => b.Town).ToList();
             return branches;
         }
     }

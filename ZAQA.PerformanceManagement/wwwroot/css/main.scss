@@ -20,6 +20,14 @@ body {
     margin: 0 !important;
     padding: 0 !important;
 
+    .superscript {
+        position: relative;
+        top: -0.5em;
+        font-size: 70%;
+        font-style: italic;
+        margin-left: 5px;
+    }
+
     div {
         .login-header {
 
