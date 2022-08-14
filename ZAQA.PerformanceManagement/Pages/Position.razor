@@ -1,0 +1,299 @@
+﻿@page "/position"
+
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject JobTitleRepository jobTitleRepo;
+@inject JobGradeRepository jobGradeRepo;
+@inject JobGradeRepository jobGradeRepo;
+@inject StatusRepository statusRepo;
+@inherits OwningComponentBase<PositionRepository>
+@if(loggedInUser>0){
+<h3>Create Position</h3>
+
+<div style="margin-bottom:10px;">
+    <button class="btn btn-primary" @onclick="openModal">Add New Record</button>
+</div>
+
+<br />
+@if (popup)
+{
+    <div class="modal modal2" tabindex="-1" style="display:block;">
+        <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Position</h5>
+                </div>
+                <EditForm Model="position" OnValidSubmit="@Process">
+                    <div class="modal-body modal-body2">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+                        <div>
+
+                            <div class="space">
+                                <label for="code">Position Code</label>
+                                <InputText @bind-Value="position.Code" placeholder="Position Code" id="code" name="code" class="form-control"/>
+                            </div>
+                            <div class="space-md">
+                                <label for="description">Short Description</label>
+                                <InputText @bind-Value="position.ShortDesc" placeholder="Short Description" id="description" name="description" class="form-control"/>
+
+                            </div>
+                            <div class="space-md">
+                                <label for="description">Long Description</label>
+                                <InputTextArea @bind-Value="position.LongDesc" placeholder="Long Description" id="description" name="description" class="form-control"/>
+
+                            </div>
+
+                            <div class="row col-lg-12 col-md-12 space-lg">
+                                <div class="col-lg- 6 col-md-6">
+                                    <label for="jobgrade">Job grade</label>
+                                    <InputSelectNumber @bind-Value="position.JobGradeId" placeholder="Job Grade" id="jobgrade" name="jobgrade" class="form-control">
+                                        <option value="0"> -- select -- </option>
+                                        @foreach (var item in JobGrades)
+                                        {
+                                            <option value="@item.JobGradeId">@item.Description</option>
+                                        }
+                                    </InputSelectNumber>
+                                </div>
+                                <div class="col-lg- 6 col-md-6">
+                                    <label for="jobtitle">Job Title</label>
+                                    <InputSelectNumber @bind-Value="position.JobTitleId" placeholder="Job Title" id="jobtitle" name="jobtitle" class="form-control">
+                                        <option value="0"> -- select -- </option>
+                                        @foreach (var item in JobTitles)
+                                        {
+                                            <option value="@item.JobTitleId">@item.Description</option>
+                                        }
+                                    </InputSelectNumber>
+                                </div>
+                            </div>
+                            <div class="row col-lg-12 col-md-12 space-lg">
+                                <div class="col-lg- 6 col-md-6">
+                                    <label for="reportsto">Reports To Position</label>
+                                    <InputSelectNumber @bind-Value="position.ReportsToPosition" placeholder="Reports To" id="reportsto" name="reportsto" class="form-control">
+                                        <option value="0"> -- select -- </option>
+                                        @foreach (var item in positions)
+                                        {
+                                            <option value="@item.PositionId">@item.ShortDesc</option>
+                                            <option class="superscript" disabled>@item.LongDesc</option>
+                                        }
+                                    </InputSelectNumber>
+                                </div>
+                                <div class="col-lg- 6 col-md-6">
+                                    <label for="status">Status</label>
+                                    <InputSelectNumber @bind-Value="position.StatusId" placeholder="Status" id="status" name="status" class="form-control">
+                                        <option value="0"> -- select -- </option>
+                                        @foreach (var item in status)
+                                        {
+                                            <option value="@item.StatusId">@item.Description</option>
+                                        }
+                                    </InputSelectNumber>
+                                </div>
+                            </div>
+                            <div class="row col-lg-12 col-md-12 space-lg">
+                                <div class="col-lg- 6 col-md-6">
+                                    <label for="mannumber">Man Number</label>
+                                    <InputText @bind-Value="position.ManNumber" placeholder="Man Number" id="mannumber" name="mannumber" class="form-control" />
+                                </div>
+                                <div class="col-lg- 6 col-md-6">
+                                    <label for="hierarchy">Hierarchy</label>
+                                    <InputNumber @bind-Value="position.Hierarchy" placeholder="Hierarchy" id="hierarchy" name="hierarchy" class="form-control" />
+                                </div>
+                            </div>
+
+                            
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+<div>
+    <table class="table table-bordered table-hover">
+        <thead class="thead-dark">
+            <tr>
+                <th>Employee Type Code</th>
+                <th>Description</th>
+                <th>Job Grade</th>
+                <th>Job Title</th>
+                <th>Hierarchy</th>
+                <th>Status</th>
+
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in positions)
+            {
+                <tr>
+                    <td>@item.Code</td>
+                    <td>@item.ShortDesc</td>
+                    <td>@item.JobGrade.Description</td>
+                    <td>@item.JobTitle.Description</td>
+                    <td>@item.Hierarchy</td>
+                    <td>@item.Status.Description</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditRecord(item.PositionId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
+                        <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.PositionId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+    </div>
+}else
+{
+      <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+
+}
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetRecord(positionId))">
+    @childContent
+</Dialog>
+
+@code {
+
+    private ZAQA.SHARED.Position position = new SHARED.Position();
+    private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
+    private IEnumerable<ZAQA.SHARED.JobTitle> JobTitles { get; set; } = new List<ZAQA.SHARED.JobTitle>();
+    private IEnumerable<ZAQA.SHARED.JobGrade> JobGrades { get; set; } = new List<ZAQA.SHARED.JobGrade>();
+    private IEnumerable<ZAQA.SHARED.Status> status { get; set; } = new List<ZAQA.SHARED.Status>();
+
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int positionId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+
+    protected override async void OnInitialized()
+    {
+
+        //#region Security check
+        //try{
+        //    //--------------- security check -----------------------------
+        //    int staffId = await sessionStorage.GetItemAsync<int>("staffId");
+        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //    loggedInUser = userId;
+        //    if (staffId == 0 && studentId == 0)
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+
+        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        //    //get all users menus
+        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //    bool found = false;
+        //    foreach (var item in myMenuList)
+        //    {
+        //        if (!string.IsNullOrEmpty(item.MenuURL))
+        //        {
+        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //            {
+        //                found = true;
+        //                break;
+        //            }
+        //        }
+        //    }
+
+        //    if (found == false && pageName.ToUpper() != "HOME")
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+        //    //-----------------------------------------------------------
+
+        //}catch
+        //{
+
+        //}
+        //#endregion
+        loggedInUser = 10;
+        JobTitles = jobTitleRepo.GetAll();
+        JobGrades = jobGradeRepo.GetAll();
+        status = statusRepo.GetAll();
+        positions = Service.GetAllComplete();
+
+        StateHasChanged();
+
+    }
+
+    protected void Process()
+    {
+        closeModal();
+
+        if (string.IsNullOrEmpty(position.ManNumber))
+            position.ManNumber = "0000";
+
+        if (string.IsNullOrEmpty(position.PositionId.ToString()) || position.PositionId == 0)
+        {
+            position.JobTitle = null;
+            position.JobGrade = null;
+            position.Status = null;
+            Service.Add(position);
+            toastService.ShowSuccess("Position has been created", "System Information");
+        }
+        else
+        {
+            Service.Update(position);
+            toastService.ShowInfo("Position has been updated!", "System Information");
+        }
+
+        position = new SHARED.Position();
+        positions = Service.GetAllComplete();
+    }
+
+    private void ShowDelete(int id)
+    {
+        positionId = id;
+        position = Service.GetComplete(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + position.ShortDesc + ")?";
+        showModal = true;
+    }
+
+    protected void EditRecord(int id)
+    {
+        position = Service.GetComplete(id);
+        openModal();
+    }
+
+    protected void DeletetRecord(int id)
+    {
+        showModal = false;
+        Service.Remove(position);
+
+        positionId = 0;
+        position = new SHARED.Position();
+        positions = Service.GetAllComplete();
+
+        toastService.ShowWarning("Position has been Deleted", "System Information");
+    }
+
+    void openModal()
+    {
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
+
+}

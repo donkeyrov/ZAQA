@@ -7,5 +7,7 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// </summary>
     public interface IPositionRepository: IGenericRepository<Position>
     {
+        public IEnumerable<Position> GetAllComplete();
+        public Position GetComplete(int Id);
     }
 }

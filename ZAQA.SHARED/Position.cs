@@ -20,7 +20,7 @@ namespace ZAQA.SHARED
 
         public string LongDesc { get; set; }
 
-        public int Status { get; set; }
+        public int StatusId { get; set; }
 
         public int JobGradeId { get; set; }
 
@@ -31,5 +31,9 @@ namespace ZAQA.SHARED
         public int ReportsToPosition { get; set; }
 
         public int Hierarchy { get; set; }
+
+        public JobGrade JobGrade { get; set; }
+        public JobTitle JobTitle { get; set; }
+        public Status Status { get; set; }
     }
 }

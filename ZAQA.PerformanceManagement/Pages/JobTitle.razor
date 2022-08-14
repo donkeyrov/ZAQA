@@ -1,0 +1,213 @@
+﻿@page "/jobtitle"
+
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inherits OwningComponentBase<JobTitleRepository>
+@if(loggedInUser>0){
+<h3>Create Job Title</h3>
+
+<div style="margin-bottom:10px;">
+    <button class="btn btn-primary" @onclick="openModal">Add New Record</button>
+</div>
+
+<br />
+@if (popup)
+{
+    <div class="modal modal2" tabindex="-1" style="display:block;">
+        <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Job Title</h5>
+                </div>
+                <EditForm Model="objtitle" OnValidSubmit="@Process">
+                    <div class="modal-body modal-body2">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+                        <div>
+                            <div class="space">
+                                <label for="titlecode">Job Title Code</label>
+                                <InputText @bind-Value="objtitle.Code" placeholder="Job Title Code" id="titlecode" name="titlecode" class="form-control" />
+                            </div>
+                            <div class="space-md">
+                                <label for="genderdescription">Job Title Description</label>
+                                <InputText @bind-Value="objtitle.Description" placeholder="Job Title Description" id="titledescription" name="titledescription" class="form-control" />
+
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+<div>
+    <table class="table ">
+        <thead class="thead-dark">
+            <tr>
+                <th>Job Title Code</th>
+                <th>Description</th>
+
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in titles)
+            {
+                <tr>
+                    <td>@item.Code</td>
+                    <td>@item.Description</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditRecord(item.JobTitleId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
+                        <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.JobTitleId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+    </div>
+}else
+{
+      <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+
+}
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetRecord(titleId))">
+    @childContent
+</Dialog>
+
+@code {
+
+    private ZAQA.SHARED.JobTitle objtitle = new SHARED.JobTitle();
+    private IEnumerable<ZAQA.SHARED.JobTitle> titles { get; set; } = new List<ZAQA.SHARED.JobTitle>();
+
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int titleId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+
+    protected override async void OnInitialized()
+    {
+
+        //#region Security check
+        //try{
+        //    //--------------- security check -----------------------------
+        //    int staffId = await sessionStorage.GetItemAsync<int>("staffId");
+        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //    loggedInUser = userId;
+        //    if (staffId == 0 && studentId == 0)
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+
+        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        //    //get all users menus
+        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //    bool found = false;
+        //    foreach (var item in myMenuList)
+        //    {
+        //        if (!string.IsNullOrEmpty(item.MenuURL))
+        //        {
+        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //            {
+        //                found = true;
+        //                break;
+        //            }
+        //        }
+        //    }
+
+        //    if (found == false && pageName.ToUpper() != "HOME")
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+        //    //-----------------------------------------------------------
+
+        //}catch
+        //{
+
+        //}
+        //#endregion
+        loggedInUser = 10;
+        titles = Service.GetAll();
+        StateHasChanged();
+
+    }
+
+    protected void Process()
+    {
+        closeModal();
+
+        if (string.IsNullOrEmpty(objtitle.JobTitleId.ToString()) || objtitle.JobTitleId == 0)
+        {
+            objtitle.DateCreated = DateTime.Now;
+            objtitle.CreatedBy = "USER";
+            Service.Add(objtitle);
+            toastService.ShowSuccess("Job title has been created", "System Information");
+        }
+        else
+        {
+            Service.Update(objtitle);
+            toastService.ShowInfo("Job title has been updated!", "System Information");
+        }
+
+        objtitle = new SHARED.JobTitle();
+        titles = Service.GetAll();
+    }
+
+    private void ShowDelete(int id)
+    {
+        titleId = id;
+        objtitle = Service.Get(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + objtitle.Description + ")?";
+        showModal = true;
+    }
+
+    protected void EditRecord(int id)
+    {
+        objtitle = Service.Get(id);
+        openModal();
+    }
+
+    protected void DeletetRecord(int id)
+    {
+        showModal = false;
+        Service.Remove(objtitle);
+
+        titleId = 0;
+        objtitle = new SHARED.JobTitle();
+        titles = Service.GetAll();
+
+        toastService.ShowWarning("Job Title has been Deleted", "System Information");
+    }
+
+    void openModal()
+    {
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
+
+}

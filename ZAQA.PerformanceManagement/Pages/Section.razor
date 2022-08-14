@@ -1,0 +1,278 @@
+﻿@page "/section"
+
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject BranchRepository branchRepo
+@inject DepartmentRepository deptRepo
+@inject NavigationManager UriHelper
+@inherits OwningComponentBase<SectionRepository>
+
+@if(loggedInUser>0)
+{
+<h3>Create Section</h3>
+
+    <div class="new-border3 blue-top">
+        <div style="margin-bottom:10px;">
+            <button class="btn btn-primary" @onclick="openModal"><span class="oi oi-plus" aria-hidden="true"></span>Add New Record</button>
+        </div>
+
+        <br />
+        @if (popup)
+        {
+            <div class="modal modal2" tabindex="-1" style="display:block;">
+                <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Add New Section</h5>
+                        </div>
+                        <EditForm Model="section" OnValidSubmit="@Process">
+                            <div class="modal-body modal-body2">
+                                <DataAnnotationsValidator />
+                                <ValidationSummary />
+                                <div>
+                                    <div class="space">
+                                        <label for="school">Branch</label>
+                                        <InputSelectNumber @bind-Value="branchId" placeholder="Branch" id="branch" name="branch" class="form-control">
+                                            <option value="0"> -- select -- </option>
+                                            @foreach (var branch in branches)
+                                            {
+                                                <option value="@branch.BranchId">@branch.Name</option>
+                                                <option class="superscript" disabled>@branch.Town.Name</option>
+                                            }
+                                        </InputSelectNumber>
+                                    </div>
+                                    <div class="space">
+                                        <label for="department">Department</label>
+                                        <InputSelectNumber @bind-Value="departmentId" placeholder="Department" id="department" name="department" class="form-control">
+                                            <option value="0"> -- select -- </option>
+                                            @foreach (var dept in departments)
+                                            {
+                                                if (dept.BranchId == branchId)
+                                                {
+                                                    <option value="@dept.DepartmentId">@dept.Name</option>
+                                                    <option class="superscript" disabled>@dept.Branch.Name</option>
+                                                }
+                                            }
+                                        </InputSelectNumber>
+                                    </div>
+
+                                    <div class="space">
+                                        <label for="code">Section Code</label>
+                                        <InputText @bind-Value="section.Code" placeholder="Section Code" id="code" name="code" class="form-control" />
+                                    </div>
+                                    <div class="space">
+                                        <label for="name">Section Name</label>
+                                        <InputText @bind-Value="section.Name" placeholder="Section Name" id="name" name="name" class="form-control" />
+                                    </div>
+                                    <div class="space">
+                                        <label for="details">Section Details</label>
+                                        <InputTextArea @bind-Value="section.Details" placeholder="Section Details" id="details" name="details" class="form-control" />
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                                <button type="submit" class="btn btn-primary">Save changes</button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            </div>
+
+        }
+
+
+        <div>
+            <DataTable Searchable="true">
+                <table class="table ">
+                    <thead class="thead-dark">
+                    <tr>
+                        <th>Branch</th>
+                        <th>Department</th>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Details</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in sections)
+                    {
+                        <tr>
+                            <td>@item.Department.Branch.Name</td>
+                            <td>@item.Department.Name</td>
+                            <td>@item.Code</td>
+                            <td>@item.Name</td>
+                            <td>@item.Details</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditSection(item.SectionId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
+                                <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.SectionId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
+                            </td>
+                        </tr>
+                    }
+
+                    </tbody>
+                </table>
+            </DataTable>
+        </div>
+    </div>
+
+}else
+{
+      <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+}
+
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetSection(sectionId))">
+    @childContent
+</Dialog>
+
+@code {
+
+    private ZAQA.SHARED.Section section = new SHARED.Section();
+    private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
+    private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
+    private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int branchId = 0;
+    private int departmentId = 0;
+    private int sectionId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0 ;
+
+    protected override async void OnInitialized()
+    {
+
+        //#region Security check
+        //try{
+        ////--------------- security check -----------------------------
+        //int staffId = await sessionStorage.GetItemAsync<int>("staffId");
+        //int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //loggedInUser = userId;
+        //if (staffId == 0 && studentId == 0)
+        //{
+        //    UriHelper.NavigateTo("/");
+        //}
+
+        //string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        ////get all users menus
+        //var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //bool found = false;
+        //foreach (var item in myMenuList)
+        //{
+        //    if (!string.IsNullOrEmpty(item.MenuURL))
+        //    {
+        //        if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //        {
+        //            found = true;
+        //            break;
+        //        }
+        //    }
+        //}
+
+        //if (found == false && pageName.ToUpper() != "HOME")
+        //{
+        //    UriHelper.NavigateTo("/");
+        //}
+        ////-----------------------------------------------------------
+       
+        //}catch
+        //{
+
+        //}
+        //#endregion
+        loggedInUser = 10;
+        sections = Service.GetallSectionsWithDepartments();
+        departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
+        branches = branchRepo.GetALlWithTowns();
+        StateHasChanged();
+    }
+
+    protected void Process()
+    {
+        closeModal();
+
+        section.DepartmentId = departmentId;
+
+        if (string.IsNullOrEmpty(section.SectionId.ToString()) || section.SectionId == 0)
+        {
+            section.Department = null;
+            section.CreateBy = "user";
+            section.DateCreated = DateTime.Now;
+            if (Service.Add(section))
+            {
+                toastService.ShowSuccess("Section has been created", "System Information");
+            }
+            else
+            {
+                toastService.ShowError("ERROR! Section has NOT been created", "System Information");
+            }
+        }
+        else
+        {
+            Service.Update(section);
+            toastService.ShowInfo("Section has been updated!", "System Information");
+        }
+
+        section = new SHARED.Section();
+        sectionId = 0;
+        departmentId = 0;
+        branchId = 0;
+        sections = Service.GetallSectionsWithDepartments();
+        
+    }
+
+    private void ShowDelete(int id)
+    {
+        sectionId = id;
+        section = Service.Get(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + section.Name + ")?";
+        showModal = true;
+    }
+
+    protected void EditSection(int id)
+    {
+        section = Service.Get(id);
+        departmentId = section.DepartmentId;
+        var department = deptRepo.Get(departmentId);
+        branchId = department.BranchId;
+        openModal();
+    }
+
+    protected void DeletetSection(int id)
+    {
+        showModal = false;
+        Service.Remove(section);
+
+        sectionId = 0;
+        departmentId = 0;
+        branchId = 0;
+        section = new SHARED.Section();
+        sections = Service.GetallSectionsWithDepartments();
+        
+        toastService.ShowWarning("Setion has been Deleted", "System Information");
+    }
+
+    void openModal()
+    {
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
+}

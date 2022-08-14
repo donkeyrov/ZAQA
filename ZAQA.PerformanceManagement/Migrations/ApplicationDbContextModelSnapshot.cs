@@ -1054,10 +1054,16 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Status")
+                    b.Property<int>("StatusId")
                         .HasColumnType("int");
 
                     b.HasKey("PositionId");
+
+                    b.HasIndex("JobGradeId");
+
+                    b.HasIndex("JobTitleId");
+
+                    b.HasIndex("StatusId");
 
                     b.ToTable("Positions");
                 });
@@ -1613,11 +1619,21 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.HasKey("UserId");
 
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("DepartmentId");
+
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("EmployeeTypeId");
+
                     b.HasIndex("ManNumber")
                         .IsUnique();
+
+                    b.HasIndex("PositionId");
+
+                    b.HasIndex("SectionId");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -1842,6 +1858,33 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Navigation("Branch");
                 });
 
+            modelBuilder.Entity("ZAQA.SHARED.Position", b =>
+                {
+                    b.HasOne("ZAQA.SHARED.JobGrade", "JobGrade")
+                        .WithMany()
+                        .HasForeignKey("JobGradeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.JobTitle", "JobTitle")
+                        .WithMany()
+                        .HasForeignKey("JobTitleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.Status", "Status")
+                        .WithMany()
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobGrade");
+
+                    b.Navigation("JobTitle");
+
+                    b.Navigation("Status");
+                });
+
             modelBuilder.Entity("ZAQA.SHARED.Section", b =>
                 {
                     b.HasOne("ZAQA.SHARED.Department", "Department")
@@ -1851,6 +1894,49 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired();
 
                     b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("ZAQA.SHARED.User", b =>
+                {
+                    b.HasOne("ZAQA.SHARED.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.EmployeeType", "EmployeeType")
+                        .WithMany()
+                        .HasForeignKey("EmployeeTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.Position", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.Section", "Section")
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("EmployeeType");
+
+                    b.Navigation("Position");
+
+                    b.Navigation("Section");
                 });
 #pragma warning restore 612, 618
         }

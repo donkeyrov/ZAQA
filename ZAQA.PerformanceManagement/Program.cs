@@ -46,6 +46,12 @@ builder.Services.AddTransient<TownRepository>();
 builder.Services.AddTransient<BranchRepository>();
 builder.Services.AddTransient<DepartmentRepository>();
 builder.Services.AddTransient<SectionRepository>();
+builder.Services.AddTransient<GenderRepository>();
+builder.Services.AddTransient<JobGradeRepository>();
+builder.Services.AddTransient<JobTitleRepository>();
+builder.Services.AddTransient<EmployeeTypeRepository>();
+builder.Services.AddTransient<PositionRepository>();
+builder.Services.AddTransient<StatusRepository>();
 
 
 var app = builder.Build();

@@ -1,0 +1,257 @@
+﻿@page "/useroverview"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject TownRepository townRepo;
+@inject BranchRepository branchRepo;
+@inject DepartmentRepository departRepo;
+@inject SectionRepository sectionRepo;
+@inject NavigationManager UriHelper
+@inherits OwningComponentBase<UserRepository>
+@if (loggedInUser > 0)
+{
+    <h3>User Overview</h3>
+
+    <div class="col-lg-12 col-md-12">
+        <EditForm Model="user">
+            <div class="row col-md-12 col-lg-12">
+                <div class="col-md-4 col-lg-4">
+                    <label>Branch</label>
+                    <InputSelectNumber name="branch" class="form-control" @bind-Value="branchId" @onchange="()=> ChangeBranch()">
+                        <option value="0">-- select --</option>
+                        @foreach (var item in branches)
+                            {
+                            <option value="@item.BranchId">@item.Name</option>
+                            <option disabled class="superscript">@item.Town.Name</option>
+                            }
+                    </InputSelectNumber>
+                </div>
+                <div class="col-md-4 col-lg-4">
+                    <label>Department</label>
+                    <InputSelect name="department" class="form-control" @bind-Value="departmentId" @onchange="()=> ChangeDepartment()">
+                        <option value="0">-- select --</option>
+                        @foreach (var dept in departments)
+                        {
+                            if (dept.BranchId == branchId)
+                            {
+                                <option value="@dept.DepartmentId">@dept.Name</option>
+                                <option disabled class="superscript">@dept.Branch.Name</option>
+                            }
+                        }
+                    </InputSelect>
+                </div>
+                <div class="col-md-4 col-lg-4">
+                    <label>Section</label>
+                    <InputSelect name="section" class="form-control" @bind-Value="sectionId" >
+                        <option value="0">-- select --</option>
+                        @foreach (var item in sections)
+                        {
+                            if (item.DepartmentId == departmentId)
+                            {
+                                <option value="@item.SectionId">@item.Name</option>
+                                <option disabled class="superscript">@item.Department.Name</option>
+                            }
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+            <br />
+            <div class="text-right col-md-12 col-lg-12">
+                <InputText name="searchTest" @bind-Value="search" placeholdre="Seach Text" class="form-control col-md-3 col-lg-3" />
+                <button type="button" class="btn btn-primary" @onclick="()=>Process()">Search</button>
+            </div>
+        </EditForm>
+    </div>
+
+    <div style="margin-top:10px;">
+        @if (users.Any())
+        {
+            counter = 0;
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Staff No</th>
+                        <th>Firstname</th>
+                        <th>Lastname</th>
+                        <th>School</th>
+                        <th>Department</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    
+                    @foreach (var item in users)
+                    {
+                        counter++;
+                    <tr>
+                        <td>@counter</td>
+                        <td>@item.ManNumber</td>
+                        <td>@item.Firstname</td>
+                        <td>@item.Surname</td>
+                        <td>@item.Email</td>
+                        <td>@item.Department.Name</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditStaff(item.UserId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
+                           @* <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => DeletetStaff(@stuf.Id))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>*@
+                        
+                           </td>
+                    </tr>
+                    }
+
+                </tbody>
+            </table>
+        }
+    </div>
+
+}
+else
+{
+    <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+}
+@code {
+
+    private ZAQA.SHARED.User user = new SHARED.User();
+
+    private List<ZAQA.SHARED.Town> towns = new List<SHARED.Town>();
+    private List<ZAQA.SHARED.Branch> branches = new List<Branch>();
+    private List<ZAQA.SHARED.Department> departments = new List<SHARED.Department>();
+    private List<ZAQA.SHARED.Section> sections = new List<SHARED.Section>();
+    private List<ZAQA.SHARED.User> users = new List<SHARED.User>();
+    private int loggedInUser = 0;
+
+    int branchId = 0;
+    int departmentId = 0;
+    int sectionId = 0;
+    string search = "";
+    int counter = 0;
+
+    protected override async void OnInitialized()
+    {
+
+        //#region Security check
+        //try
+        //{
+        //    //--------------- security check -----------------------------
+        //    int staffId = await sessionStorage.GetItemAsync<int>("staffId");
+        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //    loggedInUser = userId;
+        //    if (staffId == 0 && studentId == 0)
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+
+        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        //    //get all users menus
+        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //    bool found = false;
+        //    foreach (var item in myMenuList)
+        //    {
+        //        if (!string.IsNullOrEmpty(item.MenuURL))
+        //        {
+        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //            {
+        //                found = true;
+        //                break;
+        //            }
+        //        }
+        //    }
+
+        //    if (found == false && pageName.ToUpper() != "HOME")
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+        //    //-----------------------------------------------------------
+           
+        //}
+        //catch
+        //{
+
+        //}
+        //#endregion
+
+        loggedInUser = 10;
+        towns = townRepo.GetAll().ToList();
+        branches = branchRepo.GetALlWithTowns().ToList();
+        departments = departRepo.GetAllWithBranches().ToList();
+        sections = sectionRepo.GetallSectionsWithDepartments().ToList();
+
+        StateHasChanged();
+    }
+
+    private void Process()
+    {
+        if (branchId > 0 && departmentId > 0 && !string.IsNullOrEmpty(search))
+        {
+            users = Service.GetAllComplete().Where(s => s.BranchId == branchId && s.DepartmentId == departmentId && (s.ManNumber.Contains(search, StringComparison.InvariantCultureIgnoreCase) || s.Firstname.Contains(search, StringComparison.InvariantCultureIgnoreCase) || s.Surname.Contains(search, StringComparison.InvariantCultureIgnoreCase) )).ToList();
+        }
+        else if (branchId > 0 && departmentId > 0)
+        {
+            users = Service.GetAllComplete().Where(s => s.BranchId == branchId && s.DepartmentId == departmentId).ToList();
+        }
+        else if (branchId > 0 && !string.IsNullOrEmpty(search))
+        {
+            users = Service.GetAllComplete().Where(s => s.BranchId == branchId && (s.ManNumber.Contains(search, StringComparison.InvariantCultureIgnoreCase) || s.Firstname.Contains(search, StringComparison.InvariantCultureIgnoreCase) || s.Surname.Contains(search, StringComparison.InvariantCultureIgnoreCase) )).ToList();
+        }
+        else if (branchId > 0)
+        {
+            users = Service.GetAllComplete().Where(s => s.BranchId == branchId ).ToList();
+        }
+        else if (!string.IsNullOrEmpty(search))
+        {
+            users = Service.GetAllComplete().Where(s => s.ManNumber.Contains(search, StringComparison.InvariantCultureIgnoreCase) || s.Firstname.Contains(search, StringComparison.InvariantCultureIgnoreCase) || s.Surname.Contains(search, StringComparison.InvariantCultureIgnoreCase)).ToList();
+        }
+        else
+        {
+            users = Service.GetAllComplete().ToList();
+        }
+
+        StateHasChanged();
+    }
+
+    protected void EditStaff(int id)
+    {
+
+        UriHelper.NavigateTo("/staff/" + id);
+        //openModal();
+    }
+
+    protected void DeletetStaff(int id)
+    {
+        //showModal = false;
+        //Service.DeleteSchool(school);
+
+        //schoolId = 0;
+        //school = new SHARED.Entities.School();
+        //schools = Service.GetAllSchools();
+        //campuses = campusRepo.GetAllCampuses();
+
+        //toastService.ShowWarning("School has been Deleted", "System Information");
+    }
+
+    protected void ChangeBranch()
+    {
+        if (branchId > 0)
+        {
+            departments = departRepo.GetAllWithBranches().Where(b => b.BranchId == branchId).ToList();
+            StateHasChanged();
+        }
+
+    }
+
+    protected void ChangeDepartment()
+    {
+        if (departmentId > 0)
+        {
+            sections = sectionRepo.GetallSectionsWithDepartments().Where(s => s.DepartmentId == departmentId).ToList();
+            StateHasChanged();
+        }
+
+    }
+    
+}

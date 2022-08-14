@@ -1,0 +1,228 @@
+﻿@page "/employeetype"
+
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inherits OwningComponentBase<EmployeeTypeRepository>
+@if(loggedInUser>0){
+<h3>Create Job Title</h3>
+
+<div style="margin-bottom:10px;">
+    <button class="btn btn-primary" @onclick="openModal">Add New Record</button>
+</div>
+
+<br />
+@if (popup)
+{
+    <div class="modal modal2" tabindex="-1" style="display:block;">
+        <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Employee Type</h5>
+                </div>
+                <EditForm Model="objEmployeeTitle" OnValidSubmit="@Process">
+                    <div class="modal-body modal-body2">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+                        <div>
+                            <div class="space">
+                                <label for="employeetypecode">Employee Type Code</label>
+                                <InputText @bind-Value="objEmployeeTitle.Code" placeholder="Employee Type Code" id="employeetypecode" name="employeetypecode" class="form-control" />
+                            </div>
+                            <div class="space-md">
+                                <label for="description">Employee Type Description</label>
+                                <InputText @bind-Value="objEmployeeTitle.Description" placeholder="Employee Type Description" id="description" name="description" class="form-control" />
+
+                            </div>
+                            
+                            <div class="row col-lg-12 col-md-12 space-lg">
+                                <div class="col-lg- 6 col-md-6">
+                                    <label for="supervisor">Is Supervisor</label>
+                                    <InputCheckbox @bind-Value="objEmployeeTitle.IsSupervisor" id="supervisor" name="supervisor" />
+                                </div>
+                                <div class="col-lg- 6 col-md-6">
+                                    <label for="active">Is Enabled</label>
+                                    <InputCheckbox @bind-Value="objEmployeeTitle.Active" id="active" name="active" />
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+<div>
+    <table class="table ">
+        <thead class="thead-dark">
+            <tr>
+                <th>Employee Type Code</th>
+                <th>Description</th>
+                <th>Is Supervisor</th>
+                <th>Enabled</th>
+
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in employeeTypes)
+            {
+                <tr>
+                    <td>@item.Code</td>
+                    <td>@item.Description</td>
+                    <td>@item.IsSupervisor</td>
+                    <td>@item.Active</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditRecord(item.EmployeeTypeId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
+                        <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.EmployeeTypeId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+    </div>
+}else
+{
+      <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+
+}
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetRecord(titleId))">
+    @childContent
+</Dialog>
+
+@code {
+
+    private ZAQA.SHARED.EmployeeType objEmployeeTitle = new SHARED.EmployeeType();
+    private IEnumerable<ZAQA.SHARED.EmployeeType> employeeTypes { get; set; } = new List<ZAQA.SHARED.EmployeeType>();
+
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int titleId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+
+    protected override async void OnInitialized()
+    {
+
+        //#region Security check
+        //try{
+        //    //--------------- security check -----------------------------
+        //    int staffId = await sessionStorage.GetItemAsync<int>("staffId");
+        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //    loggedInUser = userId;
+        //    if (staffId == 0 && studentId == 0)
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+
+        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        //    //get all users menus
+        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //    bool found = false;
+        //    foreach (var item in myMenuList)
+        //    {
+        //        if (!string.IsNullOrEmpty(item.MenuURL))
+        //        {
+        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //            {
+        //                found = true;
+        //                break;
+        //            }
+        //        }
+        //    }
+
+        //    if (found == false && pageName.ToUpper() != "HOME")
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+        //    //-----------------------------------------------------------
+
+        //}catch
+        //{
+
+        //}
+        //#endregion
+        loggedInUser = 10;
+        employeeTypes = Service.GetAll();
+        StateHasChanged();
+
+    }
+
+    protected void Process()
+    {
+        closeModal();
+
+        if (string.IsNullOrEmpty(objEmployeeTitle.EmployeeTypeId.ToString()) || objEmployeeTitle.EmployeeTypeId == 0)
+        {
+            objEmployeeTitle.DateCreated = DateTime.Now;
+            objEmployeeTitle.CreatedBy = "USER";
+            Service.Add(objEmployeeTitle);
+            toastService.ShowSuccess("Job title has been created", "System Information");
+        }
+        else
+        {
+            Service.Update(objEmployeeTitle);
+            toastService.ShowInfo("Job title has been updated!", "System Information");
+        }
+
+        objEmployeeTitle = new SHARED.EmployeeType();
+        employeeTypes = Service.GetAll();
+    }
+
+    private void ShowDelete(int id)
+    {
+        titleId = id;
+        objEmployeeTitle = Service.Get(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + objEmployeeTitle.Description + ")?";
+        showModal = true;
+    }
+
+    protected void EditRecord(int id)
+    {
+        objEmployeeTitle = Service.Get(id);
+        openModal();
+    }
+
+    protected void DeletetRecord(int id)
+    {
+        showModal = false;
+        Service.Remove(objEmployeeTitle);
+
+        titleId = 0;
+        objEmployeeTitle = new SHARED.EmployeeType();
+        employeeTypes = Service.GetAll();
+
+        toastService.ShowWarning("Job Title has been Deleted", "System Information");
+    }
+
+    void openModal()
+    {
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
+
+}
