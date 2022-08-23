@@ -1581,6 +1581,15 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("GenderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("JobGradeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("JobTitleId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ManNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -1608,6 +1617,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<string>("Surname")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TownId")
+                        .HasColumnType("int");
 
                     b.Property<bool>("UseAD")
                         .HasColumnType("bit");

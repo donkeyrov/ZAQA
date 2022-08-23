@@ -47,6 +47,10 @@ namespace ZAQA.SHARED
         public int SectionId { get; set; }
         [Required]
         public int EmployeeTypeId { get; set; }
+        public int JobTitleId { get; set; }
+        public int JobGradeId { get; set; }
+        public int GenderId { get; set; }
+        public int TownId { get; set; }
         [Required]
         public int PositionId { get; set; }
   

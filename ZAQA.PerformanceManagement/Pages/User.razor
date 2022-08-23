@@ -1,0 +1,649 @@
+﻿@page "/user"
+@page "/user/{userId:int}"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject BranchRepository branchRepo;
+@inject DepartmentRepository departRepo;
+@inject JobTitleRepository titleRepo;
+@inject GenderRepository genderRepo;
+@inject JobGradeRepository jobRepo;
+@inject EmployeeTypeRepository empRepo;
+@inject SectionRepository sectionRepo;
+@inject TownRepository townRepo;
+@inject UserRoleRepository userRoleRepo
+@inject NavigationManager UriHelper
+@inherits OwningComponentBase<UserRepository>
+
+@if(loggedInUser>0)
+{
+
+<h3>
+    User Profile @if (user.UserId > 0)
+    {
+        //@user.FirstName+" " + @user.LastName;
+    }
+</h3>
+
+<div class="d-flex align-items-start">
+    <div class="nav flex-column nav-pills me-3" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+        <a class="nav-link active" id="v-pills-home-tab" data-bs-toggle="pill" href="#v-pills-home" role="tab" aria-controls="v-pills-home" aria-selected="true">Personal Data</a>
+        <a class="nav-link" id="v-pills-profile-tab" data-bs-toggle="pill" href="#v-pills-profile" role="tab" aria-controls="v-pills-profile" aria-selected="false">User Permissions</a>
+        <a class="nav-link" id="v-pills-messages-tab" data-bs-toggle="pill" href="#v-pills-messages" role="tab" aria-controls="v-pills-messages" aria-selected="false">Course Allocations</a>
+    </div>
+    <div class="tab-content" id="v-pills-tabContent" style="width:100%;">
+        <div class="tab-pane fade show active" id="v-pills-home" role="tabpanel" aria-labelledby="v-pills-home-tab">
+            <!-- personal data-->
+            <EditForm Model="user" OnValidSubmit="@Process">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <div class="accordion" id="personaldata" style="width:100%;">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#details" aria-expanded="true" aria-controls="details">
+                                Details
+                            </button>
+                        </h2>
+                        <div id="details" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#personaldata">
+
+                            <div class="accordion-body">
+                                <div class="row col-lg-12 col-md-12">
+                                    <div class="col-lg-5  col-md-5">
+                                        <div class="form-group">
+                                            <label>Man No</label>
+                                            <InputText name="manno" @bind-Value="user.ManNumber" class="form-control" placeholder="manno" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Surname</label>
+                                            <InputText name="surname" @bind-Value="user.Surname" class="form-control" placeholder="Surname" required />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Firstname</label>
+                                            <InputText name="firstname" @bind-Value="user.Firstname" class="form-control" placeholder="Firstname" required />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Other Name(s)</label>
+                                            <InputText name="othername"  class="form-control" placeholder="Other Name" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>NRC</label>
+                                            <InputText name="nrc"  class="form-control" placeholder="NRC" required />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Title</label>
+                                            <InputSelectNumber name="title" @bind-Value="user.JobTitleId" class="form-control" placeholder="Title" required>
+                                                <option value="0">-- select --</option>
+                                                @foreach (var title in titles)
+                                                {
+                                                    <option value="@title.JobTitleId">@title.Description</option>
+                                                }
+                                            </InputSelectNumber>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Gender</label>
+                                            <InputSelectNumber name="gender" @bind-Value="user.GenderId" class="form-control" placeholder="Gender" required>
+                                                <option value="0">-- select --</option>
+                                                @foreach (var gender in genders)
+                                                {
+                                                    <option value="@gender.GenderId">@gender.Description</option>
+                                                }
+                                            </InputSelectNumber>
+                                        </div>
+                                        
+
+
+                                    </div>
+                                    <div class="col-lg-5 col-md-5 ofset-md-1 offset-lg-1">
+                                        <div class="form-group">
+                                            <label>Branch</label>
+                                            <InputSelectNumber name="branch" @bind-Value="user.BranchId" class="form-control" placeholder="Branch">
+                                                <option value="0">-- select --</option>
+                                                @foreach (var branch in branches)
+                                                {
+                                                    <option value="@branch.BranchId">@branch.Name</option>
+                                                    <option disabled class="superscript">@branch.Name</option>
+                                                }
+                                            </InputSelectNumber>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Department</label>
+                                            <InputSelectNumber name="department" @bind-Value="user.DepartmentId" class="form-control" placeholder="Department">
+                                                <option value="0">-- select --</option>
+                                                @foreach (var department in departments)
+                                                {
+                                                    if (department.BranchId == user.BranchId)
+                                                    {
+                                                        <option value="@department.DepartmentId">@department.Name</option>
+                                                        <option disabled class="superscript">branch: @department.Branch.Name </option>
+                                                    }
+                                                }
+                                            </InputSelectNumber>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Section</label>
+                                            <InputSelect name="section" @bind-Value="user.SectionId" class="form-control" placeholder="Section">
+                                                <option value="0">-- select --</option>
+                                                @foreach (var sect in sections)
+                                                {
+                                                    if (sect.DepartmentId == departmentID)
+                                                    {
+                                                        <option value="@sect.SectionId">@sect.Name</option>
+                                                    }
+                                                }
+                                            </InputSelect>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Job Grade</label>
+                                            <InputSelect name="jobgrade" @bind-Value="user.JobGradeId" class="form-control" placeholder="Job Grade">
+                                                <option value="0">-- select --</option>
+                                                @foreach (var jobGrade in jobGrades)
+                                                {
+                                                    <option value="@jobGrade.JobGradeId">@jobGrade.Description</option>
+                                                }
+                                            </InputSelect>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Employee Type</label>
+                                            <InputSelect name="employeetype" @bind-Value="user.EmployeeTypeId" class="form-control" placeholder="Employee Type">
+                                                <option value="0">-- select --</option>
+                                                @foreach (var empType in employeeTypes)
+                                                {
+                                                    <option value="@empType.EmployeeTypeId">@empType.Description</option>
+                                                }
+                                            </InputSelect>
+                                        </div>
+                                        
+
+                                    </div>
+                                </div>
+                                <div class="text-right col-lg-12 col-md-12">
+                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                </div>
+                            </div>
+                            <!--</EditForm>-->
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#address" aria-expanded="false" aria-controls="address">
+                                Address Details
+                            </button>
+                        </h2>
+                        <div id="address" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#personaldata">
+                            <div class="accordion-body">
+                                <div class="row col-lg-12 col-md-12">
+                                    <div class="col-md-5 col-lg-5">
+                                        <div class="form-group">
+                                            <label>House Number</label>
+                                            <InputText name="houseno"  class="form-control" placeholder="House Number" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Street</label>
+                                            <InputText name="street"  class="form-control" placeholder="Street" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Residential Area</label>
+                                            <InputText name="residentialarea"  class="form-control" placeholder="Residential Area" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Town</label>
+                                            <InputSelect name="town" @bind-Value="user.TownId" class="form-control" placeholder="Town">
+                                                <option value="0">-- select --</option>
+                                                @foreach (var itown in towns)
+                                                {
+                                                    <option value="@itown.TownId">@itown.Name</option>
+                                                }
+                                            </InputSelect>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5 col-lg-5 offset-lg-1 offset-md-1">
+                                       
+                                        <div class="form-group">
+                                            <label>Mobile Number</label>
+                                            <InputText type="tel" name="mobilenumber"  class="form-control" placeholder="Mobile Number" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Telephone</label>
+                                            <InputText type="tel" name="telephone"  class="form-control" placeholder="Telephone Number" />
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Email Address</label>
+                                            <InputText type="Ëmail" name="email" @bind-Value="user.Email" class="form-control" placeholder="Email Address" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-right col-lg-12 col-md-12">
+                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#identification" aria-expanded="false" aria-controls="identification">
+                                Identification
+                            </button>
+                        </h2>
+                        <div id="identification" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#personaldata">
+                            <div class="accordion-body">
+                                <div class="form-group col-lg-7 col-md-7">
+                                    <label>Country of Birth</label>
+                                    <InputText name="countryofbirth"  class="form-control" placeholder="Country Of Birth" />
+                                </div>
+                                <div class="form-group col-lg-7 col-md-7">
+                                    <label>Town of Birth</label>
+                                    <InputText name="townofbirth"  class="form-control" placeholder="Town of Birth" />
+                                </div>
+                                <div class="form-group col-lg-7 col-md-7">
+                                    <label>passport Number</label>
+                                    <InputText name="passport"  class="form-control" placeholder="Passport Number" />
+                                </div>
+                                <div class="text-right col-lg-12 col-md-12">
+                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+
+        <div class="tab-pane fade" id="v-pills-profile" role="tabpanel" aria-labelledby="v-pills-profile-tab">
+            <!--  User Permissions-->
+            <EditForm Model="user" OnValidSubmit="@Process">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <div class="accordion" id="accordionExample">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingOne">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#userdata" aria-expanded="true" aria-controls="userdata">
+                                User Data
+                            </button>
+                        </h2>
+                        <div id="userdata" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                            <div class="accordion-body">
+                                <div class="form-group col-lg-7 col-md-7">
+                                    <label>Username</label>
+                                    <InputText name="username" @bind-Value="user.Username" class="form-control" placeholder="Username" />
+                                </div>
+                                <br />
+                                <div class="form-group col-lg-7 col-md-7">
+                                    <label>Account Status</label>
+                                    <InputCheckbox name="status" @bind-Value="user.Active" />
+                                </div>
+                                <div class="text-right col-lg-12 col-md-12">
+                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingTwo">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#password" aria-expanded="false" aria-controls="password">
+                                Password
+                            </button>
+                        </h2>
+                        <div id="password" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#accordionExample">
+                            <div class="accordion-body">
+                                <div class="form-group col-lg-7 col-md-7">
+                                    <label>Password</label>
+                                    <InputText type="password" name="password" @bind-Value="user.Password" class="form-control" placeholder="Password" />
+                                </div>
+                                <br />
+                                <hr />
+                                <div class="form-group col-lg-7 col-md-7">
+                                    <label>Confirm Password</label>
+                                    <InputText type="password" name="confirmpassword" @bind-Value="@confirmPassword" class="form-control" placeholder="Confirm Password" />
+                                </div>
+                                <div class="text-right col-lg-12 col-md-12">
+                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="headingThree">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#userroles" aria-expanded="false" aria-controls="userroles">
+                                User Roles
+                            </button>
+                        </h2>
+                        <div id="userroles" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
+                            <div class="accordion-body">
+                                <h4>User Role(s)</h4>
+                                <br />
+                                <div class="row col-lg-12 col-md-12">
+                                    <div class="col-md-8 col-lg-8">
+                                        <InputSelect @bind-Value="userRole.RoleId" class="form-control">
+                                            <option value="0">-- select --</option>
+                                            @foreach (var profile in profiles)
+                                            {
+                                                <option value="@profile.RoleId">@profile.Name</option>
+
+                                            }
+                                        </InputSelect>
+                                    </div>
+                                    <div class="col-md-4 col-lg-4">
+                                        <button type="button" @onclick="()=>AddProfile()" class="btn btn-secondary">Add Profile</button>
+                                    </div>
+                                </div>
+                                <br />
+                                <hr />
+
+                                @if (userRoles.Any())
+                                {
+                                    <div>
+                                        <table class="table ">
+                                            <thead class="thead-dark">
+                                                <tr>
+                                                    <th>Profile Code</th>
+                                                    <th>Profile Name</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+
+        <div class="tab-pane fade" id="v-pills-messages" role="tabpanel" aria-labelledby="v-pills-messages-tab">
+
+            
+        </div>
+
+    </div>
+</div>
+}
+else{
+
+  <div class="row">
+      <div class="loader">
+          <img src="/images/loadingimage.gif">
+      </div>
+  </div>
+}
+
+@*<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetClassLecturer(userId))">
+    @childContent
+</Dialog>*@
+
+@code {
+
+
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.UserRole userRole = new SHARED.UserRole();
+
+    private List<ZAQA.SHARED.Branch> branches = new List<SHARED.Branch>();
+    private List<ZAQA.SHARED.Department> departments = new List<SHARED.Department>();
+    private List<ZAQA.SHARED.EmployeeType> employeeTypes = new List<SHARED.EmployeeType>();
+    private List<ZAQA.SHARED.JobTitle> titles = new List<SHARED.JobTitle>();
+    private List<ZAQA.SHARED.Gender> genders = new List<SHARED.Gender>();
+    private List<ZAQA.SHARED.JobGrade> jobGrades = new List<SHARED.JobGrade>();
+    
+    private List<ZAQA.SHARED.Town> towns = new List<SHARED.Town>();
+    private List<ZAQA.SHARED.Branch> branch = new List<SHARED.Branch>();
+    private List<ZAQA.SHARED.Section> sections = new List<SHARED.Section>();
+    
+    private List<ZAQA.SHARED.Role> profiles { get; set; } = new List<ZAQA.SHARED.Role>();
+    private List<ZAQA.SHARED.UserRole> userRoles { get; set; } = new List<ZAQA.SHARED.UserRole>();
+
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private string confirmPassword = "";
+    int branchID = 0;
+    int departmentID = 0;
+    int sectionID = 0;
+    private int loggedInUser = 0;
+
+    [Parameter]
+    public int userId { get; set; }
+
+    protected override async void OnInitialized()
+    {
+
+        //#region Security check
+        //try
+        //{
+        //    //--------------- security check -----------------------------
+        //    int staffId2 = await sessionStorage.GetItemAsync<int>("staffId");
+        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //    loggedInUser = userId;
+
+        //    if (staffId2 == 0 && studentId == 0)
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+
+        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        //    //get all users menus
+        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //    bool found = false;
+        //    foreach (var item in myMenuList)
+        //    {
+        //        if (!string.IsNullOrEmpty(item.MenuURL))
+        //        {
+        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //            {
+        //                found = true;
+        //                break;
+        //            }
+        //        }
+        //    }
+
+        //    if (found == false && pageName.ToUpper() != "HOME")
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+        //    //-----------------------------------------------------------
+        //}
+        //catch
+        //{
+
+        //}
+        //#endregion
+        loggedInUser = 10;
+        //this.LoadLists();
+        //profiles = userRoleRepo.GetAllProfiles().Where(p => p.Active == true).ToList();
+        //if (staffId > 0)
+        //{
+        //    user = Service.GetStaffById(staffId);
+        //    personDetails = user.PersonDetails;
+        //    user = user.User;
+
+        //    registrationInstances = classLecturerRepo.GetAllocationInstancesByStaffId(user.Id);
+        //    classLecturers = classLecturerRepo.GetClassLecturersByStaffId(user.Id);
+
+
+        //    userProfiles = userProfileRepo.GetAllUserProfilesByPersonId(Id);
+
+        //    schoolID = user.Department.SchoolId;
+        //    departmentID = user.DepartmentId;
+        //    sectionID = user.SectionId;
+        //}
+        //else
+        //{
+        //    user = new SHARED.user();
+        //    personDetails = new PersonDetails();
+        //    user = new User();
+
+        //    user.PersonDetails = personDetails;
+        //    user.User = user;
+        //    user.Department = new SHARED.Department();
+        //    user.Department.School = new SHARED.School();
+        //}
+
+        StateHasChanged();
+
+    }
+
+    protected void Process()
+    {
+
+
+        //if (string.IsNullOrEmpty(user.Id.ToString()) || user.Id == 0)
+        //{
+        //    if (string.IsNullOrEmpty(user.User.Username))
+        //    {
+        //        user.User.Username = user.FirstName + "." + user.LastName;
+        //    }
+        //    user.User.Active = true;
+        //    user.User.Password = Service.CreatePassword(7);
+        //    user.User.DateCreated = DateTime.Now;
+        //    user.User.CreatedBy = "SA";
+
+        //    user.CountryId = 1;
+        //    user.TownId = 1;
+
+        //    user.DateCreated = DateTime.Now;
+        //    user.CreatedBy = "SA";
+
+        //    user.SectionId = sectionID;
+        //    user.DepartmentId = departmentID;
+        //   // user.Department.School.Campus = null;
+        //    //user.Department.School = null;
+        //    user.Department = null;
+
+        //    user.EmployeeType = null;
+        //    user.JobGrade = null;
+        //    user.AcademicQualification = null;
+
+
+        //    bool added = Service.AddStaff(user, user.PersonDetails, user.User);
+        //    if(added){
+        //      toastService.ShowSuccess("user has been created", "System Information");
+        //    }
+        //    else{
+        //      toastService.ShowError("An error occurred! user has not been created", "System Information");
+        //    }
+            
+        //}
+        //else
+        //{
+        //    user.SectionId = sectionID;
+        //    user.DepartmentId = departmentID;
+
+        //    bool updated = Service.UpdateStaff(user, user.PersonDetails, user.User);
+        //    if (updated)
+        //    {
+        //         toastService.ShowInfo("user has been updated!", "System Information");
+        //    }
+        //    else{
+        //        toastService.ShowError("An Error occurred. user has been NOT updated!", "System Information");
+        //    }
+           
+        //}
+
+
+    }
+
+    private void ShowDelete(int id)
+    {
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Course Allocation?";
+        showModal = true;
+    }
+
+    protected void EditStaff(int id)
+    {
+        //user = Service.GetStaffById(id);
+        //personDetails = user.PersonDetails;
+        //user = user.User;
+
+        //departmentID = user.DepartmentId;
+        //sectionID = user.SectionId;
+    }
+
+    protected void DeletetStaff(int id)
+    {
+        showModal = false;
+        //Service.DeleteStaff(user, personDetails, user);
+
+        //staffId = 0;
+        //user = new SHARED.user();
+        //sectionID = 0;
+        //departmentID = 0;
+
+        toastService.ShowWarning("user has been Deleted", "System Information");
+    }
+
+    protected void DeletetClassLecturer(int id)
+    {
+        showModal = false;
+        //var classlect = classLecturerRepo.GetClassLecturerById(id);
+        //classLecturerRepo.DeleteClassLecturer(classlect);
+
+        //classLecturers = classLecturerRepo.GetClassLecturersByStaffId(user.Id);
+        //registrationInstances = classLecturerRepo.GetAllocationInstancesByStaffId(user.Id);
+        toastService.ShowWarning("Course Allocation has been Deleted", "System Information");
+    }
+
+    protected void DeletetProfile(int id)
+    {
+        //userProfile = userProfileRepo.GetUserProfileById(id);
+        //if (userProfileRepo.DeleteUserProfile(userProfile))
+        //{
+        //    toastService.ShowInfo("Profile has been Deleted", "System Information");
+        //    userProfiles = userProfileRepo.GetAllUserProfilesByPersonId(Id);
+        //    userProfile = new UserProfile();
+        //}
+        //else
+        //{
+        //    toastService.ShowWarning("Profile Could Not Be Deleted..", "System Information");
+        //}
+
+    }
+
+    void AddProfile()
+    {
+        //if (userProfile.ProfileId > 0)
+        //{
+        //    userProfile.UserId = user.Id;
+        //    userProfile.DateCreated = DateTime.Now;
+        //    userProfile.CreatedBy = "User";
+
+        //    if (userProfileRepo.AddUserProfile(userProfile))
+        //    {
+        //        toastService.ShowSuccess("Pofile has been Added", "System Information");
+        //        userProfiles = userProfileRepo.GetAllUserProfilesByPersonId(Id);
+        //        userProfile = new UserProfile();
+        //    }
+        //    else
+        //    {
+        //        toastService.ShowWarning("Profile Could Not Be Added..", "System Information");
+        //    }
+        //}
+        //else
+        //{
+        //    toastService.ShowInfo("Please Select a Profile Then Add It", "System Information");
+        //}
+    }
+
+    void LoadLists()
+    {
+        branches = branchRepo.GetAll().ToList();
+        departments = departRepo.GetAllWithBranches().ToList();
+        titles = titleRepo.GetAll().ToList();
+        genders = genderRepo.GetAll().ToList();
+        jobGrades = jobRepo.GetAll().ToList();
+        employeeTypes = empRepo.GetAll().ToList();
+        towns = townRepo.GetAll().ToList();
+        sections = sectionRepo.GetallSectionsWithDepartments().ToList();
+    }
+
+}
