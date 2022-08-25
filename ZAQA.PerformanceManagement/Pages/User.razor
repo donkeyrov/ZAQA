@@ -244,54 +244,49 @@
                 <p><b>User Roles</b></p>
             </div>
             <div class="col-lg-12 col-md-12 space-lg">
-                        <h2 class="accordion-header" id="headingThree">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#userroles" aria-expanded="false" aria-controls="userroles">
-                                User Roles
-                            </button>
-                        </h2>
-                        <div id="userroles" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#accordionExample">
-                            <div class="accordion-body">
-                                <h4>User Role(s)</h4>
-                                <br />
-                                <div class="row col-lg-12 col-md-12">
-                                    <div class="col-md-8 col-lg-8">
-                                        <InputSelect @bind-Value="userRole.RoleId" class="form-control">
-                                            <option value="0">-- select --</option>
-                                            @foreach (var profile in profiles)
-                                            {
-                                                <option value="@profile.RoleId">@profile.Name</option>
-
-                                            }
-                                        </InputSelect>
-                                    </div>
-                                    <div class="col-md-4 col-lg-4">
-                                        <button type="button" @onclick="()=>AddProfile()" class="btn btn-secondary">Add Profile</button>
-                                    </div>
-                                </div>
-                                <br />
-                                <hr />
-
-                                @if (userRoles.Any())
+                <div id="userroles" >
+                            
+                    <h4>User Role(s)</h4>
+                    <br />
+                    <div class="row col-lg-12 col-md-12">
+                        <div class="col-md-8 col-lg-8">
+                            <InputSelect @bind-Value="userRole.RoleId" class="form-control">
+                                <option value="0">-- select --</option>
+                                @foreach (var profile in profiles)
                                 {
-                                    <div>
-                                        <table class="table ">
-                                            <thead class="thead-dark">
-                                                <tr>
-                                                    <th>Profile Code</th>
-                                                    <th>Profile Name</th>
-                                                    <th>Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                    <option value="@profile.RoleId">@profile.Name</option>
 
                                 }
-                            </div>
+                            </InputSelect>
+                        </div>
+                        <div class="col-md-4 col-lg-4">
+                            <button type="button" @onclick="()=>AddProfile()" class="btn btn-secondary">Add Profile</button>
                         </div>
                     </div>
+                    <br />
+                    <hr />
+
+                    @if (userRoles.Any())
+                    {
+                        <div>
+                            <table class="table ">
+                                <thead class="thead-dark">
+                                    <tr>
+                                        <th>Profile Code</th>
+                                        <th>Profile Name</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+
+                    }
+                           
+                </div>
+            </div>
             <br />
             <div class="text-right space-md">
                 <button type="submit" class="btn btn-info" >Submit</button>
