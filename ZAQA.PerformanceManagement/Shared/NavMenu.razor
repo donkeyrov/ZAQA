@@ -90,6 +90,9 @@
             </NavLink>
             @if (expandSubNav && clickedMenu == 4)
             {
+                <NavLink class="expand-menu" href="/user" @onclick="() => { clickedMenu = 41; }">
+                    <span>Add User</span>
+                </NavLink>
                 <NavLink class="expand-menu" href="/useroverview" @onclick="() => { clickedMenu = 41; }">
                     <span>System Users</span>
                 </NavLink>

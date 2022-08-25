@@ -32,6 +32,9 @@ namespace ZAQA.SHARED
         public string Firstname { get; set; }
         [Required]
         public string Surname { get; set; }
+        public string Othername { get; set; }
+        [RegularExpression("[0-9]{6}[/][0-9]{2}[/][0-9]{1}", ErrorMessage = "NRC Must Match ######/##/#")]
+        public string Nrc { get; set; }
         [Required]
         [DataType(DataType.EmailAddress)]
         public string Email { get; set; }
