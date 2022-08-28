@@ -10,6 +10,7 @@
 @inject EmployeeTypeRepository empRepo;
 @inject SectionRepository sectionRepo;
 @inject TownRepository townRepo;
+@inject PositionRepository positionRepo;
 @inject UserRoleRepository userRoleRepo
 @inject NavigationManager UriHelper
 @inherits OwningComponentBase<UserRepository>
@@ -72,19 +73,36 @@
                 </div>
                         
             </div>
-            <div class="row col-lg-12 col-md-12 space-md">
+        <div class="row col-lg-12 col-md-12 space-md">
+            <div class="col-lg-4 col-md-4 pull-right">
+                <label>Section</label>
+            </div>
+            <div class="col-lg-8 col-md-8">
+                <InputSelect name="section" @bind-Value="user.SectionId" class="form-control" placeholder="Section">
+                    <option value="0">-- select --</option>
+                    @foreach (var sect in sections)
+                    {
+                        if (sect.DepartmentId == user.DepartmentId)
+                        {
+                            <option value="@sect.SectionId">@sect.Name</option>
+                            <option disabled class="superscript">department: @sect.Department.Name </option>
+                        }
+                    }
+                </InputSelect>
+            </div>
+                    
+        </div>
+        <div class="row col-lg-12 col-md-12 space-md">
                 <div class="col-lg-4 col-md-4 pull-right">
-                    <label>Section</label>
+                    <label>Position</label>
                 </div>
                 <div class="col-lg-8 col-md-8">
-                    <InputSelect name="section" @bind-Value="user.SectionId" class="form-control" placeholder="Section">
+                    <InputSelect name="position" @bind-Value="user.PositionId" class="form-control" placeholder="position">
                         <option value="0">-- select --</option>
-                        @foreach (var sect in sections)
+                        @foreach (var position in positions)
                         {
-                            if (sect.DepartmentId == departmentID)
-                            {
-                                <option value="@sect.SectionId">@sect.Name</option>
-                            }
+                            <option value="@position.PositionId">@position.ShortDesc</option>
+                            <option disabled class="superscript">Job grade: @position.JobGrade.Description  Job title: @position.JobTitle.Description </option>
                         }
                     </InputSelect>
                 </div>
@@ -154,32 +172,22 @@
             </div>
             <div class="row col-lg-12 col-md-12 space-md">
                 <div class="col-lg-4 col-md-4 pull-right">
-                    <label>Job Title</label>
+                    <label>Supervisor</label>
                 </div>
                 <div class="col-lg-8 col-md-8">
-                    <InputSelectNumber name="title" @bind-Value="user.JobTitleId" class="form-control" placeholder="Title" required>
+                    <InputSelectNumber name="supervisor" @bind-Value="user.SupervisorId" class="form-control" placeholder="Employee Supervisor" required>
                         <option value="0">-- select --</option>
-                        @foreach (var title in titles)
+                        @foreach (var item in users)
                         {
-                            <option value="@title.JobTitleId">@title.Description</option>
+                            if (item.UserId != userId)
+                            {
+                                <option value="@item.UserId">@item.ManNumber - @item.Firstname @item.Surname</option>
+                            }
                         }
                     </InputSelectNumber>
                 </div>                    
             </div>
-            <div class="row col-lg-12 col-md-12 space-md">
-                <div class="col-lg-4 col-md-4 pull-right">
-                    <label>Job Grade</label>
-                </div>
-                <div class="col-lg-8 col-md-8">
-                    <InputSelect name="jobgrade" @bind-Value="user.JobGradeId" class="form-control" placeholder="Job Grade">
-                        <option value="0">-- select --</option>
-                        @foreach (var jobGrade in jobGrades)
-                        {
-                            <option value="@jobGrade.JobGradeId">@jobGrade.Description</option>
-                        }
-                    </InputSelect>
-                </div>                    
-            </div>
+            
             <div class="row col-lg-12 col-md-12 space-md">
                 <div class="col-lg-4 col-md-4">
                     <label for="mobilenumber">Mobile</label>
@@ -246,7 +254,7 @@
             <div class="col-lg-12 col-md-12 space-lg">
                 <div id="userroles" >
                             
-                    <h4>User Role(s)</h4>
+                    <p>Select user role(s) to assign to this employee</p>
                     <br />
                     <div class="row col-lg-12 col-md-12">
                         <div class="col-md-8 col-lg-8">
@@ -260,7 +268,7 @@
                             </InputSelect>
                         </div>
                         <div class="col-md-4 col-lg-4">
-                            <button type="button" @onclick="()=>AddProfile()" class="btn btn-secondary">Add Profile</button>
+                            <button type="button" @onclick="()=>AddProfile()" class="btn btn-secondary">Add Role</button>
                         </div>
                     </div>
                     <br />
@@ -316,15 +324,16 @@ else{
     private ZAQA.SHARED.UserRole userRole = new SHARED.UserRole();
 
     private List<ZAQA.SHARED.Branch> branches = new List<SHARED.Branch>();
+    private List<ZAQA.SHARED.User> users = new List<SHARED.User>();
     private List<ZAQA.SHARED.Department> departments = new List<SHARED.Department>();
     private List<ZAQA.SHARED.EmployeeType> employeeTypes = new List<SHARED.EmployeeType>();
     private List<ZAQA.SHARED.JobTitle> titles = new List<SHARED.JobTitle>();
     private List<ZAQA.SHARED.Gender> genders = new List<SHARED.Gender>();
     private List<ZAQA.SHARED.JobGrade> jobGrades = new List<SHARED.JobGrade>();
     
-    private List<ZAQA.SHARED.Town> towns = new List<SHARED.Town>();
-    private List<ZAQA.SHARED.Branch> branch = new List<SHARED.Branch>();
+    private List<ZAQA.SHARED.Town> towns = new List<SHARED.Town>();   
     private List<ZAQA.SHARED.Section> sections = new List<SHARED.Section>();
+    private List<ZAQA.SHARED.Position> positions = new List<SHARED.Position>();
     
     private List<ZAQA.SHARED.Role> profiles { get; set; } = new List<ZAQA.SHARED.Role>();
     private List<ZAQA.SHARED.UserRole> userRoles { get; set; } = new List<ZAQA.SHARED.UserRole>();
@@ -420,66 +429,80 @@ else{
         //    user.Department.School = new SHARED.School();
         //}
 
+        LoadLists();
+
+        if (userId > 0)
+        {
+            user = Service.Get(userId);
+            confirmPassword = user.Password;
+        }
+        
         StateHasChanged();
 
     }
 
     protected void Process()
     {
+        var position = positionRepo.GetComplete(user.PositionId);
 
+        if (position != null)
+        {
+            user.JobGradeId = position.JobGradeId;
+            user.JobTitleId = position.JobTitleId;
+        }
 
-        //if (string.IsNullOrEmpty(user.Id.ToString()) || user.Id == 0)
-        //{
-        //    if (string.IsNullOrEmpty(user.User.Username))
-        //    {
-        //        user.User.Username = user.FirstName + "." + user.LastName;
-        //    }
-        //    user.User.Active = true;
-        //    user.User.Password = Service.CreatePassword(7);
-        //    user.User.DateCreated = DateTime.Now;
-        //    user.User.CreatedBy = "SA";
+        if (string.IsNullOrEmpty(user.UserId.ToString()) || user.UserId == 0)
+        {
+            if (string.IsNullOrEmpty(user.Username))
+            {
+                user.Username = user.Firstname + "." + user.Surname;
+            }
 
-        //    user.CountryId = 1;
-        //    user.TownId = 1;
+            if (user.Password != confirmPassword)
+            {
+                toastService.ShowError("Entered password do not match! please comfirn the password", "System Information");
+                return;
+            }
+            user.Active = true;
+            user.UseAD = false;
+            user.TownId = 1;
 
-        //    user.DateCreated = DateTime.Now;
-        //    user.CreatedBy = "SA";
+            user.DateCreated = DateTime.Now;
+            user.CreatedBy = "SA";
 
-        //    user.SectionId = sectionID;
-        //    user.DepartmentId = departmentID;
-        //   // user.Department.School.Campus = null;
-        //    //user.Department.School = null;
-        //    user.Department = null;
-
-        //    user.EmployeeType = null;
-        //    user.JobGrade = null;
-        //    user.AcademicQualification = null;
-
-
-        //    bool added = Service.AddStaff(user, user.PersonDetails, user.User);
-        //    if(added){
-        //      toastService.ShowSuccess("user has been created", "System Information");
-        //    }
-        //    else{
-        //      toastService.ShowError("An error occurred! user has not been created", "System Information");
-        //    }
-            
-        //}
-        //else
-        //{
-        //    user.SectionId = sectionID;
-        //    user.DepartmentId = departmentID;
-
-        //    bool updated = Service.UpdateStaff(user, user.PersonDetails, user.User);
-        //    if (updated)
-        //    {
-        //         toastService.ShowInfo("user has been updated!", "System Information");
-        //    }
-        //    else{
-        //        toastService.ShowError("An Error occurred. user has been NOT updated!", "System Information");
-        //    }
+            user.Branch = null;
+            user.Department = null;
+            user.EmployeeType = null;
+            user.Position = null;
+            user.Section = null;
            
-        //}
+            bool added = Service.Add(user);
+            
+            if(added)
+            {
+              toastService.ShowSuccess("User has been created", "System Information");
+            }
+            else
+            {
+              toastService.ShowError("An error occurred! user has not been created", "System Information");
+            }
+            
+        }
+        else
+        {
+
+            bool updated = Service.Update(user);
+
+            if (updated)
+            {
+                 toastService.ShowInfo("User has been updated!", "System Information");
+            }
+            else
+            {
+                toastService.ShowError("An Error occurred. user has been NOT updated!", "System Information");
+            }
+           
+        }
 
 
     }
@@ -577,6 +600,8 @@ else{
         employeeTypes = empRepo.GetAll().ToList();
         towns = townRepo.GetAll().ToList();
         sections = sectionRepo.GetallSectionsWithDepartments().ToList();
+        positions = positionRepo.GetAllComplete().ToList();
+        users = Service.GetAllComplete().ToList();
     }
 
 }
