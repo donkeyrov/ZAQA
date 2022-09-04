@@ -1,4 +1,5 @@
-﻿using ZAQA.PerformanceManagement.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using ZAQA.PerformanceManagement.Data;
 using ZAQA.SHARED;
 
 namespace ZAQA.PerformanceManagement.Repositories
@@ -15,6 +16,12 @@ namespace ZAQA.PerformanceManagement.Repositories
         public TemplateCategoryRepository(ApplicationDbContext db): base(db)
         {
             
+        }
+
+        public IEnumerable<TemplateCategory> GetAllComplate()
+        {
+            return dbContext.Set<TemplateCategory>().Include(t => t.Template)
+                .ToList();
         }
     }
 }

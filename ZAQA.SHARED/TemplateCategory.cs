@@ -23,21 +23,23 @@ namespace ZAQA.SHARED
         /// <summary>
         /// Section type can be [Scores Summary,Training, Recommendation, Future Plan, Custom]
         /// </summary>
-        public SectionTypes Type { get; set; }
+        public int Type { get; set; }
 
         public float Weight { get; set; }
         public string CreatedBy { get; set; }
 
         public DateTime CreatedDate { get; set; }
 
+
+        public Template Template { get; set; }
     }
 
     public enum SectionTypes
     {
-        Scores_Summary,
+        ScoresSummary,
         Training,
         Recommendation,
-        Future_Plan,
+        FuturePlan,
         Custom
     }
 }

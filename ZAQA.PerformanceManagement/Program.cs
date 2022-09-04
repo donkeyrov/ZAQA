@@ -52,6 +52,12 @@ builder.Services.AddTransient<JobTitleRepository>();
 builder.Services.AddTransient<EmployeeTypeRepository>();
 builder.Services.AddTransient<PositionRepository>();
 builder.Services.AddTransient<StatusRepository>();
+builder.Services.AddTransient<RatingRepository>();
+builder.Services.AddTransient<AppraisalPeriodRepository>();
+builder.Services.AddTransient<KeyPerformanceAreaRepository>();
+builder.Services.AddTransient<TemplateRepository>();
+builder.Services.AddTransient<TemplateCategoryRepository>();
+builder.Services.AddTransient<TemplateDetailRepository>();
 
 
 var app = builder.Build();

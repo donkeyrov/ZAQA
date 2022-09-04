@@ -1,0 +1,308 @@
+﻿@page "/templatecategories"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject TemplateRepository templateRepo;
+@inherits OwningComponentBase<TemplateCategoryRepository>
+
+
+@if (loggedInUser > 0)
+{
+    <h3>Template Categories</h3>
+
+    <div style="margin-bottom:10px;">
+        <button class="btn btn-primary" @onclick="openModal">Add New Record</button>
+    </div>
+
+    <br />
+    @if (popup)
+    {
+        <div class="modal modal2" tabindex="-1" style="display:block;">
+            <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Template Categories</h5>
+                    </div>
+                    <EditForm Model="templateCategory" OnValidSubmit="@Process">
+                        <div class="modal-body modal-body2">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+                            <div>
+                                <div class="space">
+                                    <label for="template">Template</label>
+                                    <InputSelectNumber @bind-Value="templateCategory.TemplateId" placeholder="Template" id="template" name="template" class="form-control">
+                                        <option value="0"> -- select -- </option>
+                                        @foreach (var item in templates)
+                                        {
+                                            <option value="@item.TemplateId">@item.Name</option>
+                                            <option class="superscript" disabled>@item.Description</option>
+                                        }
+                                    </InputSelectNumber>
+                                </div>
+                                <div class="space">
+                                    <label for="name">Name</label>
+                                    <InputText @bind-Value="templateCategory.Name" placeholder="name" id="name" name="name" class="form-control"/>
+                                </div>
+                                <div class="row col-lg-12 col-md-12">
+                                    <div class="space">
+                                        <label for="weight">Weight</label>
+                                        <InputNumber @bind-Value="templateCategory.Weight" placeholder="Weight" id="weight" name="weight" class="form-control" />
+                                    </div>
+                                    <div class="space">
+                                        <label for="orderno">Order Number</label>
+                                        <InputNumber @bind-Value="templateCategory.OrderNo" placeholder="Order Number" id="orderno" name="orderno" class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="space">
+                                    <label for="template">Category Type</label>
+                                    <InputSelectNumber @bind-Value="templateCategory.Type" placeholder="Template" id="template" name="template" class="form-control">
+                                        <option value="0"> -- select -- </option>
+                                        <option value="1">Scores Summary</option>
+                                        <option class="superscript" disabled>Description</option>
+                                        <option value="2">Training</option>
+                                        <option class="superscript" disabled>Description</option>
+                                        <option value="3">Recommendation</option>
+                                        <option class="superscript" disabled>Description</option>
+                                        <option value="4">Future Plans</option>
+                                        <option class="superscript" disabled>Description</option>
+                                        <option value="5">Custom</option>
+                                        <option class="superscript" disabled>Description</option>
+                                    </InputSelectNumber>
+                                </div>
+
+
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+
+    <div>
+        <table class="table ">
+            <thead class="thead-dark">
+                <tr>
+                    <th>Template</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Weight</th>
+                    <th>Order No.</th>
+
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in templateCategories)
+                {
+                    <tr>
+                        <td>@item.Template.Name</td>
+                        <td>@item.Name</td>
+                        <td>
+                            @if (item.Type == 1)
+                            {
+                                <p>Scores Summary</p>
+                            }
+                            else if (item.Type == 2)
+                            {
+                                <p>Training</p>
+                            }
+                            else if (item.Type == 3)
+                            {
+                                <p>Recommendation</p>
+                            }
+                            else if (item.Type == 4)
+                            {
+                                <p>Future Plan</p>
+                            }
+                            else if (item.Type == 5)
+                            {
+                                <p>Custom</p>
+                            }
+                            
+                        </td>
+                        <td>@item.Weight</td>
+                        <td>@item.OrderNo</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditRecord(item.TemplateCategoryId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
+                            <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.TemplateCategoryId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+
+}
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetRecord(templateCategoryId))">
+    @childContent
+</Dialog>
+
+@code {
+
+    private ZAQA.SHARED.Template template = new SHARED.Template();
+    private ZAQA.SHARED.TemplateCategory templateCategory = new SHARED.TemplateCategory();
+    private IEnumerable<ZAQA.SHARED.Template> templates { get; set; } = new List<ZAQA.SHARED.Template>();
+    private IEnumerable<ZAQA.SHARED.TemplateCategory> templateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
+
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int templateCategoryId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+
+
+    protected override async void OnInitialized()
+    {
+
+        //#region Security check
+        //try
+        //{
+        //    //--------------- security check -----------------------------
+        //    int staffId = await sessionStorage.GetItemAsync<int>("staffId");
+        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //    loggedInUser = userId;
+        //    if (staffId == 0 && studentId == 0)
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+
+        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        //    //get all users menus
+        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //    bool found = false;
+        //    foreach (var item in myMenuList)
+        //    {
+        //        if (!string.IsNullOrEmpty(item.MenuURL))
+        //        {
+        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //            {
+        //                found = true;
+        //                break;
+        //            }
+        //        }
+        //    }
+
+        //    if (found == false && pageName.ToUpper() != "HOME")
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+        //    //-----------------------------------------------------------
+
+        //}
+        //catch
+        //{
+
+
+        //}
+
+        //#endregion
+
+        loggedInUser = 10;
+
+        templates = templateRepo.GetAll();
+        templateCategories = Service.GetAllComplate();
+        StateHasChanged();
+
+    }
+
+    protected void Process()
+    {
+        closeModal();
+        //get template
+        int templateId = templateCategory.TemplateId;
+        float total = 0;
+
+        //check total weight is less than 100
+        foreach (var tempcategory in templateCategories.Where(t => t.TemplateId == templateId).ToList())
+        {
+            total += tempcategory.Weight;
+        }
+        total += templateCategory.Weight;
+
+        if (total > 100)
+        {
+            toastService.ShowWarning("Template Category Weights Should Not exceed 100, please review the template categories", "System Information");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(templateCategory.TemplateCategoryId.ToString()) || templateCategory.TemplateCategoryId == 0)
+        {
+            templateCategory.Template = null;
+            templateCategory.CreatedDate = DateTime.Now;
+            templateCategory.CreatedBy = "USER";
+            Service.Add(templateCategory);
+            toastService.ShowSuccess("Template Category has been created", "System Information");
+        }
+        else
+        {
+            Service.Update(templateCategory);
+            toastService.ShowInfo("Template Category has been updated!", "System Information");
+        }
+
+        templateCategory = new SHARED.TemplateCategory();
+        templateCategories = Service.GetAllComplate();
+        StateHasChanged();
+    }
+
+    private void ShowDelete(int id)
+    {
+        templateCategoryId = id;
+        templateCategory = Service.Get(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + templateCategory.Name + ")?";
+        showModal = true;
+    }
+
+    protected void EditRecord(int id)
+    {
+        templateCategoryId = id;
+        templateCategory = Service.Get(id);
+        openModal();
+        StateHasChanged();
+    }
+
+    protected void DeletetRecord(int id)
+    {
+        showModal = false;
+        Service.Remove(templateCategory);
+
+        templateCategoryId = 0;
+        templateCategory = new SHARED.TemplateCategory();
+        templateCategories = Service.GetAllComplate();
+
+        toastService.ShowWarning("Template Category has been Deleted", "System Information");
+    }
+
+    void openModal()
+    {
+        templateCategory = new SHARED.TemplateCategory();
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
+
+}

@@ -110,6 +110,25 @@ body {
         .toast-text-override {
             color: #ffffff !important;
         }
+
+        .panel {
+            border: 1px solid #808080;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: small;
+
+
+            .panel-heading {
+                background-color: #acaaaa;
+                padding-top: 5px;
+                border-bottom: 1px solid #808080;
+            }
+
+            .panel-body {
+                min-height: 50px;
+                padding: 15px 10px 15px 10px;
+            }
+        }
     }
 
 
@@ -154,19 +173,36 @@ body {
                 border-right: 1px solid #000000;
                 height: 100vh;
                 padding: 20px 20px;
-                align-items: center;
-                justify-content: center;
 
-                h1 {
-                    margin-top: 25px;
-                    margin: 0 !important;
-                    color: #ffffff;
-                }
 
-                h2 {
-                    margin-top: 10px;
-                    margin: 0 !important;
-                    color: #ffffff;
+                .flex-container {
+                    margin-top: 50px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    flex-direction: column;
+
+                    .logo img {
+                        padding-top: 25px;
+                        width: 150px;
+                        height: 100px;
+                    }
+
+                    .main-header p {
+                        padding-top: 25px;
+                        margin: 0 auto !important;
+                        color: #ffffff;
+                        font-size: 50px;
+                        font-weight: bolder;
+                    }
+
+                    .sub-header p {
+                        padding-top: 25px;
+                        margin: 0 auto !important;
+                        color: #ffffff;
+                        font-size: 28px;
+                        font-weight: bold;
+                    }
                 }
             }
 

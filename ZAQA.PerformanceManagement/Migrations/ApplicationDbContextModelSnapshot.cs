@@ -1410,6 +1410,8 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
+                    b.HasIndex("TemplateId");
+
                     b.ToTable("TemplateCategories");
                 });
 
@@ -1463,6 +1465,10 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Question")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SubQuestion")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -1914,6 +1920,17 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired();
 
                     b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("ZAQA.SHARED.TemplateCategory", b =>
+                {
+                    b.HasOne("ZAQA.SHARED.Template", "Template")
+                        .WithMany()
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Template");
                 });
 
             modelBuilder.Entity("ZAQA.SHARED.User", b =>

@@ -17,6 +17,7 @@ namespace ZAQA.SHARED
         public int TemplateCategoryId { get; set; }
 
         public string Question { get; set; }
+        public string SubQuestion { get; set; }
 
         public int OrderNo { get; set; }
 

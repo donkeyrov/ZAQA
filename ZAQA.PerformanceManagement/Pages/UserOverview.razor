@@ -99,8 +99,7 @@
                         <td>@item.Department.Name</td>
                         <td>
                             <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditStaff(item.UserId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
-                           @* <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => DeletetStaff(@stuf.Id))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>*@
-                        
+                           
                            </td>
                     </tr>
                     }
@@ -229,19 +228,7 @@ else
         //openModal();
     }
 
-    protected void DeletetStaff(int id)
-    {
-        //showModal = false;
-        //Service.DeleteSchool(school);
-
-        //schoolId = 0;
-        //school = new SHARED.Entities.School();
-        //schools = Service.GetAllSchools();
-        //campuses = campusRepo.GetAllCampuses();
-
-        //toastService.ShowWarning("School has been Deleted", "System Information");
-    }
-
+    
     protected void ChangeBranch()
     {
         if (branchId > 0)

@@ -1,0 +1,340 @@
+﻿@page "/templatedetails"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject TemplateRepository templateRepo;
+@inject TemplateCategoryRepository tempCategoryRepo;
+@inherits OwningComponentBase<TemplateDetailRepository>
+
+
+@if (loggedInUser > 0)
+{
+    <h3>Template Details</h3>
+
+    <div style="margin-bottom:10px;">
+        <button class="btn btn-primary" @onclick="()=>openModal(0)">Add New Record</button>
+    </div>
+
+    <br />
+    @if (popup)
+    {
+        <div class="modal modal2" tabindex="-1" style="display:block;">
+            <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Template Categories</h5>
+                    </div>
+                    <EditForm Model="templateDetail" OnValidSubmit="@Process">
+                        <div class="modal-body modal-body2">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+                            <div>
+                                <div class="space">
+                                    <label for="template">Template Category</label>
+                                    <InputSelectNumber @bind-Value="templateDetail.TemplateCategoryId" placeholder="Template" id="template" name="template" class="form-control">
+                                        <option value="0"> -- select -- </option>
+                                        @foreach (var item in templateCategories)
+                                        {
+                                            <option value="@item.TemplateCategoryId">@item.Name</option>
+                                            <option class="superscript" disabled>Template: @item.Template.Name</option>
+                                        }
+                                    </InputSelectNumber>
+                                </div>
+                                <div class="space">
+                                    <label for="question">Question</label>
+                                    <InputText @bind-Value="templateDetail.Question" placeholder="Question" id="question" name="question" class="form-control" />
+                                </div>
+                                <div class="space">
+                                    <label for="detail">Question Details</label>
+                                    <InputTextArea @bind-Value="templateDetail.SubQuestion" placeholder="detail" id="detail" name="detail" class="form-control" />
+                                </div>
+                                <div class="row col-lg-12 col-md-12">
+                                    <div class="space">
+                                        <label for="weight">Weight</label>
+                                        <InputNumber @bind-Value="templateDetail.Weight" placeholder="Weight" id="weight" name="weight" class="form-control" />
+                                    </div>
+                                    <div class="space">
+                                        <label for="orderno">Order Number</label>
+                                        <InputNumber @bind-Value="templateDetail.OrderNo" placeholder="Order Number" id="orderno" name="orderno" class="form-control" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    
+    @if (templates.Any())
+    {
+        <div class="accordion" id="accordionTemplpate">
+            @foreach (var template in templates)
+            {
+                string id = $"#collapse{@template.TemplateId}";
+                string id2 = $"collapse{@template.TemplateId}";
+                string id3 = $"headingOne{@template.TemplateId}";
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="@id3">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
+                            <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                <div>
+                                    @template.Name
+                                </div>
+                                <div class="superscript space-md">
+                                    @template.Description
+                                </div>
+                            </div>
+                        </button>
+                    </h2>
+                    <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
+                        <div class="accordion-body">
+                            
+                            @foreach (var tmpCategory in templateCategories.Where(t => t.TemplateId == @template.TemplateId).OrderBy(t=> t.OrderNo).ToList())
+                            {
+                                <div class="panel panel-default">
+                                    <div class="panel-heading" role="tab" id="headingOne">
+                                        <h5 class="panel-title">
+                                            <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                                <div>
+                                                    @tmpCategory.Name
+                                                </div>
+                                                <div class="superscript space-md">
+                                                    [Order No = @tmpCategory.OrderNo, Weight = @tmpCategory.Weight]
+                                                </div>
+                                            </div>
+                                        </h5>
+                                    </div>
+                                    <div class="panel-body">
+
+                                        <div class="pull-left">
+                                            @if (@tmpCategory.Type != 5)
+                                            {
+                                                <button type="button" @onclick="()=>openModal(tmpCategory.TemplateCategoryId,true)" title="Add a Question" class="btn btn-secondary btn-sm"><i class="fa fa-save fa-2x" aria-hidden="true"></i> New</button>
+                                                
+                                            }
+                                            
+                                        </div>
+
+                                        <br/><br/>
+
+                                        @foreach (var det in templateDetails)
+                                        {
+                                            if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId && det.Question != "")
+                                            {
+                                                <div style="font-size: large;">
+                                                    @det.Question <b>[Weight = @det.Weight ]</b>
+                                                    <div class="pull-right">
+                                                        <button type="button" @onclick="()=>EditRecord(det.TemplateDetailId)" title="Edit this Detail" class="btn btn-warning btn-sm"><i class="fa fa-trash fa-2x" aria-hidden="true"></i> Edit</button>
+                                                        <button type="button" @onclick="()=>ShowDelete(det.TemplateDetailId)" title="Delete this Detail" class="btn btn-danger btn-sm"><i class="fa fa-trash fa-2x" aria-hidden="true"></i> Delete</button>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+
+
+                                    </div>
+                                    
+                                </div>
+
+                            }
+                            
+                        </div>
+                    </div>
+
+
+                </div>
+
+            }
+        </div>
+    }
+    else
+    {
+        <div>
+            No Appraisal Templates Have Been Defined!!
+        </div>
+    }
+
+    <div>
+       
+    </div>
+}
+else
+{
+    <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+
+}
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetRecord(templateDetailId))">
+    @childContent
+</Dialog>
+
+@code {
+
+    private ZAQA.SHARED.Template template = new SHARED.Template();
+    private ZAQA.SHARED.TemplateDetail templateDetail = new SHARED.TemplateDetail();
+    private ZAQA.SHARED.TemplateCategory templateCategory = new SHARED.TemplateCategory();
+    private IEnumerable<ZAQA.SHARED.Template> templates { get; set; } = new List<ZAQA.SHARED.Template>();
+    private IEnumerable<ZAQA.SHARED.TemplateDetail> templateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
+    private IEnumerable<ZAQA.SHARED.TemplateCategory> templateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
+
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int templateDetailId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+
+
+    protected override async void OnInitialized()
+    {
+
+        //#region Security check
+        //try
+        //{
+        //    //--------------- security check -----------------------------
+        //    int staffId = await sessionStorage.GetItemAsync<int>("staffId");
+        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //    loggedInUser = userId;
+        //    if (staffId == 0 && studentId == 0)
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+
+        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        //    //get all users menus
+        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //    bool found = false;
+        //    foreach (var item in myMenuList)
+        //    {
+        //        if (!string.IsNullOrEmpty(item.MenuURL))
+        //        {
+        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //            {
+        //                found = true;
+        //                break;
+        //            }
+        //        }
+        //    }
+
+        //    if (found == false && pageName.ToUpper() != "HOME")
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+        //    //-----------------------------------------------------------
+
+        //}
+        //catch
+        //{
+
+
+        //}
+
+        //#endregion
+
+        loggedInUser = 10;
+
+        templates = templateRepo.GetAll();
+        templateCategories = tempCategoryRepo.GetAllComplate();
+        templateDetails = Service.GetAll();
+        StateHasChanged();
+
+    }
+
+    protected void Process()
+    {
+        closeModal();
+        //get template
+        int templateCategoryId = templateDetail.TemplateCategoryId;
+        float total = 0;
+
+        //check total weight is less than 100
+        foreach (var tempDetail in templateDetails.Where(t => t.TemplateCategoryId == templateCategoryId).ToList())
+        {
+            total += tempDetail.Weight;
+        }
+        total += templateDetail.Weight;
+
+        if (total > 100)
+        {
+            toastService.ShowWarning("Template Detail Weights Should Not exceed 100, please review the template category details", "System Information");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(templateDetail.TemplateDetailId.ToString()) || templateDetail.TemplateDetailId == 0)
+        {
+            //templateCategory.cate = null;
+            templateDetail.CreatedDate = DateTime.Now;
+            templateDetail.CreatedBy = "USER";
+            Service.Add(templateDetail);
+            toastService.ShowSuccess("Template Detail has been created", "System Information");
+        }
+        else
+        {
+            Service.Update(templateDetail);
+            toastService.ShowInfo("Template Detail has been updated!", "System Information");
+        }
+
+        templateDetail = new SHARED.TemplateDetail();
+        templateDetails = Service.GetAll();
+    }
+
+    private void ShowDelete(int id)
+    {
+        templateDetailId = id;
+        templateDetail = Service.Get(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + templateDetail.Question + ")?";
+        showModal = true;
+    }
+
+    protected void EditRecord(int id)
+    {
+        templateDetail = Service.Get(id);
+        openModal(templateDetail.TemplateCategoryId);
+    }
+
+    protected void DeletetRecord(int id)
+    {
+        showModal = false;
+        Service.Remove(templateDetail);
+
+        templateDetailId = 0;
+        templateDetail = new SHARED.TemplateDetail();
+        templateDetails = Service.GetAll();
+
+        toastService.ShowWarning("Template Detail has been Deleted", "System Information");
+    }
+
+    void openModal(int id=0, bool newRec = false)
+    {
+        templateCategory = tempCategoryRepo.Get(id);
+        template = templateRepo.Get(templateCategory.TemplateId);
+        
+        if(newRec)
+            templateDetail = new TemplateDetail();
+
+        templateDetail.TemplateCategoryId = id;
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
+
+}

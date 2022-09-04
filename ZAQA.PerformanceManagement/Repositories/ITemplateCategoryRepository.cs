@@ -7,5 +7,6 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// </summary>
     public interface ITemplateCategoryRepository: IGenericRepository<TemplateCategory>
     {
+        public IEnumerable<TemplateCategory> GetAllComplate();
     }
 }

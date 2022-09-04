@@ -18,10 +18,17 @@
     top: -2px;
 }
 
-.nav-item {
-    font-size: 0.9rem;
-    padding-bottom: 0.5rem;
+.sub-menu {
+    margin-left: 10px;
 }
+
+.sub-menu2 {
+    margin-left: 20px;
+}
+    .nav-item {
+        font-size: 0.9rem;
+        padding-bottom: 0.5rem;
+    }
 
     .nav-item:first-of-type {
         padding-top: 1rem;
