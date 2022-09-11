@@ -1,4 +1,25 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿<style>
+    .sub-menu {
+        margin-left: 10px;
+        font-size: 0.8rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .sub-menu2 {
+        margin-left: 20px;
+        font-size: 0.8rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .oi {
+        width: 2rem;
+        font-size: 1.1rem;
+        vertical-align: text-top;
+        top: -2px;
+    }
+</style>
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">ZAQA PMS</a>
         <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
@@ -21,28 +42,28 @@
             @if (expandSubNav && clickedMenu == 1)
             {
                 <NavLink class="nav-link sub-menu" href="" @onclick="() => { clickedMenu = 11; }">
-                    <span class="oi oi-plus"></span> Status
+                    <span class="oi oi-minus"></span> Status
                 </NavLink>
                 <NavLink class="nav-link sub-menu" href="" @onclick="() => { clickedMenu = 12; }">
-                    <span class="oi oi-plus"></span> Meetings
+                    <span class="oi oi-minus"></span> Meetings
                 </NavLink>
                 <NavLink class="nav-link sub-menu" href="" @onclick="() => { clickedMenu = 13; }">
-                    <span class="oi oi-plus"></span> Appraisal Discussion
+                    <span class="oi oi-minus"></span> Appraisal Discussion
                 </NavLink>
                 <NavLink class="nav-link sub-menu" href="" @onclick="() => { clickedMenu = 14; }"> 
-                    <span class="oi oi-plus"></span> View Employee KPI(s)
+                    <span class="oi oi-minus"></span> View Employee KPI(s)
                 </NavLink>
                 <NavLink class="nav-link sub-menu" href="" @onclick="() => { clickedMenu = 15; }">
-                    <span class="oi oi-plus"></span> Score KPI (Self)
+                    <span class="oi oi-minus"></span> Score KPI (Self)
                 </NavLink>
                 <NavLink class="nav-link sub-menu" href="" @onclick="() => { clickedMenu = 16; }">
-                    <span class="oi oi-plus"></span> Score KPI (Supervisor)
+                    <span class="oi oi-minus"></span> Score KPI (Supervisor)
                 </NavLink>
                 <NavLink class="nav-link sub-menu" href="" @onclick="() => { clickedMenu = 17; }">
-                    <span class="oi oi-plus"></span> Appraisal Confirmation
+                    <span class="oi oi-minus"></span> Appraisal Confirmation
                 </NavLink>
                 <NavLink class="nav-link sub-menu" href="" @onclick="() => { clickedMenu = 18; }">
-                    <span class="oi oi-plus"></span> KPI History
+                    <span class="oi oi-minus"></span> KPI History
                 </NavLink>
             }
         </div>
@@ -52,35 +73,39 @@
             </NavLink>
             @if (expandSubNav && clickedMenu == 2)
             {
-                <NavLink class="expand-menu sub-menu" href="" @onclick="() => { clickedMenu = 21; }">
-                    <span class="oi oi-plus">Create/Edit KPI(s)</span>
+                <NavLink class="nav-link expand-menu sub-menu" href="/createkpis" @onclick="() => { clickedMenu = 21; }">
+                    <span class="oi oi-minus"></span> Create/Edit KPI(s)
                 </NavLink>
-                <NavLink class=" sub-menu" href="" @onclick="() => { clickedMenu = 22; }">
-                    <span class="oi oi-plus">Create Generic KPI(s)</span>
+                <NavLink class="nav-link  sub-menu" href="/creategenerickpis" @onclick="() => { clickedMenu = 22; }">
+                    <span class="oi oi-minus"></span> Create Generic KPI(s)
                 </NavLink>
-                <NavLink class="expand-menu sub-menu" href="" @onclick="() => { clickedMenu = 23; }">
-                    <span class="oi oi-plus">Propose KPI(s)</span>
+                <NavLink class="nav-link expand-menu sub-menu" href="/proposekpis" @onclick="() => { clickedMenu = 23; }">
+                    <span class="oi oi-minus"></span> Propose KPI(s)
                 </NavLink>
-                <NavLink class=" sub-menu" href="" @onclick="() => { clickedMenu = 24; }">
-                    <span class="oi oi-plus">Assign KPI(s)</span>
+                <NavLink class="nav-link  sub-menu" href="/assignkpis" @onclick="() => { clickedMenu = 24; }">
+                    <span class="oi oi-minus"></span> Assign KPI(s)
                 </NavLink>
-                <NavLink class="expand-menu sub-menu" href="" @onclick="() => { clickedMenu = 25; }">
-                    <span class="oi oi-plus">HR Assign KPI(s)</span>
+                <NavLink class="nav-link  sub-menu" href="/approvekpis
+" @onclick="() => { clickedMenu = 244; }">.
+                    <span class="oi oi-minus"></span> Approve KPI(s)
+                </NavLink>
+                <NavLink class="nav-link expand-menu sub-menu" href="/hrassignkpis" @onclick="() => { clickedMenu = 25; }">
+                    <span class="oi oi-minus"></span> HR Assign KPI(s)
                 </NavLink>
                 
             }
         </div>
         <div class="nav-item px-3">
-            <NavLink class="nav-link" @onclick="() =>{   clickedMenu = 3;}">
+            <NavLink class="nav-link nav-link" @onclick="() =>{   clickedMenu = 3;}">
                 <span class="oi oi-list-rich" aria-hidden="true"></span> Reports
             </NavLink>
             @if (expandSubNav && clickedMenu == 3)
             {
-                <NavLink class="expand-menu sub-menu" href="">
-                    <span class="oi oi-plus">Sub1</span>
+                <NavLink class="nav-link nav-link sub-menu" href="">
+                    <span class="oi oi-minus" aria-hidden="true"></span> Sub1 reports
                 </NavLink>
-                <NavLink class=" sub-menu" href="">
-                    <span class="oi oi-plus">Sub2</span>
+                <NavLink class="nav-link nav-link sub-menu" href="">
+                    <span class="oi oi-minus" aria-hidden="true"></span> Sub2
                 </NavLink>
             }
         </div>
@@ -90,55 +115,55 @@
             </NavLink>
             @if (expandSubNav && clickedMenu == 4)
             {
-                <NavLink class="expand-menu sub-menu" href="/user" @onclick="() => { clickedMenu = 41; }">
-                    <span class="oi oi-plus">Add User</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/user" @onclick="() => { clickedMenu = 41; }">
+                    <span class="oi oi-minus"></span> Add User
                 </NavLink>
-                <NavLink class="expand-menu sub-menu" href="/useroverview" @onclick="() => { clickedMenu = 41; }">
-                    <span class="oi oi-plus">System Users</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/useroverview" @onclick="() => { clickedMenu = 41; }">
+                    <span class="oi oi-minus"></span> System Users
                 </NavLink>
-                <NavLink class=" sub-menu" href="" @onclick="() => { clickedMenu = 42; }">
-                    <span class="oi oi-plus">User Profiles</span>
+                <NavLink class="nav-link nav-link sub-menu" href="" @onclick="() => { clickedMenu = 42; }">
+                    <span class="oi oi-minus"></span> User Profiles
                 </NavLink>
-                <NavLink class=" sub-menu" href="" @onclick="() => { clickedMenu = 43; }">
-                    <span class="oi oi-plus">Audit Logs</span>
+                <NavLink class="nav-link nav-link sub-menu" href="" @onclick="() => { clickedMenu = 43; }">
+                    <span class="oi oi-minus"></span> Audit Logs
                 </NavLink>
             }
         </div>
         <div class="nav-item px-3">
-            <NavLink class="nav-link" @onclick="() =>{   clickedMenu = 5; }">
+            <NavLink class="nav-link nav-link" @onclick="() =>{   clickedMenu = 5; }">
                 <span class="oi oi-list-rich" aria-hidden="true"></span> Settings
             </NavLink>
             @if (expandSubNav && clickedMenu == 5)
             {
-                <NavLink class="expand-menu sub-menu" href="/town" @onclick="() => { clickedMenu = 51; }">
-                    <span class="oi oi-plus">Towns</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/town" @onclick="() => { clickedMenu = 51; }">
+                    <span class="oi oi-minus"></span> Towns
                 </NavLink>
-                <NavLink class=" sub-menu" href="/branch" @onclick="() => { clickedMenu = 52; }">
-                    <span class="oi oi-plus">Branches</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/branch" @onclick="() => { clickedMenu = 52; }">
+                    <span class="oi oi-minus"></span> Branches
                 </NavLink>
-                <NavLink class="expand-menu sub-menu" href="/department" @onclick="() => { clickedMenu = 53; }">
-                    <span class="oi oi-plus">Departments</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/department" @onclick="() => { clickedMenu = 53; }">
+                    <span class="oi oi-minus"></span> Departments
                 </NavLink>
-                <NavLink class=" sub-menu" href="/section" @onclick="() => { clickedMenu = 54; }">
-                    <span class="oi oi-plus">Sections</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/section" @onclick="() => { clickedMenu = 54; }">
+                    <span class="oi oi-minus"></span> Sections
                 </NavLink>
-                <NavLink class=" sub-menu" href="/position" @onclick="() => { clickedMenu = 55; }">
-                    <span class="oi oi-plus">Positions</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/position" @onclick="() => { clickedMenu = 55; }">
+                    <span class="oi oi-minus"></span> Positions
                 </NavLink>
-                <NavLink class="expand-menu sub-menu" href="/employeetype" @onclick="() => { clickedMenu = 56; }">
-                    <span class="oi oi-plus">Employee Type</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/employeetype" @onclick="() => { clickedMenu = 56; }">
+                    <span class="oi oi-minus"></span> Employee Type
                 </NavLink>
-                <NavLink class=" sub-menu" href="/gender" @onclick="() => { clickedMenu = 57; }">
-                    <span class="oi oi-plus">Gender</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/gender" @onclick="() => { clickedMenu = 57; }">
+                    <span class="oi oi-minus"></span> Gender
                 </NavLink>
-                <NavLink class="expand-menu sub-menu" href="/jobgrade" @onclick="() => { clickedMenu = 58; }">
-                    <span class="oi oi-plus">Job Grades</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/jobgrade" @onclick="() => { clickedMenu = 58; }">
+                    <span class="oi oi-minus"></span> Job Grades
                 </NavLink>
-                <NavLink class=" sub-menu" href="/jobtitle" @onclick="() => { clickedMenu = 59; }">
-                    <span class="oi oi-plus">Job Titles</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/jobtitle" @onclick="() => { clickedMenu = 59; }">
+                    <span class="oi oi-minus"></span> Job Titles
                 </NavLink>
-                <NavLink class="expand-menu sub-menu" href="" @onclick="() => { clickedMenu = 60; }">
-                    <span class="oi oi-plus">Utilities</span>
+                <NavLink class="nav-link nav-link sub-menu" href="" @onclick="() => { clickedMenu = 60; }">
+                    <span class="oi oi-minus"></span> Utilities
                 </NavLink>
                 
             }
@@ -150,33 +175,33 @@
             @if (expandSubNav && clickedMenu == 6)
             {
                 
-                <NavLink class=" sub-menu" href="/rating">
-                    <span class="oi oi-plus">Ratings</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/rating">
+                    <span class="oi oi-minus"></span> Ratings
                 </NavLink>
-                <NavLink class=" sub-menu" href="/appraisalperiod">
-                    <span class="oi oi-plus">Appraisal Periods</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/appraisalperiod">
+                    <span class="oi oi-minus"></span> Appraisal Periods
                 </NavLink>
-                <NavLink class=" sub-menu" href="/objectives">
-                    <span class="oi oi-plus">KPI Categories</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/objectives">
+                    <span class="oi oi-minus"></span> KPI Categories
                 </NavLink>
-                <NavLink class="nav-link sub-menu" @onclick="() =>{  clickedSubMenu = 65; }">
-                    <span class="oi oi-plus">Appraisal Templates</span>
+                <NavLink class="nav-link nav-link sub-menu" @onclick="() =>{  clickedSubMenu = 65; }">
+                    <span class="oi oi-minus"></span> Appraisal Templates
                 </NavLink>
                 @if (expandSubMenu && clickedSubMenu == 65)
                 {
-                    <NavLink class="expand-menu sub-menu2" href="/templates">
-                        <span class="oi oi-plus">Template Definition</span>
+                    <NavLink class="nav-link nav-link sub-menu2" href="/templates">
+                        <span class="oi oi-ellipses"></span> Template Definition
                     </NavLink>
-                    <NavLink class=" sub-menu2" href="/templatecategories">
-                        <span class="oi oi-plus">Template Categories</span>
+                    <NavLink class="nav-link nav-link sub-menu2" href="/templatecategories">
+                        <span class="oi oi-ellipses"></span> Template Categories
                     </NavLink>
-                    <NavLink class="expand-menu sub-menu2" href="/templatedetails">
-                        <span class="oi oi-plus">Template Details</span>
+                    <NavLink class="nav-link nav-link sub-menu2" href="/templatedetails">
+                        <span class="oi oi-ellipses"></span> Template Details
                     </NavLink>
                     
                 }
-                <NavLink class=" sub-menu" href="">
-                    <span class="oi oi-plus">Options</span>
+                <NavLink class="nav-link nav-link sub-menu" href="/options">
+                    <span class="oi oi-minus"></span> Options
                 </NavLink>
             }
         </div>

@@ -29,5 +29,7 @@ namespace ZAQA.SHARED
         public int SectionId { get; set; }
 
         public int PositionId { get; set; }
+        public string CreatedBy { get; set; }
+        public DateTime DateCreated { get; set; }
     }
 }

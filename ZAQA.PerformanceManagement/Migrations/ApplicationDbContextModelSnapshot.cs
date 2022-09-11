@@ -694,6 +694,13 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<int>("BranchId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("DepartmentId")
                         .HasColumnType("int");
 
@@ -722,6 +729,16 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.HasKey("KeyPerformanceIndicatorId");
 
+                    b.HasIndex("BranchId");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.HasIndex("KeyPerformanceAreaId");
+
+                    b.HasIndex("PositionId");
+
+                    b.HasIndex("SectionId");
+
                     b.ToTable("KeyPerformanceIndicators");
                 });
 
@@ -729,6 +746,13 @@ namespace ZAQA.PerformanceManagement.Migrations
                 {
                     b.Property<int>("BranchId")
                         .HasColumnType("int");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("DepartmentId")
                         .HasColumnType("int");
@@ -1882,6 +1906,49 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired();
 
                     b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("ZAQA.SHARED.KeyPerformanceIndicator", b =>
+                {
+                    b.HasOne("ZAQA.SHARED.Branch", "Branch")
+                        .WithMany()
+                        .HasForeignKey("BranchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.KeyPerformanceArea", "KeyPerformanceArea")
+                        .WithMany()
+                        .HasForeignKey("KeyPerformanceAreaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.Position", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.Section", "Section")
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Branch");
+
+                    b.Navigation("Department");
+
+                    b.Navigation("KeyPerformanceArea");
+
+                    b.Navigation("Position");
+
+                    b.Navigation("Section");
                 });
 
             modelBuilder.Entity("ZAQA.SHARED.Position", b =>

@@ -32,5 +32,13 @@ namespace ZAQA.SHARED
         public int SectionId { get; set; }
 
         public int PositionId { get; set; }
+        public string CreatedBy { get; set; }
+        public DateTime DateCreated { get; set; }
+
+        public Branch Branch { get; set; }
+        public Department Department { get; set; }
+        public Section Section { get; set; }
+        public Position Position { get; set; }
+        public KeyPerformanceArea KeyPerformanceArea { get; set; }
     }
 }
