@@ -50,6 +50,17 @@
     private MyUser currentUser = new MyUser();
     private bool logginIn = false;
     private bool processing = false;
+    private int userId;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        
+    }
 
     private async Task Login()
     {
