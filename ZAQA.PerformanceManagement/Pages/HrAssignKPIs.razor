@@ -2,10 +2,331 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
-@inherits OwningComponentBase<TownRepository>
+@inject UserRepository userRepo
+@inject BranchRepository branchRepo
+@inject DepartmentRepository deptRepo
+@inject SectionRepository sectionRepo;
+@inject PositionRepository positionRepo;
+@inject KeyPerformanceAreaRepository kpiAreaRepo;
+@inject SettingsRepository settingsRepo;
+@inject NavigationManager UriHelper
+@inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
-<h3>Hr Assign KPIs</h3>
+@if (loggedInUser > 0)
+{
+    <h3>HR Assign KPI Objectives</h3>
+
+    <div class="new-border3 blue-top">
+        <div style="margin-bottom:10px;">
+            <button class="btn btn-primary" @onclick="openModal"><span class="oi oi-plus" aria-hidden="true"></span>Add New Record</button>
+        </div>
+
+        <br />
+        @if (popup)
+        {
+            <div class="modal modal2" tabindex="-1" style="display:block;">
+                <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Add New KPI Objective</h5>
+                        </div>
+                        <EditForm Model="keyPerformanceIndicator" OnValidSubmit="@Process">
+                            <div class="modal-body modal-body2">
+                                <DataAnnotationsValidator />
+                                <ValidationSummary />
+                                <div>
+                                    <div class="space">
+                                        <label for="branch">Branch</label>
+                                        <InputSelectNumber @bind-Value="keyPerformanceIndicator.BranchId" placeholder="Branch" id="branch" name="branch" class="form-control">
+                                            <option value="0"> -- select -- </option>
+                                            @foreach (var branch in branches)
+                                            {
+                                                <option value="@branch.BranchId">@branch.Name</option>
+                                                <option class="superscript" disabled>@branch.Town.Name</option>
+                                            }
+                                        </InputSelectNumber>
+                                    </div>
+
+                                    <div class="col-lg-12 col-md-12 row space-md">
+                                        <div class="col-lg-6 col-md-6">
+                                            <label for="department">Department</label>
+                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.DepartmentId" placeholder="Department" id="department" name="department" class="form-control">
+                                                <option value="0"> -- select -- </option>
+                                                @foreach (var dept in departments)
+                                                {
+                                                    if (dept.BranchId == keyPerformanceIndicator.BranchId)
+                                                    {
+                                                        <option value="@dept.DepartmentId">@dept.Name</option>
+                                                        <option class="superscript" disabled>@dept.Branch.Name</option>
+                                                    }
+                                                }
+                                            </InputSelectNumber>
+                                        </div>
+                                        <div class="col-lg-6 col-md-6">
+                                            <label for="section">Section</label>
+                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.SectionId" placeholder="Section" id="section" name="section" class="form-control">
+                                                <option value="0"> -- select -- </option>
+                                                @foreach (var sect in sections)
+                                                {
+                                                    if (sect.DepartmentId == keyPerformanceIndicator.DepartmentId)
+                                                    {
+                                                        <option value="@sect.SectionId">@sect.Name</option>
+                                                        <option class="superscript" disabled>@sect.Department.Name</option>
+                                                    }
+                                                }
+                                            </InputSelectNumber>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-lg-12 col-md-12 row space-md">
+                                        <div class="col-lg-6 col-md-6">
+                                            <label for="position">Position</label>
+                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.PositionId" placeholder="Position" id="position" name="position" class="form-control">
+                                                <option value="0"> -- select -- </option>
+                                                @foreach (var pos in positions)
+                                                {
+                                                    <option value="@pos.PositionId">@pos.ShortDesc</option>
+                                                    <option class="superscript" disabled>@pos.LongDesc</option>
+                                                }
+                                            </InputSelectNumber>
+                                        </div>
+                                        <div class="col-lg-6 col-md-6">
+                                            <label for="kpiarea">Key Performance Area</label>
+                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.KeyPerformanceAreaId" placeholder="PKI Area" id="kpiarea" name="kpiarea" class="form-control">
+                                                <option value="0"> -- select -- </option>
+                                                @foreach (var kpiArea in keyPerformanceAreas)
+                                                {
+                                                    <option value="@kpiArea.KeyPerformanceAreaId">@kpiArea.Name</option>
+                                                    <option class="superscript" disabled>@kpiArea.Description</option>
+                                                }
+                                            </InputSelectNumber>
+                                        </div>
+
+                                    </div>
+                                    <div class="space-md">
+                                        <label for="name">KPI Name</label>
+                                        <InputText @bind-Value="keyPerformanceIndicator.Name" placeholder="KPI Name" id="name" name="name" class="form-control" />
+                                    </div>
+                                    <div class="space-md">
+                                        <label for="description">KPI Description</label>
+                                        <InputText @bind-Value="keyPerformanceIndicator.Description" placeholder="KPI Description" id="description" name="description" class="form-control" />
+                                    </div>
+                                    <div class="col-lg-12 col-md-12 row space-md">
+                                        <div class="col-lg-6 col-md-6">
+                                            <label for="weght">KPI Weight</label>
+                                            <InputNumber @bind-Value="keyPerformanceIndicator.Weight" placeholder="KPI Weight" id="weight" name="weight" class="form-control" />
+                                        </div>
+                                        <div class="col-lg-6 col-md-6" style="vertical-align: bottom; ">
+                                            <label for="generic">KPI Is Generic</label>
+                                            <InputCheckbox @bind-Value="keyPerformanceIndicator.IsGeneric" id="generic" name="generic" />
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                                <button type="submit" class="btn btn-primary">Save changes</button>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            </div>
+
+        }
+
+
+        <div>
+            <table class="table ">
+                <thead class="thead-dark">
+                    <tr>
+
+                        <th>Position</th>
+                        <th>Department</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Weight</th>
+
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in keyPerformanceIndicators)
+                    {
+                        <tr>
+                            <td>@item.Position.ShortDesc</td>
+                            <td>@item.Department.Name</td>
+                            <td>@item.Name</td>
+                            <td>@item.Description</td>
+                            <td>@item.Weight</td>
+                            <td>
+                                <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditKPI(item.KeyPerformanceIndicatorId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
+                                <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.KeyPerformanceIndicatorId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+}
+else
+{
+    <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+}
+
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetKPI(kpiId))">
+    @childContent
+</Dialog>
 
 @code {
+    private ZAQA.SHARED.KeyPerformanceIndicator keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.Settings settings = new SHARED.Settings();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicator> keyPerformanceIndicators { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicator>();
+    private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
+    private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
+    private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+    private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
 
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int kpiId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+
+    protected override async void OnInitialized()
+    {
+        int userId = await sessionStorage.GetItemAsync<int>("userId");
+        user = userRepo.Get(userId);
+
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+        }
+
+        loggedInUser = 10;
+        settings = settingsRepo.GetAll().FirstOrDefault();
+        sections = sectionRepo.GetallSectionsWithDepartments();
+        departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
+        branches = branchRepo.GetALlWithTowns();
+        positions = positionRepo.GetAllComplete();
+        keyPerformanceAreas = kpiAreaRepo.GetAll();
+        keyPerformanceIndicators = Service.GetAllComplete().OrderBy(k => k.Position.ShortDesc).ToList();
+        StateHasChanged();
+    }
+
+    protected void Process()
+    {
+        closeModal();
+        //get template
+        int positionId = keyPerformanceIndicator.PositionId;
+        var pos = positionRepo.Get(positionId);
+        float total = 0;
+
+        //check total weight is less than 100
+        foreach (var kpi in keyPerformanceIndicators.Where(t => t.PositionId == positionId).ToList())
+        {
+            total += kpi.Weight;
+        }
+        total += keyPerformanceIndicator.Weight;
+
+        if (total > 100)
+        {
+            toastService.ShowWarning($"KPI Weights for position, Should Not exceed 100, please review the KPI weights for position ({pos.ShortDesc})", "System Information");
+            return;
+        }
+
+        //check settings for numner of kpis
+        if (settings != null)
+        {
+            //get number of kpis for position
+            int num = keyPerformanceIndicators.Where(t => t.PositionId == positionId).ToList().Count;
+
+            if (settings.MinKPIs > num || num > settings.MaxKPIs)
+            {
+                toastService.ShowWarning($"Number of KPIs Should be between {settings.MinKPIs} and {settings.MaxKPIs}", "System Information");
+                return;
+            }
+        }
+
+        if (string.IsNullOrEmpty(keyPerformanceIndicator.KeyPerformanceIndicatorId.ToString())
+            || keyPerformanceIndicator.KeyPerformanceIndicatorId == 0)
+        {
+            keyPerformanceIndicator.Branch = null;
+            keyPerformanceIndicator.Department = null;
+            keyPerformanceIndicator.Section = null;
+            keyPerformanceIndicator.Position = null;
+            keyPerformanceIndicator.KeyPerformanceArea = null;
+            keyPerformanceIndicator.CreatedBy = "user";
+            keyPerformanceIndicator.DateCreated = DateTime.Now;
+
+            if (Service.Add(keyPerformanceIndicator))
+            {
+                toastService.ShowSuccess("KPI has been created", "System Information");
+            }
+            else
+            {
+                toastService.ShowError("ERROR! KPI has NOT been created", "System Information");
+            }
+        }
+        else
+        {
+            Service.Update(keyPerformanceIndicator);
+            toastService.ShowInfo("KPI has been updated!", "System Information");
+        }
+
+        keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
+        keyPerformanceIndicators = Service.GetAllComplete();
+
+    }
+
+    private void ShowDelete(int id)
+    {
+        kpiId = id;
+        keyPerformanceIndicator = Service.Get(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + keyPerformanceIndicator.Name + ")?";
+        showModal = true;
+    }
+
+    protected void EditKPI(int id)
+    {
+        keyPerformanceIndicator = Service.Get(id);
+        openModal();
+    }
+
+    protected void DeletetKPI(int id)
+    {
+        showModal = false;
+        keyPerformanceIndicator = Service.Get(id);
+        Service.Remove(keyPerformanceIndicator);
+
+        keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
+        keyPerformanceIndicators = Service.GetAllComplete();
+
+        toastService.ShowWarning("KPI has been Deleted", "System Information");
+    }
+
+    void openModal()
+    {
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
 }

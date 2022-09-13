@@ -2,12 +2,17 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
+@inject UserRepository userRepo
 @inject BranchRepository branchRepo
 @inject DepartmentRepository deptRepo
+@inject SectionRepository sectionRepo;
+@inject PositionRepository positionRepo;
+@inject KeyPerformanceAreaRepository kpiAreaRepo;
+@inject SettingsRepository settingsRepo;
 @inject NavigationManager UriHelper
-@inherits OwningComponentBase<SectionRepository>
+@inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
-<h3>Propose KPIs</h3>
+<h3>Propose KPI Planned Activities</h3>
 <div class="new-border3 blue-top">
     <div style="margin-bottom:10px;">
         <button class="btn btn-primary" @onclick="openModal"><span class="oi oi-plus" aria-hidden="true"></span>Supervisor KPI(s)</button>
@@ -15,7 +20,7 @@
     <br/>
     @if (popup)
     {
-        <div class="modal modal2" tabindex="-1" style="display:block;">
+        @*<div class="modal modal2" tabindex="-1" style="display:block;">
             <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
@@ -74,80 +79,145 @@
                     </EditForm>
                 </div>
             </div>
+        </div>*@
+    }
+    
+    @if (keyPerformanceIndicators.Any())
+    {
+        <div class="accordion" id="accordionTemplpate">
+            @foreach (var kpi in keyPerformanceIndicators)
+            {
+                string id = $"#collapse{@kpi.KeyPerformanceIndicatorId}";
+                string id2 = $"collapse{@kpi.KeyPerformanceIndicatorId}";
+                string id3 = $"headingOne{@kpi.KeyPerformanceIndicatorId}";
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="@id3">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
+                            <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                <div>
+                                    @kpi.Name
+                                </div>
+                                <div class="superscript space-md">
+                                    @kpi.Description
+                                </div>
+                            </div>
+                        </button>
+                    </h2>
+                    <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
+                        <div class="accordion-body">
+
+                            @*@foreach (var tmpCategory in templateCategories.Where(t => t.TemplateId == @kpi.TemplateId).OrderBy(t => t.OrderNo).ToList())
+                            {
+                                <div class="panel panel-default">
+                                    <div class="panel-heading" role="tab" id="headingOne">
+                                        <h5 class="panel-title">
+                                            <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                                <div>
+                                                    @tmpCategory.Name
+                                                </div>
+                                                <div class="superscript space-md">
+                                                    [Order No = @tmpCategory.OrderNo, Weight = @tmpCategory.Weight]
+                                                </div>
+                                            </div>
+                                        </h5>
+                                    </div>
+                                    <div class="panel-body">
+
+                                        <div class="pull-left">
+                                            @if (@tmpCategory.Type != 5)
+                                            {
+                                                <button type="button" @onclick="()=>openModal(tmpCategory.TemplateCategoryId,true)" title="Add a Question" class="btn btn-secondary btn-sm"><i class="fa fa-save fa-2x" aria-hidden="true"></i> New</button>
+
+                                            }
+
+                                        </div>
+
+                                        <br /><br />
+
+                                        @foreach (var det in templateDetails)
+                                        {
+                                            if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId && det.Question != "")
+                                            {
+                                                <div style="font-size: large;">
+                                                    @det.Question <b>[Weight = @det.Weight ]</b>
+                                                    <div class="pull-right">
+                                                        <button type="button" @onclick="()=>EditRecord(det.TemplateDetailId)" title="Edit this Detail" class="btn btn-warning btn-sm"><i class="fa fa-trash fa-2x" aria-hidden="true"></i> Edit</button>
+                                                        <button type="button" @onclick="()=>ShowDelete(det.TemplateDetailId)" title="Delete this Detail" class="btn btn-danger btn-sm"><i class="fa fa-trash fa-2x" aria-hidden="true"></i> Delete</button>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+
+
+                                    </div>
+
+                                </div>
+
+                            }
+*@
+                        </div>
+                    </div>
+
+
+                </div>
+
+            }
+        </div>
+    }
+    else
+    {
+        <div>
+            No KPI Objectives Have Been Defined for you Position!!
         </div>
     }
 </div>
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetSection(sectionId))">
+        OnClickCallback="@(()=> DeletetSection(kpiId))">
     @childContent
 </Dialog>
 
 @code {
-    private ZAQA.SHARED.Section section = new SHARED.Section();
+    private ZAQA.SHARED.KeyPerformanceIndicator keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.Settings settings = new SHARED.Settings();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicator> keyPerformanceIndicators { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicator>();
     private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+    private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
 
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
     private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
-    private int branchId = 0;
-    private int departmentId = 0;
-    private int sectionId = 0;
+    private int kpiId = 0;
     private bool popup = false;
-    private int loggedInUser = 0 ;
+    private int loggedInUser = 0;
 
     protected override async void OnInitialized()
     {
 
-    //#region Security check
-    //try{
-    ////--------------- security check -----------------------------
-    //int staffId = await sessionStorage.GetItemAsync<int>("staffId");
-    //int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+        int userId = await sessionStorage.GetItemAsync<int>("userId");
+        user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
 
-    //int userId = await sessionStorage.GetItemAsync<int>("userId");
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+        }
 
-    //loggedInUser = userId;
-    //if (staffId == 0 && studentId == 0)
-    //{
-    //    UriHelper.NavigateTo("/");
-    //}
-
-    //string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
-
-    ////get all users menus
-    //var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
-    //bool found = false;
-    //foreach (var item in myMenuList)
-    //{
-    //    if (!string.IsNullOrEmpty(item.MenuURL))
-    //    {
-    //        if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
-    //        {
-    //            found = true;
-    //            break;
-    //        }
-    //    }
-    //}
-
-    //if (found == false && pageName.ToUpper() != "HOME")
-    //{
-    //    UriHelper.NavigateTo("/");
-    //}
-    ////-----------------------------------------------------------
-       
-    //}catch
-    //{
-
-    //}
-    //#endregion
         loggedInUser = 10;
-        sections = Service.GetallSectionsWithDepartments();
+        settings = settingsRepo.GetAll().FirstOrDefault();
+        sections = sectionRepo.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
+        positions = positionRepo.GetAllComplete();
+        keyPerformanceAreas = kpiAreaRepo.GetAll();
+
+        if (user.Position != null)
+            keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc).ToList();
         StateHasChanged();
     }
 
@@ -155,67 +225,67 @@
     {
         closeModal();
 
-        section.DepartmentId = departmentId;
+        //section.DepartmentId = departmentId;
 
-        if (string.IsNullOrEmpty(section.SectionId.ToString()) || section.SectionId == 0)
-        {
-            section.Department = null;
-            section.CreateBy = "user";
-            section.DateCreated = DateTime.Now;
-            if (Service.Add(section))
-            {
-                toastService.ShowSuccess("Section has been created", "System Information");
-            }
-            else
-            {
-                toastService.ShowError("ERROR! Section has NOT been created", "System Information");
-            }
-        }
-        else
-        {
-            Service.Update(section);
-            toastService.ShowInfo("Section has been updated!", "System Information");
-        }
+        //if (string.IsNullOrEmpty(section.SectionId.ToString()) || section.SectionId == 0)
+        //{
+        //    section.Department = null;
+        //    section.CreateBy = "user";
+        //    section.DateCreated = DateTime.Now;
+        //    if (Service.Add(section))
+        //    {
+        //        toastService.ShowSuccess("Section has been created", "System Information");
+        //    }
+        //    else
+        //    {
+        //        toastService.ShowError("ERROR! Section has NOT been created", "System Information");
+        //    }
+        //}
+        //else
+        //{
+        //    Service.Update(section);
+        //    toastService.ShowInfo("Section has been updated!", "System Information");
+        //}
 
-        section = new SHARED.Section();
-        sectionId = 0;
-        departmentId = 0;
-        branchId = 0;
-        sections = Service.GetallSectionsWithDepartments();
+        //section = new SHARED.Section();
+        //sectionId = 0;
+        //departmentId = 0;
+        //branchId = 0;
+        //sections = Service.GetallSectionsWithDepartments();
         
     }
 
     private void ShowDelete(int id)
     {
-        sectionId = id;
-        section = Service.Get(id);
-        modalType = Component.ModalTypes.Delete;
-        title = "Delete Record";
-        childContent = "Do You Want To Delete This Record(" + section.Name + ")?";
-        showModal = true;
+        //sectionId = id;
+        //section = Service.Get(id);
+        //modalType = Component.ModalTypes.Delete;
+        //title = "Delete Record";
+        //childContent = "Do You Want To Delete This Record(" + section.Name + ")?";
+        //showModal = true;
     }
 
     protected void EditSection(int id)
     {
-        section = Service.Get(id);
-        departmentId = section.DepartmentId;
-        var department = deptRepo.Get(departmentId);
-        branchId = department.BranchId;
-        openModal();
+        //section = Service.Get(id);
+        //departmentId = section.DepartmentId;
+        //var department = deptRepo.Get(departmentId);
+        //branchId = department.BranchId;
+        //openModal();
     }
 
     protected void DeletetSection(int id)
     {
-        showModal = false;
-        Service.Remove(section);
+        //showModal = false;
+        //Service.Remove(section);
 
-        sectionId = 0;
-        departmentId = 0;
-        branchId = 0;
-        section = new SHARED.Section();
-        sections = Service.GetallSectionsWithDepartments();
+        //sectionId = 0;
+        //departmentId = 0;
+        //branchId = 0;
+        //section = new SHARED.Section();
+        //sections = Service.GetallSectionsWithDepartments();
 
-        toastService.ShowWarning("Setion has been Deleted", "System Information");
+        //toastService.ShowWarning("Setion has been Deleted", "System Information");
     }
 
     void openModal()

@@ -50,7 +50,7 @@ namespace ZAQA.PerformanceManagement.Data
         public DbSet<KeyPerformanceArea_Arch> KeyPerformanceAreaArches { get; set; }
         public DbSet<KeyPerformanceIndicator> KeyPerformanceIndicators { get; set; }
         public DbSet<KeyPerformanceIndicator_Arch> KeyPerformanceIndicatorArches { get; set; }
-        public DbSet<KeyPerformanceIndicatorTemp> KeyPerformanceIndicatorTemps { get; set; }
+        public DbSet<KeyPerformanceIndicatorActivities> KeyPerformanceIndicatorActivities { get; set; }
         public DbSet<Mail> Mails { get; set; }
         public DbSet<Mail_Arch> MailArches { get; set; }
         public DbSet<Meeting> Meetings { get; set; }

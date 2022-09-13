@@ -2,17 +2,19 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
+@inject UserRepository userRepo
 @inject BranchRepository branchRepo
 @inject DepartmentRepository deptRepo
 @inject SectionRepository sectionRepo;
 @inject PositionRepository positionRepo;
 @inject KeyPerformanceAreaRepository kpiAreaRepo;
+@inject SettingsRepository settingsRepo;
 @inject NavigationManager UriHelper
 @inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
 @if (loggedInUser > 0)
 {
-    <h3>Create KPIs</h3>
+    <h3>Create KPI Objectives</h3>
 
         <div class="new-border3 blue-top">
             <div style="margin-bottom:10px;">
@@ -26,7 +28,7 @@
                         <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
                             <div class="modal-content">
                                 <div class="modal-header">
-                                    <h5 class="modal-title">Add New Section</h5>
+                                    <h5 class="modal-title">Add New KPI Objective</h5>
                                 </div>
                                 <EditForm Model="keyPerformanceIndicator" OnValidSubmit="@Process">
                                     <div class="modal-body modal-body2">
@@ -140,12 +142,13 @@
                 <table class="table ">
                     <thead class="thead-dark">
                     <tr>
-                        <th>Branch</th>
+                        
+                        <th>Position</th>
                         <th>Department</th>
                         <th>Name</th>
                         <th>Description</th>
                         <th>Weight</th>
-                        <th>Is Generic</th>
+
                         <th>Actions</th>
                     </tr>
                     </thead>
@@ -153,12 +156,11 @@
                         @foreach (var item in keyPerformanceIndicators)
                         {
                             <tr>
-                                <td>@item.Branch.Name</td>
+                                <td>@item.Position.ShortDesc</td>
                                 <td>@item.Department.Name</td>
                                 <td>@item.Name</td>
                                 <td>@item.Description</td>
                                 <td>@item.Weight</td>
-                                <td>@item.IsGeneric</td>
                                 <td>
                                     <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditKPI(item.KeyPerformanceIndicatorId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
                                     <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.KeyPerformanceIndicatorId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
@@ -187,6 +189,8 @@ else
 
 @code {
     private ZAQA.SHARED.KeyPerformanceIndicator keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.Settings settings = new SHARED.Settings();
     private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicator> keyPerformanceIndicators { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicator>();
     private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
@@ -204,62 +208,58 @@ else
 
     protected override async void OnInitialized()
     {
+        int userId = await sessionStorage.GetItemAsync<int>("userId");
+        user = userRepo.Get(userId);
+        
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+        }
 
-        //#region Security check
-        //try{
-        ////--------------- security check -----------------------------
-        //int staffId = await sessionStorage.GetItemAsync<int>("staffId");
-        //int studentId = await sessionStorage.GetItemAsync<int>("studentId");
-
-        //int userId = await sessionStorage.GetItemAsync<int>("userId");
-
-        //loggedInUser = userId;
-        //if (staffId == 0 && studentId == 0)
-        //{
-        //    UriHelper.NavigateTo("/");
-        //}
-
-        //string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
-
-        ////get all users menus
-        //var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
-        //bool found = false;
-        //foreach (var item in myMenuList)
-        //{
-        //    if (!string.IsNullOrEmpty(item.MenuURL))
-        //    {
-        //        if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
-        //        {
-        //            found = true;
-        //            break;
-        //        }
-        //    }
-        //}
-
-        //if (found == false && pageName.ToUpper() != "HOME")
-        //{
-        //    UriHelper.NavigateTo("/");
-        //}
-        ////-----------------------------------------------------------
-
-        //}catch
-        //{
-
-        //}
-        //#endregion
         loggedInUser = 10;
+        settings = settingsRepo.GetAll().FirstOrDefault();
         sections = sectionRepo.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
-        positions = positionRepo.GetAllComplete();
+        positions = positionRepo.GetAllComplete().Where(p => p.ReportsToPosition == user.PositionId).ToList();
         keyPerformanceAreas = kpiAreaRepo.GetAll();
-        keyPerformanceIndicators = Service.GetAllComplete();
+        keyPerformanceIndicators = Service.GetAllComplete().OrderBy(k=> k.Position.ShortDesc).ToList();
         StateHasChanged();
     }
 
     protected void Process()
     {
         closeModal();
+        //get template
+        int positionId = keyPerformanceIndicator.PositionId;
+        var pos = positionRepo.Get(positionId);
+        float total = 0;
+
+        //check total weight is less than 100
+        foreach (var kpi in keyPerformanceIndicators.Where(t => t.PositionId == positionId).ToList())
+        {
+            total += kpi.Weight;
+        }
+        total += keyPerformanceIndicator.Weight;
+
+        if (total > 100)
+        {
+            toastService.ShowWarning($"KPI Weights for position, Should Not exceed 100, please review the KPI weights for position ({pos.ShortDesc})", "System Information");
+            return;
+        }
+
+        //check settings for numner of kpis
+        if (settings != null)
+        {
+            //get number of kpis for position
+            int num = keyPerformanceIndicators.Where(t => t.PositionId == positionId).ToList().Count;
+
+            if (settings.MinKPIs > num || num > settings.MaxKPIs)
+            {
+                toastService.ShowWarning($"Number of KPIs Should be between {settings.MinKPIs} and {settings.MaxKPIs}", "System Information");
+                return;
+            }
+        }
 
         if (string.IsNullOrEmpty(keyPerformanceIndicator.KeyPerformanceIndicatorId.ToString()) 
             || keyPerformanceIndicator.KeyPerformanceIndicatorId == 0)

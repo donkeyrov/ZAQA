@@ -27,9 +27,9 @@ namespace ZAQA.SHARED
 
         public int BranchId { get; set; }
 
-        public int DepartmentId { get; set; }
+        public int? DepartmentId { get; set; }
 
-        public int SectionId { get; set; }
+        public int? SectionId { get; set; }
 
         public int PositionId { get; set; }
         public string CreatedBy { get; set; }

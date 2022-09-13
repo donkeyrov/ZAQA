@@ -6,13 +6,13 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// <summary>
     /// 
     /// </summary>
-    public class KeyPerformanceIndicatorTempRepository: GenericRepository<KeyPerformanceIndicatorTemp>, IKeyPerformanceIndicatorTempRepository
+    public class KeyPerformanceIndicatorActivitiesRepository: GenericRepository<KeyPerformanceIndicatorActivities>, IKeyPerformanceIndicatorActivitiesRepository
     {
         /// <summary>
         /// 
         /// </summary>
         /// <param name="db"></param>
-        public KeyPerformanceIndicatorTempRepository(ApplicationDbContext db):base(db)
+        public KeyPerformanceIndicatorActivitiesRepository(ApplicationDbContext db):base(db)
         {
             
         }

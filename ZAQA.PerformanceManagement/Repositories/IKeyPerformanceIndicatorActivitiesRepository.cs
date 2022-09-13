@@ -5,7 +5,7 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// <summary>
     /// 
     /// </summary>
-    public interface IKeyPerformanceIndicatorTempRepository: IGenericRepository<KeyPerformanceIndicatorTemp>
+    public interface IKeyPerformanceIndicatorActivitiesRepository: IGenericRepository<KeyPerformanceIndicatorActivities>
     {
     }
 }

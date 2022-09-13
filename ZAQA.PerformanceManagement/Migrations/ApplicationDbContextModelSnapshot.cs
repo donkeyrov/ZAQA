@@ -701,7 +701,7 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("DepartmentId")
+                    b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
@@ -721,7 +721,7 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<int>("PositionId")
                         .HasColumnType("int");
 
-                    b.Property<int>("SectionId")
+                    b.Property<int?>("SectionId")
                         .HasColumnType("int");
 
                     b.Property<float>("Weight")
@@ -1947,9 +1947,7 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.HasOne("ZAQA.SHARED.Department", "Department")
                         .WithMany()
-                        .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("DepartmentId");
 
                     b.HasOne("ZAQA.SHARED.KeyPerformanceArea", "KeyPerformanceArea")
                         .WithMany()
@@ -1965,9 +1963,7 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.HasOne("ZAQA.SHARED.Section", "Section")
                         .WithMany()
-                        .HasForeignKey("SectionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SectionId");
 
                     b.Navigation("Branch");
 

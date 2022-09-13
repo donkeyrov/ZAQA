@@ -175,7 +175,7 @@
                     <label>Supervisor</label>
                 </div>
                 <div class="col-lg-8 col-md-8">
-                    <InputSelectNumber name="supervisor" @bind-Value="user.SupervisorId" class="form-control" placeholder="Employee Supervisor" required>
+                    <InputSelectNumber name="supervisor" @bind-Value="user.SupervisorId" class="form-control" placeholder="Employee Supervisor" >
                         <option value="0">-- select --</option>
                         @foreach (var item in users)
                         {
@@ -520,6 +520,7 @@ else{
     protected void NewUser()
     {
         user = new SHARED.User();
+        confirmPassword = "";
         LoadLists();
         StateHasChanged();
     }
