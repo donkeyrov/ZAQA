@@ -9,6 +9,15 @@ body .superscript {
   font-style: italic;
   margin-left: 5px;
 }
+body .checkbox {
+  width: 40px;
+  height: 40px;
+  font-size: large;
+  padding-top: 10px;
+}
+body .checkbox-text {
+  vertical-align: central;
+}
 body div .login-header h1 {
   color: #FFFFFF !important;
   display: none;

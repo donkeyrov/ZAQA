@@ -58,6 +58,11 @@ builder.Services.AddTransient<KeyPerformanceAreaRepository>();
 builder.Services.AddTransient<TemplateRepository>();
 builder.Services.AddTransient<TemplateCategoryRepository>();
 builder.Services.AddTransient<TemplateDetailRepository>();
+builder.Services.AddTransient<KeyPerformanceIndicatorRepository>();
+builder.Services.AddTransient<UserKpiRepository>();
+builder.Services.AddTransient<UserAppraisalRepository>();
+builder.Services.AddTransient<SettingsRepository>();
+//builder.Services.AddTransient<k>();
 
 
 var app = builder.Build();

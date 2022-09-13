@@ -25,5 +25,11 @@ namespace ZAQA.SHARED
         public float Actual { get; set; }
 
         public float Weight { get; set; }
+        public int Status { get; set; }
+        public string CreatedBy { get; set; }
+        public DateTime DateCreated { get; set; }
+
+        public KeyPerformanceIndicator KeyPerformanceIndicator { get; set; }
+        public KeyPerformanceIndicator SubKeyPerformanceIndicator { get; set; }
     }
 }

@@ -240,10 +240,10 @@
             
             <div class="row col-lg-12 col-md-12 space-md">
                 <div class="col-lg-4 col-md-4">
-                    <label for="confirmpassword">Active</label>
+                    <label for="active">Active</label>
                 </div>
                 <div class="col-lg-8 col-md-8">
-                    <InputCheckbox type="password" name="confirmpassword" @bind-Value="@user.Active"  />
+                    <InputCheckbox name="active" @bind-Value="@user.Active" class="checkbox" />
                 </div>
             </div>
             
@@ -592,15 +592,15 @@ else{
 
     void LoadLists()
     {
-        branches = branchRepo.GetAll().ToList();
-        departments = departRepo.GetAllWithBranches().ToList();
+        branches = branchRepo.GetAll().OrderBy(o=> o.Name).ToList();
+        departments = departRepo.GetAllWithBranches().OrderBy(o=> o.Name).ToList();
         titles = titleRepo.GetAll().ToList();
         genders = genderRepo.GetAll().ToList();
         jobGrades = jobRepo.GetAll().ToList();
         employeeTypes = empRepo.GetAll().ToList();
         towns = townRepo.GetAll().ToList();
-        sections = sectionRepo.GetallSectionsWithDepartments().ToList();
-        positions = positionRepo.GetAllComplete().ToList();
+        sections = sectionRepo.GetallSectionsWithDepartments().OrderBy(o=> o.Name).ToList();
+        positions = positionRepo.GetAllComplete().OrderBy(o=> o.ShortDesc).ToList();
         users = Service.GetAllComplete().ToList();
     }
 

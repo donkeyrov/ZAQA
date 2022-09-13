@@ -1,4 +1,5 @@
-﻿using ZAQA.PerformanceManagement.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using ZAQA.PerformanceManagement.Data;
 using ZAQA.SHARED;
 
 namespace ZAQA.PerformanceManagement.Repositories
@@ -15,6 +16,14 @@ namespace ZAQA.PerformanceManagement.Repositories
         public UserKpiRepository(ApplicationDbContext db):base(db)
         {
             
+        }
+
+        public IEnumerable<UserKpi> GetAllComplate()
+        {
+            return dbContext.Set<UserKpi>()
+                .Include(p => p.KeyPerformanceIndicator)
+                .Include(k => k.SubKeyPerformanceIndicator)
+                .ToList();
         }
     }
 }

@@ -44,70 +44,78 @@
                                                     }
                                                 </InputSelectNumber>
                                             </div>
-                                            <div class="space">
-                                                <label for="department">Department</label>
-                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.DepartmentId" placeholder="Department" id="department" name="department" class="form-control">
-                                                    <option value="0"> -- select -- </option>
-                                                    @foreach (var dept in departments)
-                                                    {
-                                                        if (dept.BranchId == keyPerformanceIndicator.BranchId)
+                                            
+                                            <div class="col-lg-12 col-md-12 row space-md">
+                                                <div class="col-lg-6 col-md-6">
+                                                    <label for="department">Department</label>
+                                                    <InputSelectNumber @bind-Value="keyPerformanceIndicator.DepartmentId" placeholder="Department" id="department" name="department" class="form-control">
+                                                        <option value="0"> -- select -- </option>
+                                                        @foreach (var dept in departments)
                                                         {
-                                                            <option value="@dept.DepartmentId">@dept.Name</option>
-                                                            <option class="superscript" disabled>@dept.Branch.Name</option>
+                                                            if (dept.BranchId == keyPerformanceIndicator.BranchId)
+                                                            {
+                                                                <option value="@dept.DepartmentId">@dept.Name</option>
+                                                                <option class="superscript" disabled>@dept.Branch.Name</option>
+                                                            }
                                                         }
-                                                    }
-                                                </InputSelectNumber>
-                                            </div>
-                                            <div class="space">
-                                                <label for="section">Section</label>
-                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.SectionId" placeholder="Section" id="section" name="section" class="form-control">
-                                                    <option value="0"> -- select -- </option>
-                                                    @foreach (var sect in sections)
-                                                    {
-                                                        if (sect.DepartmentId == keyPerformanceIndicator.DepartmentId)
+                                                    </InputSelectNumber>
+                                                </div>
+                                                <div class="col-lg-6 col-md-6">
+                                                    <label for="section">Section</label>
+                                                    <InputSelectNumber @bind-Value="keyPerformanceIndicator.SectionId" placeholder="Section" id="section" name="section" class="form-control">
+                                                        <option value="0"> -- select -- </option>
+                                                        @foreach (var sect in sections)
                                                         {
-                                                            <option value="@sect.DepartmentId">@sect.Name</option>
-                                                            <option class="superscript" disabled>@sect.Department.Name</option>
+                                                            if (sect.DepartmentId == keyPerformanceIndicator.DepartmentId)
+                                                            {
+                                                                <option value="@sect.SectionId">@sect.Name</option>
+                                                                <option class="superscript" disabled>@sect.Department.Name</option>
+                                                            }
                                                         }
-                                                    }
-                                                </InputSelectNumber>
+                                                    </InputSelectNumber>
+                                                </div>
+
                                             </div>
-                                            <div class="space">
-                                                <label for="position">Position</label>
-                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.PositionId" placeholder="Position" id="position" name="position" class="form-control">
-                                                    <option value="0"> -- select -- </option>
-                                                    @foreach (var pos in positions)
-                                                    {
-                                                        <option value="@pos.PositionId">@pos.ShortDesc</option>
-                                                        <option class="superscript" disabled>@pos.LongDesc</option>
-                                                    }
-                                                </InputSelectNumber>
+                                            
+                                            <div class="col-lg-12 col-md-12 row space-md">
+                                                <div class="col-lg-6 col-md-6">
+                                                    <label for="position">Position</label>
+                                                    <InputSelectNumber @bind-Value="keyPerformanceIndicator.PositionId" placeholder="Position" id="position" name="position" class="form-control">
+                                                        <option value="0"> -- select -- </option>
+                                                        @foreach (var pos in positions)
+                                                        {
+                                                            <option value="@pos.PositionId">@pos.ShortDesc</option>
+                                                            <option class="superscript" disabled>@pos.LongDesc</option>
+                                                        }
+                                                    </InputSelectNumber>
+                                                </div>
+                                                <div class="col-lg-6 col-md-6">
+                                                    <label for="kpiarea">Key Performance Area</label>
+                                                    <InputSelectNumber @bind-Value="keyPerformanceIndicator.KeyPerformanceAreaId" placeholder="PKI Area" id="kpiarea" name="kpiarea" class="form-control">
+                                                        <option value="0"> -- select -- </option>
+                                                        @foreach (var kpiArea in keyPerformanceAreas)
+                                                        {
+                                                            <option value="@kpiArea.KeyPerformanceAreaId">@kpiArea.Name</option>
+                                                            <option class="superscript" disabled>@kpiArea.Description</option>
+                                                        }
+                                                    </InputSelectNumber>
+                                                </div>
+
                                             </div>
-                                            <div class="space">
-                                                <label for="kpiarea">Key Performance Area</label>
-                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.KeyPerformanceAreaId" placeholder="PKI Area" id="kpiarea" name="kpiarea" class="form-control">
-                                                    <option value="0"> -- select -- </option>
-                                                    @foreach (var kpiArea in keyPerformanceAreas)
-                                                    {
-                                                        <option value="@kpiArea.KeyPerformanceAreaId">@kpiArea.Name</option>
-                                                        <option class="superscript" disabled>@kpiArea.Description</option>
-                                                    }
-                                                </InputSelectNumber>
-                                            </div>
-                                            <div class="space">
+                                            <div class="space-md">
                                                 <label for="name">KPI Name</label>
                                                 <InputText @bind-Value="keyPerformanceIndicator.Name" placeholder="KPI Name" id="name" name="name" class="form-control" />
                                             </div>
-                                            <div class="space">
+                                            <div class="space-md">
                                                 <label for="description">KPI Description</label>
                                                 <InputText @bind-Value="keyPerformanceIndicator.Description" placeholder="KPI Description" id="description" name="description" class="form-control" />
                                             </div>
-                                            <div class="col-lg-12 col-md-12 row space">
+                                            <div class="col-lg-12 col-md-12 row space-md">
                                                 <div class="col-lg-6 col-md-6">
                                                     <label for="weght">KPI Weight</label>
                                                     <InputNumber @bind-Value="keyPerformanceIndicator.Weight" placeholder="KPI Weight" id="weight" name="weight" class="form-control" />
                                                 </div>
-                                                <div class="col-lg-6 col-md-6">
+                                                <div class="col-lg-6 col-md-6" style="vertical-align: bottom; ">
                                                     <label for="generic">KPI Is Generic</label>
                                                     <InputCheckbox @bind-Value="keyPerformanceIndicator.IsGeneric"  id="generic" name="generic" />
                                                 </div>

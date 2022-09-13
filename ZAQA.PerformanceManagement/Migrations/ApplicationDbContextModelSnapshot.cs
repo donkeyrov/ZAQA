@@ -1245,15 +1245,23 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("AllowDiscussions")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("AllowNotifications")
+                        .HasColumnType("bit");
+
                     b.Property<string>("BusinessName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("Logo")
-                        .IsRequired()
                         .HasColumnType("varbinary(max)");
 
-                    b.Property<int>("NoAppraisals")
+                    b.Property<int>("MaxKPIs")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinKPIs")
                         .HasColumnType("int");
 
                     b.Property<string>("Server")
@@ -1581,7 +1589,6 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Address")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("BranchId")
@@ -1594,14 +1601,14 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("DepartmentId")
+                    b.Property<int?>("DepartmentId")
                         .HasColumnType("int");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<int>("EmployeeTypeId")
+                    b.Property<int?>("EmployeeTypeId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("EndWorkDate")
@@ -1629,7 +1636,6 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Othername")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Password")
@@ -1637,19 +1643,18 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Phone")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("PositionId")
                         .HasColumnType("int");
 
-                    b.Property<int>("SectionId")
+                    b.Property<int?>("SectionId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("StartWorkDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("SupervisorId")
+                    b.Property<int?>("SupervisorId")
                         .HasColumnType("int");
 
                     b.Property<string>("Surname")
@@ -1775,7 +1780,17 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<float>("Actual")
                         .HasColumnType("real");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("KeyPerformanceIndicatorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<int>("SubKeyPerformanceIndicatorId")
@@ -1792,6 +1807,10 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.HasKey("UserKpiId");
 
+                    b.HasIndex("KeyPerformanceIndicatorId");
+
+                    b.HasIndex("SubKeyPerformanceIndicatorId");
+
                     b.ToTable("UserKpis");
                 });
 
@@ -1800,7 +1819,17 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<float>("Actual")
                         .HasColumnType("real");
 
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("DateCreated")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("KeyPerformanceIndicatorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.Property<int>("SubKeyPerformanceIndicatorId")
@@ -2010,15 +2039,11 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.HasOne("ZAQA.SHARED.Department", "Department")
                         .WithMany()
-                        .HasForeignKey("DepartmentId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("DepartmentId");
 
                     b.HasOne("ZAQA.SHARED.EmployeeType", "EmployeeType")
                         .WithMany()
-                        .HasForeignKey("EmployeeTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("EmployeeTypeId");
 
                     b.HasOne("ZAQA.SHARED.Position", "Position")
                         .WithMany()
@@ -2028,9 +2053,7 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.HasOne("ZAQA.SHARED.Section", "Section")
                         .WithMany()
-                        .HasForeignKey("SectionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("SectionId");
 
                     b.Navigation("Branch");
 
@@ -2041,6 +2064,25 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Navigation("Position");
 
                     b.Navigation("Section");
+                });
+
+            modelBuilder.Entity("ZAQA.SHARED.UserKpi", b =>
+                {
+                    b.HasOne("ZAQA.SHARED.KeyPerformanceIndicator", "KeyPerformanceIndicator")
+                        .WithMany()
+                        .HasForeignKey("KeyPerformanceIndicatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ZAQA.SHARED.KeyPerformanceIndicator", "SubKeyPerformanceIndicator")
+                        .WithMany()
+                        .HasForeignKey("SubKeyPerformanceIndicatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("KeyPerformanceIndicator");
+
+                    b.Navigation("SubKeyPerformanceIndicator");
                 });
 #pragma warning restore 612, 618
         }

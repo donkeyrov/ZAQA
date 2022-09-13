@@ -32,24 +32,24 @@ namespace ZAQA.SHARED
         public string Firstname { get; set; }
         [Required]
         public string Surname { get; set; }
-        public string Othername { get; set; }
+        public string? Othername { get; set; }
         [RegularExpression("[0-9]{6}[/][0-9]{2}[/][0-9]{1}", ErrorMessage = "NRC Must Match ######/##/#")]
         public string Nrc { get; set; }
         [Required]
         [DataType(DataType.EmailAddress)]
         public string Email { get; set; }
         [DataType(DataType.PhoneNumber)]
-        public string Phone { get; set; }
+        public string? Phone { get; set; }
 
-        public string Address { get; set; }
+        public string? Address { get; set; }
         [Required]
         public int BranchId { get; set; }
-        [Required]
-        public int DepartmentId { get; set; }
-        [Required]
-        public int SectionId { get; set; }
-        [Required]
-        public int EmployeeTypeId { get; set; }
+        
+        public int? DepartmentId { get; set; }
+        
+        public int? SectionId { get; set; }
+        
+        public int? EmployeeTypeId { get; set; }
         public int JobTitleId { get; set; }
         public int JobGradeId { get; set; }
         public int GenderId { get; set; }
@@ -57,7 +57,7 @@ namespace ZAQA.SHARED
         [Required]
         public int PositionId { get; set; }
   
-        public int SupervisorId { get; set; }
+        public int? SupervisorId { get; set; }
 
         [DefaultValue(false)]
         public bool UseAD { get; set; }

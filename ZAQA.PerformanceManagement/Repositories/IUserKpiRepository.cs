@@ -7,5 +7,6 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// </summary>
     public interface IUserKpiRepository: IGenericRepository<UserKpi>
     {
+        public IEnumerable<UserKpi> GetAllComplate();
     }
 }

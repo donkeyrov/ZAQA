@@ -3,96 +3,74 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
-@inherits OwningComponentBase<JobTitleRepository>
+@inherits OwningComponentBase<SettingsRepository>
 
 @if(loggedInUser>0)
 {
-<h3>Options</h3>
-
-<div style="margin-bottom:10px;">
-    <button class="btn btn-primary" @onclick="openModal">Add New Record</button>
-</div>
+<h3>System Options</h3>
 
 <br />
-@if (popup)
-{
-    <div class="modal modal2" tabindex="-1" style="display:block;">
-        <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Add New Job Title</h5>
-                </div>
-                <EditForm Model="objtitle" OnValidSubmit="@Process">
-                    <div class="modal-body modal-body2">
-                        <DataAnnotationsValidator />
-                        <ValidationSummary />
-                        <div>
-                            <div class="space">
-                                <label for="titlecode">Job Title Code</label>
-                                <InputText @bind-Value="objtitle.Code" placeholder="Job Title Code" id="titlecode" name="titlecode" class="form-control" />
-                            </div>
-                            <div class="space-md">
-                                <label for="genderdescription">Job Title Description</label>
-                                <InputText @bind-Value="objtitle.Description" placeholder="Job Title Description" id="titledescription" name="titledescription" class="form-control" />
 
-                            </div>
-
+    <div class="blue-top new-border">
+        <EditForm Model="settings" OnValidSubmit="@Process">
+            <div class="modal-body modal-body2">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <div>
+                    <div class="space">
+                        <label for="name">Business Name</label>
+                        <InputText @bind-Value="settings.BusinessName" placeholder="Business Name" id="name" name="name" class="form-control" />
+                    </div>
+                    <div class="space-md">
+                        <label for="address">Address</label>
+                        <InputText @bind-Value="settings.Address" placeholder="Address" id="address" name="address" class="form-control" />
+                    </div>
+                    <div class="space-md">
+                        <label for="server">Server</label>
+                        <InputText @bind-Value="settings.Server" placeholder="Server Address" id="server" name="server" class="form-control" />
+                    </div>
+                    <div class="row col-lg-12 col-md-12 space-md">
+                        <div class="col-lg-6 col-md-6">
+                            <label for="discussions" class="checkbox-text">Allow Discussions</label>
+                            <InputCheckbox @bind-Value="settings.AllowDiscussions" id="discussions" name="discussions" class="checkbox"/>
+                        </div>
+                        <div class="col-lg-6 col-md-6">
+                            <label for="notifications" class="checkbox-text">Allow Notifications</label>
+                            <InputCheckbox @bind-Value="settings.AllowNotifications" id="notifications" name="notifications" class="checkbox" />
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
-                        <button type="submit" class="btn btn-primary">Save changes</button>
+                    <div class="row col-lg-12 col-md-12 space-md">
+                        <div class="col-lg-6 col-md-6">
+                            <label for="minkpi">Minimum KPI(s)</label>
+                            <InputNumber @bind-Value="settings.MinKPIs" placeholder="Minimum KPIs" id="minkpi" name="minkpi" class="form-control" />
+                        </div>
+                        <div class="col-lg-6 col-md-6">
+                            <label for="maxkpi">Maximum KPI(s)</label>
+                            <InputNumber @bind-Value="settings.MaxKPIs" placeholder="Maximum KPIs" id="maxkpi" name="maxkpi" class="form-control" />
+                        </div>
                     </div>
-                </EditForm>
+                </div>
             </div>
-        </div>
+            <div class="modal-footer">
+                
+                <button type="submit" class="btn btn-primary">Save changes</button>
+            </div>
+        </EditForm>
     </div>
 
 }
-
-
-<div>
-    <table class="table ">
-        <thead class="thead-dark">
-            <tr>
-                <th>Job Title Code</th>
-                <th>Description</th>
-
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in titles)
-            {
-                <tr>
-                    <td>@item.Code</td>
-                    <td>@item.Description</td>
-                    <td>
-                        <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditRecord(item.JobTitleId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
-                        <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.JobTitleId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
-                    </td>
-                </tr>
-            }
-
-        </tbody>
-    </table>
-    </div>
-}else
+else
 {
       <div class="loader">
         <img src="/images/loadingimage.gif" />
     </div>
 
 }
-<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetRecord(titleId))">
-    @childContent
-</Dialog>
+
 
 @code {
 
-    private ZAQA.SHARED.JobTitle objtitle = new SHARED.JobTitle();
-    private IEnumerable<ZAQA.SHARED.JobTitle> titles { get; set; } = new List<ZAQA.SHARED.JobTitle>();
+    private ZAQA.SHARED.Settings settings = new SHARED.Settings();
 
     private bool showModal = false;
     private string title = "Default Title";
@@ -148,60 +126,31 @@
         //}
         //#endregion
         loggedInUser = 10;
-        titles = Service.GetAll();
+        settings = Service.GetAll().FirstOrDefault();
+
+        if (settings == null)
+            settings = new Settings();
+
         StateHasChanged();
 
     }
 
     protected void Process()
     {
-        closeModal();
-
-        if (string.IsNullOrEmpty(objtitle.JobTitleId.ToString()) || objtitle.JobTitleId == 0)
+        if (string.IsNullOrEmpty(settings.SettingsId.ToString()) || settings.SettingsId == 0)
         {
-            objtitle.DateCreated = DateTime.Now;
-            objtitle.CreatedBy = "USER";
-            Service.Add(objtitle);
-            toastService.ShowSuccess("Job title has been created", "System Information");
+            Service.Add(settings);
+            toastService.ShowSuccess("System Settings have been created", "System Information");
         }
         else
         {
-            Service.Update(objtitle);
-            toastService.ShowInfo("Job title has been updated!", "System Information");
+            Service.Update(settings);
+            toastService.ShowInfo("System Settings have been updated!", "System Information");
         }
 
-        objtitle = new SHARED.JobTitle();
-        titles = Service.GetAll();
+        settings = Service.GetAll().FirstOrDefault();
     }
-
-    private void ShowDelete(int id)
-    {
-        titleId = id;
-        objtitle = Service.Get(id);
-        modalType = Component.ModalTypes.Delete;
-        title = "Delete Record";
-        childContent = "Do You Want To Delete This Record(" + objtitle.Description + ")?";
-        showModal = true;
-    }
-
-    protected void EditRecord(int id)
-    {
-        objtitle = Service.Get(id);
-        openModal();
-    }
-
-    protected void DeletetRecord(int id)
-    {
-        showModal = false;
-        Service.Remove(objtitle);
-
-        titleId = 0;
-        objtitle = new SHARED.JobTitle();
-        titles = Service.GetAll();
-
-        toastService.ShowWarning("Job Title has been Deleted", "System Information");
-    }
-
+    
     void openModal()
     {
         popup = true;

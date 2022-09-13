@@ -14,9 +14,12 @@ namespace ZAQA.SHARED
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int SettingsId { get; set; }
         public string BusinessName { get; set; }
-        public byte[] Logo { get; set; }
+        public byte[]? Logo { get; set; }
         public string Address { get; set; }
         public string Server { get; set; }
-        public int NoAppraisals { get; set; }
+        public int MinKPIs { get; set; }
+        public int MaxKPIs { get; set; }
+        public bool AllowDiscussions { get; set; }
+        public bool AllowNotifications { get; set; }
     }
 }
