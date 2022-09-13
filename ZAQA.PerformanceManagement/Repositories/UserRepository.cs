@@ -28,5 +28,17 @@ namespace ZAQA.PerformanceManagement.Repositories
                 .Include(p => p.Position)
                 .ToList();
         }
+
+        public User Login(string username, string password)
+        {
+            return dbContext.Set<User>()
+                .Where(u => u.Username == username && u.Password == password)
+                .Include(e => e.EmployeeType)
+                .Include(b => b.Branch)
+                .Include(d => d.Department)
+                .Include(s => s.Section)
+                .Include(p => p.Position)
+                .FirstOrDefault();
+        }
     }
 }

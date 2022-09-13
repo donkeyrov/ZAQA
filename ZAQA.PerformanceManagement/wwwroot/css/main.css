@@ -18,6 +18,10 @@ body .checkbox {
 body .checkbox-text {
   vertical-align: central;
 }
+body .back-link {
+  text-decoration: none;
+  font-weight: bold;
+}
 body div .login-header h1 {
   color: #FFFFFF !important;
   display: none;

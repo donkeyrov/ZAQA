@@ -24,7 +24,7 @@
          }
     </h3>
 
-    <div class="admin-link">
+    <div class="back-link">
         <NavLink href="/useroverview">Back to System Users</NavLink>
     </div>
     <div class="new-border3 blue-top">
@@ -182,6 +182,7 @@
                             if (item.UserId != userId)
                             {
                                 <option value="@item.UserId">@item.ManNumber - @item.Firstname @item.Surname</option>
+                                <option disabled class="superscript">Position: @item.Position.ShortDesc </option>
                             }
                         }
                     </InputSelectNumber>
@@ -296,9 +297,10 @@
                 </div>
             </div>
             <br />
-            <div class="text-right space-md">
-                <button type="submit" class="btn btn-info" >Submit</button>
-            </div>
+        <div class="text-right space-md">
+            <button type="button"@onclick="NewUser"  class="btn btn-info">New User</button> &nbsp;
+            <button type="submit" class="btn btn-success">Submit</button>
+        </div>
         </EditForm>
     </div>
     </div>
@@ -515,14 +517,11 @@ else{
         showModal = true;
     }
 
-    protected void EditStaff(int id)
+    protected void NewUser()
     {
-        //user = Service.GetStaffById(id);
-        //personDetails = user.PersonDetails;
-        //user = user.User;
-
-        //departmentID = user.DepartmentId;
-        //sectionID = user.SectionId;
+        user = new SHARED.User();
+        LoadLists();
+        StateHasChanged();
     }
 
     protected void DeletetStaff(int id)
