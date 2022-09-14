@@ -786,41 +786,51 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.ToTable("KeyPerformanceIndicatorArches");
                 });
 
-            modelBuilder.Entity("ZAQA.SHARED.KeyPerformanceIndicatorTemp", b =>
+            modelBuilder.Entity("ZAQA.SHARED.KeyPerformanceIndicatorActivities", b =>
                 {
-                    b.Property<int>("KeyPerformanceIndicatorTempId")
+                    b.Property<int>("KeyPerformanceIndicatorActivitiesId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KeyPerformanceIndicatorTempId"), 1L, 1);
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KeyPerformanceIndicatorActivitiesId"), 1L, 1);
+
+                    b.Property<string>("ApprovedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ApprovedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("IsManual")
-                        .HasColumnType("bit");
-
-                    b.Property<int>("KeyPerformanceAreaId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("KpiId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Name")
+                    b.Property<string>("ExpectedOutcome")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("ParentKpiId")
+                    b.Property<int>("KeyPerformanceIndicatorId")
                         .HasColumnType("int");
+
+                    b.Property<string>("PerformanceIndicator")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PlannedActivity")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("PlannedDeliveryDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<float>("Target")
-                        .HasColumnType("real");
-
-                    b.Property<int>("Type")
                         .HasColumnType("int");
 
                     b.Property<int>("UserId")
@@ -829,9 +839,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<float>("Weight")
                         .HasColumnType("real");
 
-                    b.HasKey("KeyPerformanceIndicatorTempId");
+                    b.HasKey("KeyPerformanceIndicatorActivitiesId");
 
-                    b.ToTable("KeyPerformanceIndicatorTemps");
+                    b.ToTable("KeyPerformanceIndicatorActivities");
                 });
 
             modelBuilder.Entity("ZAQA.SHARED.Mail", b =>

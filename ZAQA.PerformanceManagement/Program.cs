@@ -59,6 +59,7 @@ builder.Services.AddTransient<TemplateRepository>();
 builder.Services.AddTransient<TemplateCategoryRepository>();
 builder.Services.AddTransient<TemplateDetailRepository>();
 builder.Services.AddTransient<KeyPerformanceIndicatorRepository>();
+builder.Services.AddTransient<KeyPerformanceIndicatorActivitiesRepository>();
 builder.Services.AddTransient<UserKpiRepository>();
 builder.Services.AddTransient<UserAppraisalRepository>();
 builder.Services.AddTransient<SettingsRepository>();
