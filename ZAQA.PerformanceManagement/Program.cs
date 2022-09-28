@@ -63,6 +63,9 @@ builder.Services.AddTransient<KeyPerformanceIndicatorActivitiesRepository>();
 builder.Services.AddTransient<UserKpiRepository>();
 builder.Services.AddTransient<UserAppraisalRepository>();
 builder.Services.AddTransient<SettingsRepository>();
+builder.Services.AddTransient<SectionCommentRepository>();
+builder.Services.AddTransient<TrainingAndDevelopmentRepository>();
+builder.Services.AddTransient<FinalAppraisalRepository>();
 //builder.Services.AddTransient<k>();
 
 
