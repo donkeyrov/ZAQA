@@ -5,11 +5,11 @@
 @inject NavigationManager UriHelper
 @inherits OwningComponentBase<SettingsRepository>
 
-@if(loggedInUser>0)
+@if (loggedInUser > 0)
 {
-<h3>System Options</h3>
+    <h3>System Options</h3>
 
-<br />
+    <br />
 
     <div class="blue-top new-border">
         <EditForm Model="settings" OnValidSubmit="@Process">
@@ -32,7 +32,7 @@
                     <div class="row col-lg-12 col-md-12 space-md">
                         <div class="col-lg-6 col-md-6">
                             <label for="discussions" class="checkbox-text">Allow Discussions</label>
-                            <InputCheckbox @bind-Value="settings.AllowDiscussions" id="discussions" name="discussions" class="checkbox"/>
+                            <InputCheckbox @bind-Value="settings.AllowDiscussions" id="discussions" name="discussions" class="checkbox" />
                         </div>
                         <div class="col-lg-6 col-md-6">
                             <label for="notifications" class="checkbox-text">Allow Notifications</label>
@@ -49,10 +49,14 @@
                             <InputNumber @bind-Value="settings.MaxKPIs" placeholder="Maximum KPIs" id="maxkpi" name="maxkpi" class="form-control" />
                         </div>
                     </div>
+                    <div class="space-md">
+                        <label for="NumAppraisals">Number of Appraisals</label>
+                        <InputNumber @bind-Value="settings.NumberOfAppraisals" placeholder="Number of Appraisals" id="NumAppraisals" name="NumAppraisals" class="form-control" />
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
-                
+
                 <button type="submit" class="btn btn-primary">Save changes</button>
             </div>
         </EditForm>
@@ -61,7 +65,7 @@
 }
 else
 {
-      <div class="loader">
+    <div class="loader">
         <img src="/images/loadingimage.gif" />
     </div>
 
@@ -150,7 +154,7 @@ else
 
         settings = Service.GetAll().FirstOrDefault();
     }
-    
+
     void openModal()
     {
         popup = true;

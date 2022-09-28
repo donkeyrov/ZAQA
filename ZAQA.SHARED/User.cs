@@ -63,6 +63,8 @@ namespace ZAQA.SHARED
         public bool UseAD { get; set; }
         [DefaultValue(true)]
         public bool Active { get; set; }
+        [DefaultValue(false)]
+        public bool IsSupervisor { get; set; }
         [DataType(DataType.Date)]
         public DateTime StartWorkDate { get; set; }
         [DataType(DataType.Date)]

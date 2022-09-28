@@ -221,7 +221,7 @@ else
         sections = sectionRepo.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
-        positions = positionRepo.GetAllComplete().Where(p => p.ReportsToPosition == user.PositionId).ToList();
+        positions = positionRepo.GetAllComplete().Where(p => p.ReportsToPosition == user.PositionId || p.PositionId == user.PositionId).ToList();
         keyPerformanceAreas = kpiAreaRepo.GetAll();
         keyPerformanceIndicators = Service.GetAllComplete().OrderBy(k=> k.Position.ShortDesc).ToList();
         StateHasChanged();

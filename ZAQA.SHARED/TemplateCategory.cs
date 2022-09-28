@@ -18,6 +18,7 @@ namespace ZAQA.SHARED
 
         public int TemplateId { get; set; }
         public string Name { get; set; }
+        public string Details { get; set; }
 
         public int OrderNo { get; set; }
         /// <summary>

@@ -14,7 +14,7 @@
 
 @if (loggedInUser > 0)
 {
-    <h3>HR Assign KPI Objectives</h3>
+    <h3>HR Assign Objectives</h3>
 
     <div class="new-border3 blue-top">
         <div style="margin-bottom:10px;">
@@ -162,8 +162,8 @@
                             <td>@item.Description</td>
                             <td>@item.Weight</td>
                             <td>
-                                <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditKPI(item.KeyPerformanceIndicatorId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
-                                <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.KeyPerformanceIndicatorId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
+                                <button type="button" class="btn btn-sm btn-warning" title="Edit" @onclick="@(() => EditKPI(item.KeyPerformanceIndicatorId))"><span class="oi oi-pencil" aria-hidden="true"></span></button>&nbsp;
+                                <button type="button" class="btn btn-sm btn-danger" title="Delete" @onclick="@(() => ShowDelete(item.KeyPerformanceIndicatorId))"><span class="oi oi-trash" aria-hidden="true"></span></button>
                             </td>
                         </tr>
                     }

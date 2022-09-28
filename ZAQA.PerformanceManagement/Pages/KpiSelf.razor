@@ -1,0 +1,328 @@
+﻿@page "/kpiself"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject UserRepository userRepo
+@inject RatingRepository ratingRepo;
+@inject BranchRepository branchRepo
+@inject DepartmentRepository deptRepo
+@inject SectionRepository sectionRepo;
+@inject PositionRepository positionRepo;
+@inject KeyPerformanceAreaRepository kpiAreaRepo;
+@inject SettingsRepository settingsRepo;
+@inject KeyPerformanceIndicatorRepository kpiRepo;
+@inject KeyPerformanceIndicatorActivitiesRepository kpiactivitiesRepo;
+@inject TemplateRepository templateRepo;
+@inject TemplateCategoryRepository tempCategoryRepo;
+@inherits OwningComponentBase<TemplateDetailRepository>
+
+
+<h3>Kpi Self Assessment</h3>
+
+@if (templates.Any())
+{
+    <div class="accordion" id="accordionTemplpate">
+        @foreach (var template in templates)
+        {
+            string id = $"#collapse{@template.TemplateId}";
+            string id2 = $"collapse{@template.TemplateId}";
+            string id3 = $"headingOne{@template.TemplateId}";
+
+            <div class="accordion-item">
+                <h2 class="accordion-header" id="@id3">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
+                        <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                            <div>
+                                @template.Name
+                            </div>
+                            <div class="superscript space-md">
+                                @template.Description
+                            </div>
+                        </div>
+                    </button>
+                </h2>
+                <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
+                    <div class="accordion-body">
+
+                        @foreach (var tmpCategory in templateCategories.Where(t => t.TemplateId == @template.TemplateId).OrderBy(t => t.OrderNo).ToList())
+                        {
+                            <div class="panel panel-default">
+                                <div class="panel-heading" role="tab" id="headingOne">
+                                    <h5 class="panel-title">
+                                        <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                            <div>
+                                                @tmpCategory.Name
+                                            </div>
+                                            <div class="superscript space-md">
+                                                @tmpCategory.Details
+                                            </div>
+                                        </div>
+                                    </h5>
+                                </div>
+                                <div class="panel-body">
+
+                                    <br /><br />
+
+                                    @if (tmpCategory.Type == 1)
+                                    {
+                                        int counter = 1;
+
+                                        foreach (var kpi in keyPerformanceIndicators)
+                                        {
+                                            <p class="gray">
+                                                Objective @counter: @kpi.Description
+                                            </p>
+                                            <table class="space-lg table table-bordered">
+                                                <tr>
+                                                    <td>Expected Outcome</td>
+                                                    <td>Planned Activity</td>
+                                                    <td>Performance Indicator</td>
+                                                    <td>Planned delivery date</td>
+                                                    <td>Date Delivered</td>
+                                                    <td>Weighted Score</td>
+                                                    <td>Achieved Score</td>
+                                                    <td>Comments / Observations</td>
+                                                </tr>
+                                                @foreach (var activity in KeyPerformanceIndicatorActivities)
+                                                {
+                                                    <tr>
+                                                        <td>@activity.ExpectedOutcome</td>
+                                                        <td>@activity.PlannedActivity</td>
+                                                        <td>@activity.PerformanceIndicator</td>
+                                                        <td>@activity.PlannedDeliveryDate</td>
+                                                        <td>Date Delivered</td>
+                                                        <td>Weighted Score</td>
+                                                        <td>Achieved Score</td>
+                                                        <td>Comments / Observations</td>
+                                                    </tr>
+                                                }
+                                            </table>
+                                            counter++;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        @foreach (var det in templateDetails)
+                                        {
+                                            if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
+                                            {
+                                                
+                                                <div style="font-size: large;">
+                                                    @det.Question <b>[Weight = @det.OrderNo ]</b>
+                                                    <div class="pull-right">
+                                                    </div>
+                                                </div>
+                                                
+                                            }
+                                        }
+                                    }
+
+                                </div>
+
+                            </div>
+
+                        }
+
+                    </div>
+                </div>
+
+
+            </div>
+
+        }
+    </div>
+}
+else
+{
+    <div>
+        No Appraisal Templates Have Been Defined!!
+    </div>
+}
+
+@code 
+{
+    private ZAQA.SHARED.KeyPerformanceIndicator keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
+    private ZAQA.SHARED.KeyPerformanceIndicatorActivities keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.Settings settings = new SHARED.Settings();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicator> keyPerformanceIndicators { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicator>();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicatorActivities> KeyPerformanceIndicatorActivities { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicatorActivities>();
+    private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
+    private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
+    private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+    private IEnumerable<ZAQA.SHARED.Rating> ratings { get; set; } = new List<ZAQA.SHARED.Rating>();
+    private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
+
+    private ZAQA.SHARED.Template template = new SHARED.Template();
+    private ZAQA.SHARED.TemplateDetail templateDetail = new SHARED.TemplateDetail();
+    private ZAQA.SHARED.TemplateCategory templateCategory = new SHARED.TemplateCategory();
+    private IEnumerable<ZAQA.SHARED.Template> templates { get; set; } = new List<ZAQA.SHARED.Template>();
+    private IEnumerable<ZAQA.SHARED.TemplateDetail> templateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
+    private IEnumerable<ZAQA.SHARED.TemplateCategory> templateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
+
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int kpiId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+    private int activityStatus = 0;
+
+    protected override async void OnInitialized()
+    {
+
+        int userId = await sessionStorage.GetItemAsync<int>("userId");
+        user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+        }
+
+        loggedInUser = 10;
+        settings = settingsRepo.GetAll().FirstOrDefault();
+        sections = sectionRepo.GetallSectionsWithDepartments();
+        departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
+        branches = branchRepo.GetALlWithTowns();
+        positions = positionRepo.GetAllComplete();
+        keyPerformanceAreas = kpiAreaRepo.GetAll();
+        ratings = ratingRepo.GetAll();
+        KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(a => a.UserId == user.UserId).ToList();
+        //activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
+
+        if (user.Position != null)
+            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.PositionId == user.Position.PositionId).ToList();
+
+        templates = templateRepo.GetAll().ToList().Where(t => t.Supervisor == user.IsSupervisor).ToList();
+        templateCategories = tempCategoryRepo.GetAllComplate();
+        templateDetails = Service.GetAll();
+        StateHasChanged();
+    }
+
+    protected void Process()
+    {
+        closeModal();
+
+        //get kpi
+        //int kpiID = keyPerformanceIndicator.KeyPerformanceIndicatorId;
+        //float total = 0;
+
+        ////check total weight is less than 100
+        //foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpiID).ToList())
+        //{
+        //    total += kpiActivity.Weight;
+        //}
+        //total += keyPerformanceIndicatorActivity.Weight;
+
+        //if (total > 100)
+        //{
+        //    toastService.ShowWarning($"Planned activity weights for objective, should Not exceed 100, please review the acticity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
+        //    return;
+        //}
+
+        //if (string.IsNullOrEmpty(keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId.ToString())
+        //    || keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
+        //{
+        //    keyPerformanceIndicatorActivity.KeyPerformanceIndicatorId = keyPerformanceIndicator.KeyPerformanceIndicatorId;
+        //    keyPerformanceIndicatorActivity.UserId = user.UserId;
+        //    keyPerformanceIndicatorActivity.Status = 0;
+        //    keyPerformanceIndicatorActivity.CreatedDate = DateTime.Now;
+        //    keyPerformanceIndicatorActivity.CreatedBy = user.Username;
+        //    keyPerformanceIndicatorActivity.User = null;
+
+        //    if (Service.Add(keyPerformanceIndicatorActivity))
+        //    {
+        //        toastService.ShowSuccess("Activity has been created", "System Information");
+        //    }
+        //    else
+        //    {
+        //        toastService.ShowError("ERROR! Activity has NOT been created", "System Information");
+        //    }
+        //}
+        //else
+        //{
+        //    Service.Update(keyPerformanceIndicatorActivity);
+        //    toastService.ShowInfo("Activity has been updated!", "System Information");
+        //}
+
+        //keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+        //KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
+        //activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
+
+    }
+
+    protected void Submit()
+    {
+        closeModal();
+
+        //update status on all activities
+        //foreach (var kpiActivity in KeyPerformanceIndicatorActivities)
+        //{
+        //    kpiActivity.Status = 1;
+        //}
+
+
+        //if (Service.UpdateRange(KeyPerformanceIndicatorActivities))
+        //{
+        //    toastService.ShowSuccess("Planned Activities have been Submitted", "System Information");
+        //}
+        //else
+        //{
+        //    toastService.ShowError("ERROR! Planned Activities could NOT be Submitted", "System Information");
+        //}
+
+        //keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+        //KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
+        //activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
+    }
+
+    private void ShowDelete(int id)
+    {
+        kpiId = id;
+        //keyPerformanceIndicatorActivity = Service.Get(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Activity(" + keyPerformanceIndicatorActivity.PlannedActivity + ")?";
+        showModal = true;
+    }
+
+    protected void Add(int id)
+    {
+        //keyPerformanceIndicator = kpiRepo.Get(id);
+        //keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+        //keyPerformanceIndicatorActivity.PlannedDeliveryDate = DateTime.Now;
+        openModal();
+    }
+
+    protected void Edit(int id)
+    {
+        //keyPerformanceIndicatorActivity = Service.Get(id);
+        //keyPerformanceIndicator = kpiRepo.Get(keyPerformanceIndicatorActivity.KeyPerformanceIndicatorId);
+
+        openModal();
+    }
+
+    protected void DeletetActivity(int id)
+    {
+        showModal = false;
+        //Service.Remove(keyPerformanceIndicatorActivity);
+
+        //kpiId = 0;
+        //keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+        //KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
+
+        //toastService.ShowWarning("Activity has been Deleted", "System Information");
+    }
+
+    void openModal()
+    {
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
+}

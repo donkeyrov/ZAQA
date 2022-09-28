@@ -2,10 +2,402 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
-@inherits OwningComponentBase<TownRepository>
+@inject UserRepository userRepo
+@inject BranchRepository branchRepo
+@inject DepartmentRepository deptRepo
+@inject SectionRepository sectionRepo;
+@inject PositionRepository positionRepo;
+@inject KeyPerformanceAreaRepository kpiAreaRepo;
+@inject SettingsRepository settingsRepo;
+@inject KeyPerformanceIndicatorRepository kpiRepo;
+@inject NavigationManager UriHelper
+@inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
-<h3>Approve KPIs</h3>
+<h3>Approve Planned Activities</h3>
+<div class="new-border3 blue-top">
+
+    <div class="">
+        <p>only employees who report to you and have submitted their planned activities will be listed</p>
+        <div class="space">
+            <label for="user">Employee</label>
+            <select @onchange="ChangeUser" placeholder="select user" id="user" name="user" class="form-control">
+                <option value="0"> -- select -- </option>
+                @foreach (var item in users)
+                {
+                    <option value="@item.UserId">@item.ManNumber = @item.Firstname @item.Surname</option>
+                    <option class="superscript" disabled>@item.Position.ShortDesc</option>
+                }
+            </select>
+        </div>
+    </div>
+    <br />
+    @if (popup)
+    {
+        <div class="modal modal2" tabindex="-1" style="display:block;">
+            <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        @if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
+                        {
+                            <h5 class="modal-title">Add New Activity</h5>
+                        }
+                        else
+                        {
+                            <h5 class="modal-title">Edit Activity</h5>
+                        }
+                        
+                    </div>
+                    <EditForm Model="keyPerformanceIndicatorActivity" OnValidSubmit="@Process">
+                        <div class="modal-body modal-body2">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+                            <div>
+
+                                <div class="space">
+                                    <label for="Activity">Planned Activity</label>
+                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PlannedActivity" placeholder="Planned Activitye" id="Activity" name="Activity" class="form-control" />
+                                </div>
+                                <div class="space-md">
+                                    <label for="Description">Activity Description</label>
+                                    <InputTextArea @bind-Value="keyPerformanceIndicatorActivity.Description" placeholder="Activity Description" id="Description" name="Description" class="form-control" />
+                                </div>
+                                <div class="space-md">
+                                    <label for="Outcome">Expected Outcome</label>
+                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.ExpectedOutcome" placeholder="Expected Outcome" id="Outcome" name="Outcome" class="form-control" />
+                                </div>
+                                <div class="space-md">
+                                    <label for="Indicator">Performance Indicator</label>
+                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PerformanceIndicator" placeholder="Performance Indicator" id="Indicator" name="Indicator" class="form-control" />
+                                </div>
+                                <div class="row col-md-12 col-lg-12 space-md">
+                                    <div class="col-lg-6 col-md-6">
+                                        <label for="weight">Weight</label>
+                                        <InputNumber @bind-Value="keyPerformanceIndicatorActivity.Weight" placeholder="Activity Weight" id="weight" name="weight" class="form-control" />
+                                    </div>
+                                    <div class="col-lg-6 col-md-6">
+                                        <label for="details">Planned Delivery Date</label>
+                                        <InputDate @bind-Value="keyPerformanceIndicatorActivity.PlannedDeliveryDate" id="details" name="details" class="form-control" />
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (keyPerformanceIndicators.Any())
+    {
+        <div class="accordion" id="accordionTemplpate">
+            @foreach (var kpi in keyPerformanceIndicators)
+            {
+                string id = $"#collapse{@kpi.KeyPerformanceIndicatorId}";
+                string id2 = $"collapse{@kpi.KeyPerformanceIndicatorId}";
+                string id3 = $"headingOne{@kpi.KeyPerformanceIndicatorId}";
+
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="@id3">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
+                            <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                <div>
+                                    <h3>@kpi.Name | Weight: @kpi.Weight</h3>
+                                </div>
+                                <div class="superscript space-md">
+                                    @kpi.Description
+                                </div>
+                            </div>
+                        </button>
+                    </h2>
+                    <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
+                        <div class="accordion-body">
+                            <div style="margin-bottom: 10px;">
+                                @if (activityStatus == 0)
+                                {
+                                    <button class="btn btn-primary btn-sm" @onclick="() => Add(kpi.KeyPerformanceIndicatorId)"><span class="oi oi-plus" aria-hidden="true"></span> New</button>
+                                }
+                            </div>
+                            <br />
+                            <div>
+                                @if (KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == @kpi.KeyPerformanceIndicatorId && t.UserId == selectedUserId).ToList().Any())
+                                {
+                                    <table class="table table-responsive">
+                                        <thead>
+                                        <th>Expected Outcome</th>
+                                        <th>Planned Activity</th>
+                                        <th>Performance Indicator</th>
+                                        <th>Planned delivery date</th>
+                                        <th>Weight</th>
+                                        <th>Actions</th>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var kkpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == @kpi.KeyPerformanceIndicatorId && t.UserId == selectedUserId).OrderBy(t => t.CreatedDate).ToList())
+                                            {
+                                                <tr>
+                                                    <td>@kkpiActivity.ExpectedOutcome</td>
+                                                    <td>@kkpiActivity.PlannedActivity</td>
+                                                    <td>@kkpiActivity.PerformanceIndicator</td>
+                                                    <td>@kkpiActivity.PlannedDeliveryDate</td>
+                                                    <td>@kkpiActivity.Weight</td>
+                                                    <td>
+                                                        @if (activityStatus == 1)
+                                                        {
+                                                            <button type="button" @onclick="() => Edit(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" title="Edit" class="btn btn-sm btn-info"><span class="oi oi-pencil" aria-hidden="true"></span></button>
+                                                        
+                                                            <button type="button" @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" titale="Delete" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <button type="button" disabled @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
+                                                        }
+
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+            }
+        </div>
+
+        <div class="space-lg" style="margin-bottom: 10px;">
+            @if (activityStatus == 1)
+            {
+                <button class="btn btn-success btn-lg" @onclick="Submit"><span class="oi oi-play-circle" aria-hidden="true"></span> Approve</button>
+            }
+
+        </div>
+    }
+
+</div>
+
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetActivity(kpiId))">
+    @childContent
+</Dialog>
 
 @code {
+    private ZAQA.SHARED.KeyPerformanceIndicator keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
+    private ZAQA.SHARED.KeyPerformanceIndicatorActivities keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
 
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.User selectedUser = new SHARED.User();
+    private ZAQA.SHARED.Settings settings = new SHARED.Settings();
+    private List<ZAQA.SHARED.User> users { get; set; } = new List<ZAQA.SHARED.User>();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicator> keyPerformanceIndicators { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicator>();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicatorActivities> KeyPerformanceIndicatorActivities { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicatorActivities>();
+    private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
+    private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
+    private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+    private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
+    private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
+
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int kpiId = 0;
+    private int selectedUserId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+    private int activityStatus = 1;
+
+    protected override async void OnInitialized()
+    {
+
+        int userId = await sessionStorage.GetItemAsync<int>("userId");
+        user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+        }
+
+        loggedInUser = 10;
+        settings = settingsRepo.GetAll().FirstOrDefault();
+        sections = sectionRepo.GetallSectionsWithDepartments();
+        departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
+        branches = branchRepo.GetALlWithTowns();
+        positions = positionRepo.GetAllComplete();
+        keyPerformanceAreas = kpiAreaRepo.GetAll();
+        //keyPerformanceIndicators = kpiRepo.GetAllComplete();
+        KeyPerformanceIndicatorActivities = Service.GetAllComplete()
+            .Where(a => a.User.SupervisorId == user.UserId && a.Status == 1).ToList();
+
+        foreach (var item in KeyPerformanceIndicatorActivities)
+        {
+            if (!users.Contains(item.User))
+            {
+                users.Add(item.User);
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    protected void Process()
+    {
+        closeModal();
+
+        //get kpi
+        int kpiID = keyPerformanceIndicator.KeyPerformanceIndicatorId;
+        float total = 0;
+
+        //check total weight is less than 100
+        foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpiID && t.UserId == selectedUserId).ToList())
+        {
+            total += kpiActivity.Weight;
+        }
+        total += keyPerformanceIndicatorActivity.Weight;
+
+        if (total > 100)
+        {
+            toastService.ShowWarning($"Planned activity weights for objective, should Not exceed 100, please review the acticity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId.ToString())
+            || keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
+        {
+            keyPerformanceIndicatorActivity.KeyPerformanceIndicatorId = keyPerformanceIndicator.KeyPerformanceIndicatorId;
+            keyPerformanceIndicatorActivity.UserId = user.UserId;
+            keyPerformanceIndicatorActivity.Status = 0;
+            keyPerformanceIndicatorActivity.CreatedDate = DateTime.Now;
+            keyPerformanceIndicatorActivity.CreatedBy = user.Username;
+            keyPerformanceIndicatorActivity.User = null;
+
+            if (Service.Add(keyPerformanceIndicatorActivity))
+            {
+                toastService.ShowSuccess("Activity has been created", "System Information");
+            }
+            else
+            {
+                toastService.ShowError("ERROR! Activity has NOT been created", "System Information");
+            }
+        }
+        else
+        {
+            Service.Update(keyPerformanceIndicatorActivity);
+            toastService.ShowInfo("Activity has been updated!", "System Information");
+        }
+
+        keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+        KeyPerformanceIndicatorActivities = Service.GetAllComplete()
+            .Where(a => a.User.SupervisorId == user.UserId && a.Status == 1).ToList();
+
+    }
+
+    protected void Submit()
+    {
+        closeModal();
+
+        //update status on all activities
+        foreach (var kpiActivity in KeyPerformanceIndicatorActivities)
+        {
+            kpiActivity.Status = 2;
+        }
+
+
+        if (Service.UpdateRange(KeyPerformanceIndicatorActivities))
+        {
+            toastService.ShowSuccess("Planned Activities have been Approved", "System Information");
+        }
+        else
+        {
+            toastService.ShowError("ERROR! Planned Activities could NOT be Approved", "System Information");
+        }
+
+        selectedUserId = 0;
+        keyPerformanceIndicators = new List<KeyPerformanceIndicator>();
+        keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+        KeyPerformanceIndicatorActivities = Service.GetAllComplete()
+            .Where(a => a.User.SupervisorId == user.UserId && a.Status == 1).ToList();
+
+        users = new List<SHARED.User>();
+        foreach (var item in KeyPerformanceIndicatorActivities)
+        {
+            if (!users.Contains(item.User))
+            {
+                users.Add(item.User);
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    private void ChangeUser(ChangeEventArgs e)
+    {
+        selectedUserId = int.Parse(e.Value.ToString());
+        selectedUser = userRepo.GetAllComplete().Where(u => u.UserId == selectedUserId).FirstOrDefault();
+
+        if (selectedUser != null)
+        {
+            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == selectedUser.Position.ShortDesc).ToList();
+        }
+        else
+        {
+            keyPerformanceIndicators = new List<KeyPerformanceIndicator>();
+        }
+        StateHasChanged();
+    }
+
+    private void ShowDelete(int id)
+    {
+        kpiId = id;
+        keyPerformanceIndicatorActivity = Service.Get(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Activity(" + keyPerformanceIndicatorActivity.PlannedActivity + ")?";
+        showModal = true;
+    }
+
+    protected void Add(int id)
+    {
+        keyPerformanceIndicator = kpiRepo.Get(id);
+        keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+        keyPerformanceIndicatorActivity.PlannedDeliveryDate = DateTime.Now;
+        openModal();
+    }
+
+    protected void Edit(int id)
+    {
+        keyPerformanceIndicatorActivity = Service.Get(id);
+        keyPerformanceIndicator = kpiRepo.Get(keyPerformanceIndicatorActivity.KeyPerformanceIndicatorId);
+
+        openModal();
+    }
+
+    protected void DeletetActivity(int id)
+    {
+        showModal = false;
+        Service.Remove(keyPerformanceIndicatorActivity);
+
+        kpiId = 0;
+        keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+        KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
+
+        toastService.ShowWarning("Activity has been Deleted", "System Information");
+    }
+
+    void openModal()
+    {
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
 }

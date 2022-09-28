@@ -11,7 +11,7 @@
     <h3>Template Categories</h3>
 
     <div style="margin-bottom:10px;">
-        <button class="btn btn-primary" @onclick="openModal">Add New Record</button>
+        <button class="btn btn-primary" @onclick="AddRecord">Add New Record</button>
     </div>
 
     <br />
@@ -43,6 +43,10 @@
                                     <label for="name">Name</label>
                                     <InputText @bind-Value="templateCategory.Name" placeholder="name" id="name" name="name" class="form-control"/>
                                 </div>
+                                <div class="space">
+                                    <label for="details">Details</label>
+                                    <InputTextArea @bind-Value="templateCategory.Details" placeholder="Details" id="details" name="details" class="form-control"/>
+                                </div>
                                 <div class="row col-lg-12 col-md-12">
                                     <div class="space">
                                         <label for="weight">Weight</label>
@@ -57,16 +61,22 @@
                                     <label for="template">Category Type</label>
                                     <InputSelectNumber @bind-Value="templateCategory.Type" placeholder="Template" id="template" name="template" class="form-control">
                                         <option value="0"> -- select -- </option>
-                                        <option value="1">Scores Summary</option>
-                                        <option class="superscript" disabled>Description</option>
-                                        <option value="2">Training</option>
-                                        <option class="superscript" disabled>Description</option>
-                                        <option value="3">Recommendation</option>
-                                        <option class="superscript" disabled>Description</option>
-                                        <option value="4">Future Plans</option>
-                                        <option class="superscript" disabled>Description</option>
-                                        <option value="5">Custom</option>
-                                        <option class="superscript" disabled>Description</option>
+                                        <option value="1">Key Role Objectives</option>
+                                        <option class="superscript" disabled>Key Role Objectives</option>
+                                        <option value="2">Individual Work Attributes</option>
+                                        <option class="superscript" disabled>Individual Work Attributes</option>
+                                        <option value="3">ZAQA Core Values</option>
+                                        <option class="superscript" disabled>ZAQA Core Values</option>
+                                        <option value="4">Leadership Competences</option>
+                                        <option class="superscript" disabled>Leadership Competences</option>
+                                        <option value="5">Consolidated Scores</option>
+                                        <option class="superscript" disabled>Consolidated Scores</option>
+                                        <option value="6">Training and Development</option>
+                                        <option class="superscript" disabled>Training and Development</option>
+                                        <option value="7">Recommendation</option>
+                                        <option class="superscript" disabled>Recommendation</option>
+                                        <option value="8">Performance Objectives for Subsequent Period</option>
+                                        <option class="superscript" disabled>Performance Objectives for Subsequent Period</option>
                                     </InputSelectNumber>
                                 </div>
 
@@ -106,23 +116,35 @@
                         <td>
                             @if (item.Type == 1)
                             {
-                                <p>Scores Summary</p>
+                                <p>Key Role Objectives</p>
                             }
                             else if (item.Type == 2)
                             {
-                                <p>Training</p>
+                                <p>Individual Work Attributes</p>
                             }
                             else if (item.Type == 3)
                             {
-                                <p>Recommendation</p>
+                                <p>ZAQA Core Values</p>
                             }
                             else if (item.Type == 4)
                             {
-                                <p>Future Plan</p>
+                                <p>Leadership Competences</p>
                             }
                             else if (item.Type == 5)
                             {
-                                <p>Custom</p>
+                                <p>Consolidated Scores</p>
+                            }
+                            else if (item.Type == 6)
+                            {
+                                <p>Training and Development</p>
+                            }
+                            else if (item.Type == 7)
+                            {
+                                <p>Recommendation</p>
+                            }
+                            else if (item.Type == 8)
+                            {
+                                <p>Performance Objectives for Subsequent Period</p>
                             }
                             
                         </td>
@@ -164,6 +186,7 @@ else
     private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
     private int templateCategoryId = 0;
     private bool popup = false;
+    private bool editing = false;
     private int loggedInUser = 0;
 
 
@@ -237,7 +260,8 @@ else
         {
             total += tempcategory.Weight;
         }
-        total += templateCategory.Weight;
+        if(!editing)
+            total += templateCategory.Weight;
 
         if (total > 100)
         {
@@ -256,6 +280,7 @@ else
         else
         {
             Service.Update(templateCategory);
+            editing = false;
             toastService.ShowInfo("Template Category has been updated!", "System Information");
         }
 
@@ -274,8 +299,16 @@ else
         showModal = true;
     }
 
+    protected void AddRecord()
+    {
+        templateCategory = new SHARED.TemplateCategory();
+        openModal();
+        StateHasChanged();
+    }
+
     protected void EditRecord(int id)
     {
+        editing = true;
         templateCategoryId = id;
         templateCategory = Service.Get(id);
         openModal();
@@ -296,7 +329,6 @@ else
 
     void openModal()
     {
-        templateCategory = new SHARED.TemplateCategory();
         popup = true;
     }
 

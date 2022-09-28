@@ -34,8 +34,11 @@ namespace ZAQA.SHARED
 
         public string CreatedBy { get; set; }
         public DateTime CreatedDate { get; set; }
-        public string ApprovedBy { get; set; }
-        public DateTime ApprovedDate { get; set; }
+        public string? ApprovedBy { get; set; }
+        public DateTime? ApprovedDate { get; set; }
+
+        public User User { get; set; }
+        public KeyPerformanceIndicator KeyPerformanceIndicator { get; set; }
 
     }
 }

@@ -239,14 +239,22 @@
                 </div>
             </div>
             
-            <div class="row col-lg-12 col-md-12 space-md">
-                <div class="col-lg-4 col-md-4">
-                    <label for="active">Active</label>
-                </div>
-                <div class="col-lg-8 col-md-8">
-                    <InputCheckbox name="active" @bind-Value="@user.Active" class="checkbox" />
-                </div>
+        <div class="row col-lg-12 col-md-12 space-md">
+            <div class="col-lg-4 col-md-4">
+                <label for="active">Active</label>
             </div>
+            <div class="col-lg-8 col-md-8">
+                <InputCheckbox name="active" @bind-Value="@user.Active" class="checkbox" />
+            </div>
+        </div>
+        <div class="row col-lg-12 col-md-12 space-md">
+            <div class="col-lg-4 col-md-4">
+                <label for="isSupervisor">Is Supervisor</label>
+            </div>
+            <div class="col-lg-8 col-md-8">
+                <InputCheckbox name="active" @bind-Value="@user.IsSupervisor" class="checkbox" />
+            </div>
+        </div>
             
             
             <div class="gray new-border3 space-md">

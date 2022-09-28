@@ -21,5 +21,6 @@ namespace ZAQA.SHARED
         public int MaxKPIs { get; set; }
         public bool AllowDiscussions { get; set; }
         public bool AllowNotifications { get; set; }
+        public int NumberOfAppraisals { get; set; }
     }
 }
