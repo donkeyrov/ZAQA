@@ -22,7 +22,8 @@ namespace ZAQA.PerformanceManagement.Repositories
         {
             return dbContext.Set<UserKpi>()
                 .Include(p => p.KeyPerformanceIndicator)
-                .Include(k => k.SubKeyPerformanceIndicator)
+                .Include(k => k.KeyPerformanceIndicatorActivities)
+                .Include(u=> u.User)
                 .ToList();
         }
     }

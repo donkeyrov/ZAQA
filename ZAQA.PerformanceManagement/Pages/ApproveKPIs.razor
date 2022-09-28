@@ -10,6 +10,10 @@
 @inject KeyPerformanceAreaRepository kpiAreaRepo;
 @inject SettingsRepository settingsRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
+@inject UserKpiRepository userKpiRepo;
+@inject UserAppraisalRepository userAppraisalRepo;
+@inject AppraisalRepository appraisalRepo;
+
 @inject NavigationManager UriHelper
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
@@ -307,6 +311,14 @@
         foreach (var kpiActivity in KeyPerformanceIndicatorActivities)
         {
             kpiActivity.Status = 2;
+
+            //insert into userkpi
+
+            //insert into userappraisal
+
+            //insert into appraisal
+
+            //insert into finalappraisal
         }
 
 

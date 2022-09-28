@@ -30,7 +30,6 @@ namespace ZAQA.SHARED
         public string? EmployeeComment { get; set; }
         public string? SupervisorComment { get; set; }
         public string CreatedBy { get; set; }
-
         public DateTime CreatedDate { get; set; }
         
     }

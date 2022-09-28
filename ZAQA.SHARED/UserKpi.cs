@@ -18,18 +18,16 @@ namespace ZAQA.SHARED
 
         public int KeyPerformanceIndicatorId { get; set; }
 
-        public int SubKeyPerformanceIndicatorId { get; set; }
-
-        public float Target { get; set; }
-
-        public float Actual { get; set; }
-
-        public float Weight { get; set; }
+        public int KeyPerformanceIndicatorActivitiesId { get; set; }
+        public DateTime DateDelivered { get; set; }
+        public float WeightedScore { get; set; }
         public int Status { get; set; }
+        public string Comments { get; set; }
         public string CreatedBy { get; set; }
         public DateTime DateCreated { get; set; }
 
         public KeyPerformanceIndicator KeyPerformanceIndicator { get; set; }
-        public KeyPerformanceIndicator SubKeyPerformanceIndicator { get; set; }
+        public KeyPerformanceIndicatorActivities KeyPerformanceIndicatorActivities { get; set; }
+        public User User { get; set; }
     }
 }

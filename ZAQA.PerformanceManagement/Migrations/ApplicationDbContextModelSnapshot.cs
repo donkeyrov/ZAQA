@@ -1819,8 +1819,9 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserKpiId"), 1L, 1);
 
-                    b.Property<float>("Actual")
-                        .HasColumnType("real");
+                    b.Property<string>("Comments")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -1829,29 +1830,31 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<DateTime>("DateCreated")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime>("DateDelivered")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("KeyPerformanceIndicatorActivitiesId")
+                        .HasColumnType("int");
+
                     b.Property<int>("KeyPerformanceIndicatorId")
                         .HasColumnType("int");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<int>("SubKeyPerformanceIndicatorId")
-                        .HasColumnType("int");
-
-                    b.Property<float>("Target")
-                        .HasColumnType("real");
-
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.Property<float>("Weight")
+                    b.Property<float>("WeightedScore")
                         .HasColumnType("real");
 
                     b.HasKey("UserKpiId");
 
+                    b.HasIndex("KeyPerformanceIndicatorActivitiesId");
+
                     b.HasIndex("KeyPerformanceIndicatorId");
 
-                    b.HasIndex("SubKeyPerformanceIndicatorId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("UserKpis");
                 });
@@ -2125,21 +2128,29 @@ namespace ZAQA.PerformanceManagement.Migrations
 
             modelBuilder.Entity("ZAQA.SHARED.UserKpi", b =>
                 {
+                    b.HasOne("ZAQA.SHARED.KeyPerformanceIndicatorActivities", "KeyPerformanceIndicatorActivities")
+                        .WithMany()
+                        .HasForeignKey("KeyPerformanceIndicatorActivitiesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ZAQA.SHARED.KeyPerformanceIndicator", "KeyPerformanceIndicator")
                         .WithMany()
                         .HasForeignKey("KeyPerformanceIndicatorId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ZAQA.SHARED.KeyPerformanceIndicator", "SubKeyPerformanceIndicator")
+                    b.HasOne("ZAQA.SHARED.User", "User")
                         .WithMany()
-                        .HasForeignKey("SubKeyPerformanceIndicatorId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("KeyPerformanceIndicator");
 
-                    b.Navigation("SubKeyPerformanceIndicator");
+                    b.Navigation("KeyPerformanceIndicatorActivities");
+
+                    b.Navigation("User");
                 });
 #pragma warning restore 612, 618
         }
