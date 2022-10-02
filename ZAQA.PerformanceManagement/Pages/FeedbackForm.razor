@@ -1,0 +1,9 @@
+﻿@page "/feedbackform"
+@page "/feedbackform/{feedbackId:int}"
+
+<h3>FeedbackForm</h3>
+
+@code {
+    [Parameter]
+    public int feedbackId { get; set; }
+}
