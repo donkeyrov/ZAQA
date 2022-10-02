@@ -369,19 +369,8 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FeedbackRequestId"), 1L, 1);
 
-                    b.Property<int>("AppraisalPeriodId")
+                    b.Property<int>("AppraisalId")
                         .HasColumnType("int");
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ContactEmail")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("ContactName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("CreatedBy")
                         .IsRequired()
@@ -390,34 +379,29 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("DateReplied")
+                    b.Property<DateTime>("DirectorApproveDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("KpiId")
+                    b.Property<int>("DirectorId")
                         .HasColumnType("int");
 
-                    b.Property<string>("Link")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("JuniorNomineeId")
+                        .HasColumnType("int");
 
-                    b.Property<string>("MessageFeedback")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("PeerNomineeId")
+                        .HasColumnType("int");
 
-                    b.Property<string>("MessageRequest")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("SeniorNomineeId")
+                        .HasColumnType("int");
 
-                    b.Property<bool>("Replied")
-                        .HasColumnType("bit");
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
 
-                    b.Property<string>("RequestGuid")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("SupervisorApproveDate")
+                        .HasColumnType("datetime2");
 
-                    b.Property<string>("Subject")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("SupervisorId")
+                        .HasColumnType("int");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -429,17 +413,69 @@ namespace ZAQA.PerformanceManagement.Migrations
 
             modelBuilder.Entity("ZAQA.SHARED.FeedbackRequest_Arch", b =>
                 {
-                    b.Property<int>("AppraisalPeriodId")
+                    b.Property<int>("AppraisalId")
                         .HasColumnType("int");
 
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("ContactEmail")
+                    b.Property<string>("CreatedBy")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("ContactName")
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DirectorApproveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DirectorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FeedbackRequestId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("JuniorNomineeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PeerNomineeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SeniorNomineeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SupervisorApproveDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SupervisorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.ToTable("FeedbackRequestArches");
+                });
+
+            modelBuilder.Entity("ZAQA.SHARED.FinalAppraisal", b =>
+                {
+                    b.Property<int>("FinalAppraisalId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FinalAppraisalId"), 1L, 1);
+
+                    b.Property<string>("AnswerSelf")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AnswerSupervisor")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("AppraisalId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Color")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -450,42 +486,39 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<DateTime>("DateReplied")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("FeedbackRequestId")
+                    b.Property<int>("OrderNo")
                         .HasColumnType("int");
 
-                    b.Property<int>("KpiId")
+                    b.Property<string>("Question")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<float>("RatingSelf")
+                        .HasColumnType("real");
+
+                    b.Property<float>("RatingSupervisor")
+                        .HasColumnType("real");
+
+                    b.Property<int>("Status")
                         .HasColumnType("int");
 
-                    b.Property<string>("Link")
-                        .IsRequired()
+                    b.Property<string>("SubQuestion")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("MessageFeedback")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("TemplateCategoryId")
+                        .HasColumnType("int");
 
-                    b.Property<string>("MessageRequest")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<bool>("Replied")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("RequestGuid")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Subject")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.ToTable("FeedbackRequestArches");
+                    b.Property<int>("Weight")
+                        .HasColumnType("int");
+
+                    b.HasKey("FinalAppraisalId");
+
+                    b.ToTable("FinalAppraisals");
                 });
 
             modelBuilder.Entity("ZAQA.SHARED.Gender", b =>
@@ -1246,6 +1279,49 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.ToTable("Sections");
                 });
 
+            modelBuilder.Entity("ZAQA.SHARED.SectionComments", b =>
+                {
+                    b.Property<int>("SectionCommentsId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SectionCommentsId"), 1L, 1);
+
+                    b.Property<int>("AppraisalId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CommentSelf")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CommentSupervisor")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SectionCommentsId");
+
+                    b.ToTable("SectionComments");
+                });
+
             modelBuilder.Entity("ZAQA.SHARED.Settings", b =>
                 {
                     b.Property<int>("SettingsId")
@@ -1616,6 +1692,53 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.ToTable("Towns");
                 });
 
+            modelBuilder.Entity("ZAQA.SHARED.TrainingAndDevelopment", b =>
+                {
+                    b.Property<int>("TrainingAndDevelopmentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TrainingAndDevelopmentId"), 1L, 1);
+
+                    b.Property<int>("AppraisalId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CorrectiveAction")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReviewDate")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Weakness")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("TrainingAndDevelopmentId");
+
+                    b.ToTable("TrainingAndDevelopments");
+                });
+
             modelBuilder.Entity("ZAQA.SHARED.User", b =>
                 {
                     b.Property<int>("UserId")
@@ -1819,7 +1942,11 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserKpiId"), 1L, 1);
 
-                    b.Property<string>("Comments")
+                    b.Property<string>("CommentSelf")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CommentSupervisor")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -1845,8 +1972,11 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
-                    b.Property<float>("WeightedScore")
-                        .HasColumnType("real");
+                    b.Property<int>("WeightedScoreSelf")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WeightedScoreSupervisor")
+                        .HasColumnType("int");
 
                     b.HasKey("UserKpiId");
 

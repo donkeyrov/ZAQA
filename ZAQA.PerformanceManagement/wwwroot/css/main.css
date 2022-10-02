@@ -179,3 +179,13 @@ body .flex-container .flex-item-right {
     margin-bottom: 5px;
   }
 }
+body .accordion td, body .accordion th {
+  border: 1px solid #000000;
+  padding-left: 5px;
+  min-height: 15px;
+  padding-top: 5px;
+}
+body .accordion table {
+  border: 1px solid #000000;
+  border-collapse: collapse;
+}

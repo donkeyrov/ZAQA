@@ -28,20 +28,22 @@ body {
         margin-left: 5px;
     }
 
-    .checkbox{
+    .checkbox {
         width: 40px;
         height: 40px;
         font-size: large;
         padding-top: 10px;
     }
 
-    .checkbox-text{
-        vertical-align:central;
+    .checkbox-text {
+        vertical-align: central;
     }
-    .back-link{
-        text-decoration:none;
-        font-weight:bold;
+
+    .back-link {
+        text-decoration: none;
+        font-weight: bold;
     }
+
     div {
         .login-header {
 
@@ -232,6 +234,20 @@ body {
                     }
                 }
             }
+        }
+    }
+
+    .accordion {
+        td, th {
+            border: 1px solid #000000;
+            padding-left:5px;
+            min-height:15px;
+            padding-top:5px;
+        }
+
+        table {
+            border: 1px solid #000000;
+            border-collapse: collapse;
         }
     }
 }

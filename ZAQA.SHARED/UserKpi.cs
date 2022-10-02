@@ -20,9 +20,11 @@ namespace ZAQA.SHARED
 
         public int KeyPerformanceIndicatorActivitiesId { get; set; }
         public DateTime DateDelivered { get; set; }
-        public float WeightedScore { get; set; }
+        public int WeightedScoreSelf { get; set; }
+        public int WeightedScoreSupervisor { get; set; }
         public int Status { get; set; }
-        public string Comments { get; set; }
+        public string CommentSelf { get; set; }
+        public string CommentSupervisor { get; set; }
         public string CreatedBy { get; set; }
         public DateTime DateCreated { get; set; }
 

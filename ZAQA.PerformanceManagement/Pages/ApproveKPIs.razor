@@ -13,7 +13,12 @@
 @inject UserKpiRepository userKpiRepo;
 @inject UserAppraisalRepository userAppraisalRepo;
 @inject AppraisalRepository appraisalRepo;
-
+@inject SectionCommentRepository commentRepo;
+@inject FinalAppraisalRepository finalAppraisalRepo;
+@inject TemplateRepository templateRepo;
+@inject TemplateCategoryRepository templateCategoryRepo;
+@inject TemplateDetailRepository templateDetailsRepo;
+@inject AppraisalPeriodRepository appraisalPeriodRepo;
 @inject NavigationManager UriHelper
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
@@ -199,7 +204,12 @@
     private ZAQA.SHARED.User user = new SHARED.User();
     private ZAQA.SHARED.User selectedUser = new SHARED.User();
     private ZAQA.SHARED.Settings settings = new SHARED.Settings();
+    private ZAQA.SHARED.Template template = new SHARED.Template();
+    private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
     private List<ZAQA.SHARED.User> users { get; set; } = new List<ZAQA.SHARED.User>();
+    private List<ZAQA.SHARED.TemplateCategory> TemplateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
+    private List<ZAQA.SHARED.TemplateDetail> templateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
+    private List<ZAQA.SHARED.AppraisalPeriod> appraisalPeriods { get; set; } = new List<ZAQA.SHARED.AppraisalPeriod>();
     private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicator> keyPerformanceIndicators { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicator>();
     private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicatorActivities> KeyPerformanceIndicatorActivities { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicatorActivities>();
     private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
@@ -307,20 +317,135 @@
     {
         closeModal();
 
+        //check for open appraisal period
+        appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+
+        if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
+        {
+            toastService.ShowWarning("Warning! Can Not Approve Activities, No Appraisal Period is Open", "System Information");
+            return;
+        }
+        //check for template and template details
+        if (KeyPerformanceIndicatorActivities.Any())
+        {
+            var user = KeyPerformanceIndicatorActivities.FirstOrDefault().User;
+            template = templateRepo.GetAll().Where(t => t.Supervisor == user.IsSupervisor).FirstOrDefault();
+
+            if (template != null)
+            {
+                TemplateCategories = templateCategoryRepo.GetAllComplate().Where(tc => tc.TemplateId == template.TemplateId).ToList();
+                foreach (var tempCategory in TemplateCategories)
+                {
+                    var tempDetails = templateDetailsRepo.GetAll().Where(td => td.TemplateCategoryId == tempCategory.TemplateCategoryId).ToList();
+                    templateDetails.AddRange(tempDetails);
+                }
+                
+            }
+        }
+
+        if (templateDetails == null || templateDetails.Count == 0)
+        {
+            toastService.ShowWarning("Warning! Can Not Approve Activities, No Appraisal Details Found", "System Information");
+            return;
+        }
+
+        int userId = 0;
+        int counter = 1;
+
+        Appraisal appraisal = new Appraisal();
+
         //update status on all activities
         foreach (var kpiActivity in KeyPerformanceIndicatorActivities)
         {
             kpiActivity.Status = 2;
-
+            userId = kpiActivity.UserId;
+            
             //insert into userkpi
+            UserKpi userKpi = new UserKpi();
+            userKpi.KeyPerformanceIndicatorId = kpiActivity.KeyPerformanceIndicatorId;
+            userKpi.UserId = kpiActivity.UserId;
+            userKpi.KeyPerformanceIndicatorActivitiesId = kpiActivity.KeyPerformanceIndicatorActivitiesId;
+            userKpi.Status = 0;
+            userKpi.UserKpiId = 0;
+            userKpi.CommentSelf = string.Empty;
+            userKpi.CommentSupervisor = string.Empty;
+            userKpi.CreatedBy = kpiActivity.UserId.ToString();
+            userKpi.DateCreated = DateTime.Now;
+
+            userKpiRepo.Add(userKpi);
+
+            if (counter == 1)
+            {
+                //insert into appraisal
+                appraisal = new Appraisal();
+                appraisal.AppraisalId = 0;
+                appraisal.UserId = kpiActivity.UserId;
+                appraisal.Description = appraisalPeriod.Description;
+                appraisal.StartDate = appraisalPeriod.Start;
+                appraisal.EndDate = appraisalPeriod.End;
+                appraisal.Status = 1;
+
+                appraisalRepo.Add(appraisal);
+            }
 
             //insert into userappraisal
+            UserAppraisal userAppraisal = new UserAppraisal();
+            userAppraisal.UserAppraisalId = 0;
+            userAppraisal.UserKpiId = userKpi.UserKpiId;
+            userAppraisal.AppraisalId = appraisal.AppraisalId;
+            userAppraisal.SupervisorComment = string.Empty;
+            userAppraisal.SelftComment = string.Empty;
 
-            //insert into appraisal
+            userAppraisalRepo.Add(userAppraisal);
+
+            counter++;
+        }//end foreach
+
+        //load the template details into final appraisal
+        foreach (var detail in templateDetails)
+        {
+            var cat = templateCategoryRepo.Get(detail.TemplateCategoryId);
 
             //insert into finalappraisal
+            FinalAppraisal finalAppraisal = new FinalAppraisal();
+            finalAppraisal.FinalAppraisalId = 0;
+            finalAppraisal.UserId = userId;
+            finalAppraisal.TemplateCategoryId = detail.TemplateCategoryId;
+            finalAppraisal.Type = cat.Type;
+            finalAppraisal.Status = 1;
+            finalAppraisal.Question = detail.Question;
+            finalAppraisal.SubQuestion = detail.SubQuestion;
+            finalAppraisal.OrderNo = detail.OrderNo;
+            finalAppraisal.AppraisalId = appraisal.AppraisalId;
+            finalAppraisal.AnswerSelf = string.Empty;
+            finalAppraisal.AnswerSupervisor = string.Empty;
+            finalAppraisal.Color = string.Empty;
+            finalAppraisal.CreatedBy = user.UserId.ToString();
+            finalAppraisal.CreatedDate = DateTime.Now;
+
+            finalAppraisalRepo.Add(finalAppraisal);
         }
 
+        //loan section comments
+        foreach (var tempCategory in TemplateCategories)
+        {
+            if (tempCategory.Type == 1 || tempCategory.Type == 7)
+            {
+                SectionComments comment = new SectionComments();
+                comment.SectionCommentsId = 0;
+                comment.UserId = userId;
+                comment.TemplateId = tempCategory.TemplateId;
+                comment.CategoryId = tempCategory.TemplateCategoryId;
+                comment.AppraisalId = appraisal.AppraisalId;
+                comment.Status = 0;
+                comment.CommentSelf = string.Empty;
+                comment.CommentSupervisor = string.Empty;
+                comment.CreatedBy = user.Username;
+                comment.CreatedDate = DateTime.Now;
+
+                commentRepo.Add(comment);
+            }
+        }
 
         if (Service.UpdateRange(KeyPerformanceIndicatorActivities))
         {

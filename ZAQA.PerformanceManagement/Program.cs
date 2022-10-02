@@ -66,6 +66,7 @@ builder.Services.AddTransient<SettingsRepository>();
 builder.Services.AddTransient<SectionCommentRepository>();
 builder.Services.AddTransient<TrainingAndDevelopmentRepository>();
 builder.Services.AddTransient<FinalAppraisalRepository>();
+builder.Services.AddTransient<AppraisalRepository>();
 //builder.Services.AddTransient<k>();
 
 

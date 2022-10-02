@@ -298,11 +298,14 @@ else
             return;
         }
 
+        templateDetail.Type = templateDetail.OrderNo;
+
         if (string.IsNullOrEmpty(templateDetail.TemplateDetailId.ToString()) || templateDetail.TemplateDetailId == 0)
         {
             //templateCategory.cate = null;
             templateDetail.CreatedDate = DateTime.Now;
             templateDetail.CreatedBy = "USER";
+            
             Service.Add(templateDetail);
             toastService.ShowSuccess("Template Detail has been created", "System Information");
         }

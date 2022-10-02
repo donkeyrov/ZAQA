@@ -77,5 +77,8 @@ namespace ZAQA.PerformanceManagement.Data
         public DbSet<UserKpi_Arch> UserKpiArches { get; set; }
         public DbSet<UserLog> UserLogs { get; set; }
         public DbSet<UserRole> UserRoles { get; set; }
+        public DbSet<FinalAppraisal> FinalAppraisals { get; set; }
+        public DbSet<SectionComments> SectionComments { get; set; }
+        public DbSet<TrainingAndDevelopment> TrainingAndDevelopments { get; set; }
     }
 }

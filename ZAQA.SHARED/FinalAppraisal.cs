@@ -13,12 +13,13 @@ namespace ZAQA.SHARED
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int FinalAppraisalId { get; set; }
-
         public int AppraisalId { get; set; }
         public int UserId { get; set; }
-        public int TemplateId { get; set; }
-        public int CategoryId { get; set; }
-        public string Question { get; set; }
+        public int TemplateCategoryId { get; set; }
+        public string? Question { get; set; }
+        public string? SubQuestion { get; set; }
+        public int OrderNo { get; set; }
+        public int Type { get; set; }
         public string AnswerSelf { get; set; }
         public string AnswerSupervisor { get; set; }
         public float RatingSelf { get; set; }
