@@ -41,6 +41,7 @@ namespace ZAQA.PerformanceManagement.Data
         public DbSet<Department> Departments { get; set; }
         public DbSet<EmployeeType> EmployeeTypes { get; set; }
         public DbSet<FeedbackRequest> FeedbackRequests { get; set; }
+        public DbSet<FeedbackForm> FeedbackForms { get; set; }
         public DbSet<FeedbackRequest_Arch> FeedbackRequestArches { get; set; }
         public DbSet<Gender> Genders { get; set; }
         public DbSet<GradingScheme> GradingSchemes { get; set; }

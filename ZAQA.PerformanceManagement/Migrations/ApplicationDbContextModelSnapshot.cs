@@ -361,6 +361,147 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.ToTable("EmployeeTypes");
                 });
 
+            modelBuilder.Entity("ZAQA.SHARED.FeedbackForm", b =>
+                {
+                    b.Property<int>("FeedbackFormId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FeedbackFormId"), 1L, 1);
+
+                    b.Property<int>("AppraisalId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ChangeComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ChangeScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CommitmentComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CommitmentScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CommunicationComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CommunicationScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ConfidentialityComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ConfidentialityScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DependableComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DependableScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DevelopedComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DevelopedScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("DifficultComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DifficultScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExcellenceComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ExcellenceScore")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FeedbackDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FlexibleComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("FlexibleScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("InitiativeComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("InitiativeScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IntegrityComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("IntergrityScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("InterpersonalComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("InterpersonalScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Link")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("QualityComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("QualityScore")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TeamworkComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TeamworkScore")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserCategory")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UserFeedbackId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UtilisationComment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("UtilisationScore")
+                        .HasColumnType("int");
+
+                    b.HasKey("FeedbackFormId");
+
+                    b.ToTable("FeedbackForms");
+                });
+
             modelBuilder.Entity("ZAQA.SHARED.FeedbackRequest", b =>
                 {
                     b.Property<int>("FeedbackRequestId")
