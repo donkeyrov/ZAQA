@@ -357,12 +357,19 @@ else{
     int departmentID = 0;
     int sectionID = 0;
     private int loggedInUser = 0;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+    bool loading = false;
 
     [Parameter]
     public int userId { get; set; }
 
     protected override async void OnInitialized()
     {
+        loading = true;
+        StateHasChanged();
 
         //#region Security check
         //try

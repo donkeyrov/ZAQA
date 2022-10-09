@@ -7,5 +7,6 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// </summary>
     public interface IFeedbackRepuestRepository: IGenericRepository<FeedbackRequest>
     {
+        public IEnumerable<FeedbackRequest> GetAllComplate();
     }
 }

@@ -1,0 +1,322 @@
+﻿@page "/approvefeedbackdirector"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject UserRepository userRepo;
+@inject AppraisalRepository appraisalRepo;
+@inject AppraisalPeriodRepository appraisalPeriodRepo;
+@inject KeyPerformanceIndicatorRepository kpiRepo;
+@inject KeyPerformanceIndicatorActivitiesRepository kpiactivitiesRepo;
+@inject UserKpiRepository userKpiRepo;
+@inject FinalAppraisalRepository finalAppraisalRepo;
+@inject TemplateRepository templateRepo;
+@inject TemplateCategoryRepository tempCategoryRepo;
+@inject FeedbackFormRepository feedbackFormRepo;
+@inherits OwningComponentBase<FeedbackRequestRepository>
+
+<div class="text-center">
+    <img src="images/Full zqaq logo.png" />
+    <h3>PERFORMANCE MANAGEMENT</h3>
+    <h3>360° FEEDBACK NOMINEES LIST</h3>
+</div>
+<br />
+<p><b>Guidelines:</b></p>
+<div>
+    <ul>
+        <li>Three 3 Nominees to be determined by Jobholder and supervisor  and the list sent electronically to Head of Corporate Services within 5 working days of notification of start of end-year Performance Review process.</li>
+        <li>Total nominees not to exceed one (1) per category.</li>
+        <li>To have worked with employee, directly or indirectly.</li>
+        <li>Feedback from nominees is mandatory.</li>
+        <li>If one does not have a “Junior Nominee”, you may pick two (2) peers from different groups outlined in the “Peer Group” category below.</li>
+        <li>The line manager will be the 4th person to provide feedback.</li>
+    </ul>
+</div>
+<br />
+<hr />
+<div class="row col-lg-12 col-md-12">
+    <div class="col-md-3 col-lg-3" style="border-right: 1px solid #808080; padding-right: 5px;">
+        @if (FeedbackRequests.Any())
+        {
+            <h4>list of sumitted nominations</h4>
+            <br />
+            @foreach (var item in FeedbackRequests)
+            {
+                <div style="margin-bottom: 10px; border-bottom: 1px solid #808080; padding-top: 5px; padding-left: 6px; padding-right: 6px; padding-bottom: 10px;">
+                    <a class="btn btn-outline-secondary" @onclick="() => Select(item.FeedbackRequestId)">
+                    <h5>@item.User.Firstname @item.User.Surname</h5>
+                    <div class="superscript">Position: @item.User.Position.ShortDesc</div>
+                    </a>
+                </div>
+            }
+        }
+        else
+        {
+            <h4>No nominations submitted for approval!!</h4>
+        }
+    </div>
+    <div class="accordion col-md-9 col-lg-9">
+        @if (feedbackRequest.FeedbackRequestId > 0)
+        {
+            <EditForm Model="feedbackRequest" OnValidSubmit="@Process">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <table class="table table-responsive">
+                    <tr class="col-md-12">
+                        <td colspan="3">
+                            <h3>360° PERFORMANCE REVIEW FOR:</h3>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4"><b>Name of employee</b></td>
+                        <td colspan="2">
+                            @if (user != null && user.UserId > 0)
+                            {
+                                <p>@feedbackRequest.User.Firstname @feedbackRequest.User.Surname (@feedbackRequest.User.Position.ShortDesc)</p>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4"><b>Name of Supervisor</b></td>
+                        <td colspan="2">
+                            @if (user != null && user.UserId > 0)
+                            {
+                                <p>@user.Firstname @user.Surname (@user.Position.ShortDesc)</p>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="col-md-12 text-center">
+                            <h3>CATEGORIES</h3>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center"><b>Senior Nominees</b></td>
+                        <td class="text-center"><b>Peer Group</b></td>
+                        <td class="text-center"><b>Junior Nominees</b></td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
+                            <ol>
+                                <li>Chief Executive Officer</li>
+                                <li>Heads of Department – Technical and Corporate Services</li>
+                                <li>Managers </li>
+                                <li>Specialists</li>
+                            </ol>
+                            <InputSelectNumber @bind-Value="feedbackRequest.SeniorNomineeId" placeholder="Senior Nominee" id="senior" name="senior" class="form-control">
+                                <option value="0"> -- select -- </option>
+                                @foreach (var item in Users)
+                                {
+                                    <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
+                                }
+                            </InputSelectNumber>
+                        </td>
+                        <td class="col-md-4">
+                            <ol style="padding-left: 5px; padding-right: 5px;">
+                                <li>Co-workers doing similar work with employee, at the same location in the organization.</li>
+                                <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
+                                <li>Short term workers, such as secondment staff, temporary employees and interns</li>
+                            </ol>
+                            <InputSelectNumber @bind-Value="feedbackRequest.PeerNomineeId" placeholder="Peer Nominee" id="peer" name="peer" class="form-control">
+                                <option value="0"> -- select -- </option>
+                                @foreach (var item in Users)
+                                {
+                                    <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
+                                }
+                            </InputSelectNumber>
+                        </td>
+                        <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
+                            <ol>
+                                <li>Any Employee that one is supervising or lower in rank to employee</li>
+                            </ol>
+                            <InputSelectNumber @bind-Value="feedbackRequest.JuniorNomineeId" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
+                                <option value="0"> -- select -- </option>
+                                @foreach (var item in Users)
+                                {
+                                    <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
+                                }
+                            </InputSelectNumber>
+                        </td>
+                    </tr>
+                </table>
+                <div style="margin-bottom: 20px;">
+                    @if (feedbackRequest.Status == 2)
+                    {
+                        <button type="button" @onclick="() => Process()" class="btn btn-lg btn-success">Approve Nominations</button>
+                    }
+                    else if (feedbackRequest.Status == 3)
+                    {
+                        <h3>Nominations have been Approved</h3>
+                    }
+                </div>
+            </EditForm>
+        }
+        else
+        {
+            <h3>No Feedback Request Form to Preview...</h3>
+        }
+    </div>
+
+</div>
+
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> Process())">
+    @childContent
+</Dialog>
+
+@code {
+    private ZAQA.SHARED.FeedbackRequest feedbackRequest = new SHARED.FeedbackRequest();
+
+    private IEnumerable<ZAQA.SHARED.FeedbackRequest> FeedbackRequests { get; set; } = new List<ZAQA.SHARED.FeedbackRequest>();
+    private IEnumerable<ZAQA.SHARED.User> Users { get; set; } = new List<ZAQA.SHARED.User>();
+    private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
+    private ZAQA.SHARED.Appraisal appraisal = new SHARED.Appraisal();
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.User supervisor = new SHARED.User();
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int positionId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+    private int userId;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+    bool loading = false;
+
+    protected override async void OnInitialized()
+    {
+        loading = true;
+        StateHasChanged();
+
+        int userId = 0;
+        try
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
+
+            supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
+            //get feedback nominations
+            FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 2).ToList();
+
+            if (feedbackRequest == null)
+                feedbackRequest = new FeedbackRequest();
+
+            if (supervisor == null)
+                supervisor = user;
+        }
+        catch
+        {
+
+        }
+
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+        }
+
+        StateHasChanged();
+    }
+
+    protected void Process()
+    {
+        //check for open appraisal period
+        appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+
+        if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
+        {
+            toastService.ShowWarning("Warning! Can Not Proceed with Nominations, No Appraisal Period is Open", "System Information");
+            return;
+        }
+        //get apprisal
+        appraisal = appraisalRepo.GetAll().Where(u => u.UserId == feedbackRequest.User.UserId).FirstOrDefault();
+        if (appraisal == null)
+        {
+            toastService.ShowWarning($"Warning! No Appraisal found for user {user.Username}, Can Not Continue until Objective are Approved", "System Information");
+            return;
+        }
+
+        if (string.IsNullOrEmpty(feedbackRequest.FeedbackRequestId.ToString()) || feedbackRequest.FeedbackRequestId == 0)
+        {
+            
+            feedbackRequest.Status = 3;            
+
+            Service.Add(feedbackRequest);
+            toastService.ShowSuccess("360 Degree Feedback has been Approved", "System Information");
+        }
+        else
+        {
+            feedbackRequest.Status = 3;
+            
+            Service.Update(feedbackRequest);
+
+            //create the feedback forms for nominees
+            SHARED.FeedbackForm feedbackForm = new SHARED.FeedbackForm();
+            feedbackForm.FeedbackFormId = 0;
+            feedbackForm.AppraisalId = feedbackRequest.AppraisalId;
+            feedbackForm.UserId = feedbackRequest.User.UserId;
+            feedbackForm.Status = 0;
+            feedbackForm.UserCategory = "Senior";
+            feedbackForm.UserFeedbackId = feedbackRequest.SeniorNomineeId;
+            feedbackForm.ChangeComment = string.Empty;
+            feedbackForm.CommitmentComment = string.Empty;
+            feedbackForm.CommunicationComment = string.Empty;
+            feedbackForm.ConfidentialityComment = string.Empty;
+            feedbackForm.DependableComment = string.Empty;
+            feedbackForm.DevelopedComment = string.Empty;
+            feedbackForm.DifficultComment = string.Empty;
+            feedbackForm.ExcellenceComment = string.Empty;
+            feedbackForm.FlexibleComment = string.Empty;
+            feedbackForm.InitiativeComment = string.Empty;
+            feedbackForm.IntegrityComment = string.Empty;
+            feedbackForm.InterpersonalComment = string.Empty;
+            feedbackForm.QualityComment = string.Empty;
+            feedbackForm.TeamworkComment = string.Empty;
+            feedbackForm.UtilisationComment = string.Empty;
+            feedbackForm.Link = string.Empty;
+
+            feedbackFormRepo.Add(feedbackForm);
+
+            feedbackForm.FeedbackFormId = 0;
+            feedbackForm.UserCategory = "Peer";
+            feedbackForm.UserFeedbackId = feedbackRequest.PeerNomineeId;
+            feedbackFormRepo.Add(feedbackForm);
+
+            feedbackForm.FeedbackFormId = 0;
+            feedbackForm.UserCategory = "Junior";
+            feedbackForm.UserFeedbackId = feedbackRequest.JuniorNomineeId;
+            feedbackFormRepo.Add(feedbackForm);
+
+            toastService.ShowInfo("360 Degree Feedback has been Approved!", "System Information");
+        }
+
+        //get feedback nominations
+        FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 2).ToList();
+        feedbackRequest = new FeedbackRequest();
+
+        StateHasChanged();
+    }
+
+    private void ShowConfirm()
+    {
+
+        modalType = Component.ModalTypes.Confirm;
+        title = "Submit Record";
+        childContent = "Do You Want To Submit your Nominations?";
+        showModal = true;
+    }
+
+    private void Select(int id)
+    {
+        feedbackRequest = Service.GetAllComplate().Where(u=> u.FeedbackRequestId == id).FirstOrDefault();
+        StateHasChanged();
+    }
+}

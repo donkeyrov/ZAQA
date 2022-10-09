@@ -15,6 +15,7 @@ namespace ZAQA.SHARED
         public int FinalAppraisalId { get; set; }
         public int AppraisalId { get; set; }
         public int UserId { get; set; }
+        public int SupervisorId { get; set; }
         public int TemplateCategoryId { get; set; }
         public string? Question { get; set; }
         public string? SubQuestion { get; set; }
@@ -27,6 +28,8 @@ namespace ZAQA.SHARED
         public string Color { get; set; }
         public int Weight { get; set; }
         public int Status { get; set; }
+        public string? Link1 { get; set; }
+        public string? Link2 { get; set; }
         public string CreatedBy { get; set; }
         public DateTime CreatedDate { get; set; }
     }

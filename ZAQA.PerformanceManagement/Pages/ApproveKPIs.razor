@@ -227,9 +227,17 @@
     private bool popup = false;
     private int loggedInUser = 0;
     private int activityStatus = 1;
+    private int userId;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+    bool loading = false;
 
     protected override async void OnInitialized()
     {
+        loading = true;
+        StateHasChanged();
 
         int userId = await sessionStorage.GetItemAsync<int>("userId");
         user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();

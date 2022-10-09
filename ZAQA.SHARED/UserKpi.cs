@@ -15,6 +15,7 @@ namespace ZAQA.SHARED
         public int UserKpiId { get; set; }
 
         public int UserId { get; set; }
+        public int SupervisorId { get; set; }
 
         public int KeyPerformanceIndicatorId { get; set; }
 
@@ -25,11 +26,14 @@ namespace ZAQA.SHARED
         public int Status { get; set; }
         public string CommentSelf { get; set; }
         public string CommentSupervisor { get; set; }
+        public string? Link1 { get; set; }
+        public string? Link2 { get; set; }
         public string CreatedBy { get; set; }
         public DateTime DateCreated { get; set; }
 
         public KeyPerformanceIndicator KeyPerformanceIndicator { get; set; }
         public KeyPerformanceIndicatorActivities KeyPerformanceIndicatorActivities { get; set; }
         public User User { get; set; }
+        
     }
 }

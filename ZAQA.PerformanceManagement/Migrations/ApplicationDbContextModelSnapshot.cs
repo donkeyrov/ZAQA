@@ -499,6 +499,8 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.HasKey("FeedbackFormId");
 
+                    b.HasIndex("UserId");
+
                     b.ToTable("FeedbackForms");
                 });
 
@@ -548,6 +550,8 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("FeedbackRequestId");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("FeedbackRequests");
                 });
@@ -627,6 +631,12 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Link1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Link2")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("OrderNo")
                         .HasColumnType("int");
 
@@ -644,6 +654,9 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.Property<string>("SubQuestion")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("SupervisorId")
+                        .HasColumnType("int");
 
                     b.Property<int>("TemplateCategoryId")
                         .HasColumnType("int");
@@ -2107,7 +2120,16 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<int>("KeyPerformanceIndicatorId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Link1")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Link2")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SupervisorId")
                         .HasColumnType("int");
 
                     b.Property<int>("UserId")
@@ -2251,6 +2273,28 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired();
 
                     b.Navigation("Branch");
+                });
+
+            modelBuilder.Entity("ZAQA.SHARED.FeedbackForm", b =>
+                {
+                    b.HasOne("ZAQA.SHARED.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ZAQA.SHARED.FeedbackRequest", b =>
+                {
+                    b.HasOne("ZAQA.SHARED.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("ZAQA.SHARED.KeyPerformanceIndicator", b =>

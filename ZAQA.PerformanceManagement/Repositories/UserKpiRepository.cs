@@ -24,6 +24,7 @@ namespace ZAQA.PerformanceManagement.Repositories
                 .Include(p => p.KeyPerformanceIndicator)
                 .Include(k => k.KeyPerformanceIndicatorActivities)
                 .Include(u=> u.User)
+                .ThenInclude(p=>p.Position)
                 .ToList();
         }
     }

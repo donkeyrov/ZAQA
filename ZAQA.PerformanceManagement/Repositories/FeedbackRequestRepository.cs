@@ -1,4 +1,5 @@
-﻿using ZAQA.PerformanceManagement.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using ZAQA.PerformanceManagement.Data;
 using ZAQA.SHARED;
 
 namespace ZAQA.PerformanceManagement.Repositories
@@ -15,6 +16,14 @@ namespace ZAQA.PerformanceManagement.Repositories
         public FeedbackRequestRepository(ApplicationDbContext db): base(db)
         {
             
+        }
+
+        public IEnumerable<FeedbackRequest> GetAllComplate()
+        {
+            return dbContext.Set<FeedbackRequest>()
+                .Include(u => u.User)
+                .ThenInclude(p => p.Position)
+                .ToList();
         }
     }
 }

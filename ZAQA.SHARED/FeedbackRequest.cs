@@ -25,5 +25,7 @@ namespace ZAQA.SHARED
         public DateTime DirectorApproveDate { get; set; }
         public string CreatedBy { get; set; }
         public DateTime CreatedDate { get; set; }
+
+        public User User { get; set; }
     }
 }

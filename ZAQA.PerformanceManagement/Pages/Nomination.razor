@@ -42,11 +42,21 @@
             </tr>
             <tr>
                 <td class="col-md-4"><b>Name of employee</b></td>
-                <td colspan="2"></td>
+                <td colspan="2">
+                    @if (user != null && user.UserId > 0)
+                    {
+                        <p>@user.Firstname @user.Surname (@user.Position.ShortDesc)</p>
+                    }
+                </td>
             </tr>
             <tr>
                 <td class="col-md-4"><b>Name of Supervisor</b></td>
-                <td colspan="2"></td>
+                <td colspan="2">
+                    @if (supervisor != null && supervisor.UserId > 0)
+                    {
+                        <p>@supervisor.Firstname @supervisor.Surname (@supervisor.Position.ShortDesc)</p>
+                    }
+                </td>
             </tr>
             <tr>
                 <td colspan="3" class="col-md-12 text-center">
@@ -59,7 +69,7 @@
                 <td class="text-center"><b>Junior Nominees</b></td>
             </tr>
             <tr>
-                <td>
+                <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
                     <ol>
                         <li>Chief Executive Officer</li>
                         <li>Heads of Department – Technical and Corporate Services</li>
@@ -75,8 +85,8 @@
                         }
                     </InputSelectNumber>
                 </td>
-                <td>
-                    <ol>
+                <td class="col-md-4" >
+                    <ol style="padding-left: 5px; padding-right: 5px;">
                         <li>Co-workers doing similar work with employee, at the same location in the organization.</li>
                         <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
                         <li>Short term workers, such as secondment staff, temporary employees and interns</li>
@@ -90,7 +100,7 @@
                         }
                     </InputSelectNumber>
                 </td>
-                <td>
+                <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
                     <ol>
                         <li>Any Employee that one is supervising or lower in rank to employee</li>
                     </ol>
@@ -105,8 +115,23 @@
                 </td>
             </tr>
         </table>
-        <div>
-            <button type="button" class="btn btn-lg btn-success">Submit Nominations</button>
+        <div style="margin-bottom: 20px;">
+            @if (feedbackRequest.Status == 0)
+            {
+                <button type="button" @onclick="()=> Process()" class="btn btn-lg btn-success">Submit Nominations</button>
+            }
+            else if (feedbackRequest.Status == 1)
+            {
+                <h3>Nominations have been sent to your supervisor</h3>
+            }
+            else if (feedbackRequest.Status == 2)
+            {
+                <h3>Nominations have been sent to the Director</h3>
+            }
+            else if (feedbackRequest.Status == 3)
+            {
+                <h3>Nominations have been Approved</h3>
+            }
         </div>
     </EditForm>
 </div>
@@ -123,6 +148,7 @@
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
     private ZAQA.SHARED.Appraisal appraisal = new SHARED.Appraisal();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.User supervisor = new SHARED.User();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -130,9 +156,18 @@
     private int positionId = 0;
     private bool popup = false;
     private int loggedInUser = 0;
+    private int userId;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+    bool loading = false;
 
     protected override async void OnInitialized()
     {
+        loading = true;
+        StateHasChanged();
+
         int userId = 0;
         try
         {
@@ -141,11 +176,12 @@
 
             Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList(); 
 
+            supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
             //get feedback nominations
             feedbackRequest = Service.GetAll().Where(u => u.UserId == user.UserId).FirstOrDefault();
-            
-            if(feedbackRequest == null)
-                feedbackRequest = new FeedbackRequest()
+
+            if (feedbackRequest == null)
+                feedbackRequest = new FeedbackRequest();
         }
         catch
         {
@@ -156,6 +192,8 @@
         {
             UriHelper.NavigateTo("/");
         }
+
+        StateHasChanged();
     }
 
     protected void Process()
@@ -183,7 +221,9 @@
             feedbackRequest.CreatedBy = user.Username;
             feedbackRequest.CreatedDate = DateTime.Now;
             feedbackRequest.Status = 1;
-            feedbackRequest.SupervisorId = 0;
+            feedbackRequest.SupervisorId = supervisor.UserId;
+            feedbackRequest.UserId = user.UserId;
+            feedbackRequest.User = null;
 
             Service.Add(feedbackRequest);
             toastService.ShowSuccess("360 Degree Feedback has been created", "System Information");
@@ -194,7 +234,7 @@
             toastService.ShowInfo("360 Degree Feedback has been updated!", "System Information");
         }
 
-        //feedbackRequest = new SHARED.FeedbackRequest();
+        StateHasChanged(); 
     }
 
     private void ShowConfirm()

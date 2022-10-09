@@ -50,5 +50,9 @@ namespace ZAQA.SHARED
         public int UtilisationScore { get; set; }
         public string DevelopedComment { get; set; }
         public int DevelopedScore { get; set; }
+
+        public User User { get; set; }
+        public User UserFeedback { get; set; }
+        
     }
 }

@@ -38,6 +38,13 @@
                 <div class="form-group space">
                     <button type="submit" class="btn btn-info form-control">Login</button>
                 </div>
+                @if (logginIn)
+                {
+                    <div class="space-sm text-center">
+                        <img src="images/loadingimage.gif" width="150px" height="150px" />
+                    </div>
+                }
+
             </EditForm>
 
         </div>
@@ -55,7 +62,7 @@
     private string email;
     private string firstname;
     private string lastname;
-
+    
 
     protected override async Task OnInitializedAsync()
     {
@@ -66,6 +73,7 @@
     {
         await Task.Run(() => processing = true);
         logginIn = true;
+        StateHasChanged();
         
         var user = Service.Login(currentUser.Username, currentUser.Password);
 

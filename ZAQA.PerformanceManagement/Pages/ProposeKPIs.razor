@@ -210,9 +210,13 @@
     private string email;
     private string firstname;
     private string lastname;
+    bool loading = false;
 
     protected override async void OnInitialized()
     {
+        loading = true;
+        StateHasChanged();
+
         try
         {
             userId = await sessionStorage.GetItemAsync<int>("userId");

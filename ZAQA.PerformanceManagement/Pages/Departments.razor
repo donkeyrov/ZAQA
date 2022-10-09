@@ -138,9 +138,18 @@
         private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
         private int departmentId = 0;
         private bool popup = false;
+        private int userId;
+        private string username;
+        private string email;
+        private string firstname;
+        private string lastname;
+        bool loading = false;
 
         protected override void OnInitialized()
         {
+            loading = true;
+            StateHasChanged();
+
             departments = Service.GetAllWithBranches();
             towns = townRepo.GetAll();
             branches = branchRepo.GetALlWithTowns();

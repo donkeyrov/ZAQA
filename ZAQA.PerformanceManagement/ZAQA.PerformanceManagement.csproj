@@ -93,4 +93,8 @@
     <ProjectReference Include="..\ZAQA.SHARED\ZAQA.SHARED.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\Uploads\" />
+  </ItemGroup>
+
 </Project>
