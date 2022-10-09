@@ -24,7 +24,7 @@
                             <option disabled class="superscript">@item.Town.Name</option>
                             }
                     </InputSelectNumber>
-                </div>
+                </div>.
                 <div class="col-md-4 col-lg-4">
                     <label>Department</label>
                     <InputSelect name="department" class="form-control" @bind-Value="departmentId" @onchange="()=> ChangeDepartment()">
@@ -193,13 +193,33 @@ else
         //}
         //#endregion
 
-        loggedInUser = 10;
         towns = townRepo.GetAll().ToList();
         branches = branchRepo.GetALlWithTowns().ToList();
         departments = departRepo.GetAllWithBranches().ToList();
         sections = sectionRepo.GetallSectionsWithDepartments().ToList();
         users = Service.GetAllComplete().ToList();
+    }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = Service.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+        
+        loading = false;
         StateHasChanged();
     }
 

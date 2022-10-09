@@ -230,9 +230,33 @@ else
         sections = sectionRepo.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
+        
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+        
         positions = positionRepo.GetAllComplete().Where(p => p.ReportsToPosition == user.PositionId || p.PositionId == user.PositionId).ToList();
         keyPerformanceAreas = kpiAreaRepo.GetAll();
         keyPerformanceIndicators = Service.GetAllComplete().OrderBy(k=> k.Position.ShortDesc).ToList();
+
+        loading = false;
         StateHasChanged();
     }
 

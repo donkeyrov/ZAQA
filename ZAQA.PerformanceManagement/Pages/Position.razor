@@ -7,6 +7,7 @@
 @inject JobGradeRepository jobGradeRepo;
 @inject JobGradeRepository jobGradeRepo;
 @inject StatusRepository statusRepo;
+@inject UserRepository userRepo
 @inherits OwningComponentBase<PositionRepository>
 @if(loggedInUser>0){
 <h3>Create Position</h3>
@@ -169,7 +170,7 @@
     private IEnumerable<ZAQA.SHARED.JobTitle> JobTitles { get; set; } = new List<ZAQA.SHARED.JobTitle>();
     private IEnumerable<ZAQA.SHARED.JobGrade> JobGrades { get; set; } = new List<ZAQA.SHARED.JobGrade>();
     private IEnumerable<ZAQA.SHARED.Status> status { get; set; } = new List<ZAQA.SHARED.Status>();
-
+    private ZAQA.SHARED.User user = new SHARED.User();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -231,14 +232,35 @@
 
         //}
         //#endregion
-        loggedInUser = 10;
+        
         JobTitles = jobTitleRepo.GetAll();
         JobGrades = jobGradeRepo.GetAll();
         status = statusRepo.GetAll();
         positions = Service.GetAllComplete();
+        
+    }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+        
+        loading = false;
         StateHasChanged();
-
     }
 
     protected void Process()

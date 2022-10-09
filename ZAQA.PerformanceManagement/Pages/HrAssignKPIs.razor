@@ -217,15 +217,6 @@ else
         loading = true;
         StateHasChanged();
 
-        int userId = await sessionStorage.GetItemAsync<int>("userId");
-        user = userRepo.Get(userId);
-
-        if (userId == 0)
-        {
-            UriHelper.NavigateTo("/");
-        }
-
-        loggedInUser = 10;
         settings = settingsRepo.GetAll().FirstOrDefault();
         sections = sectionRepo.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
@@ -233,6 +224,29 @@ else
         positions = positionRepo.GetAllComplete();
         keyPerformanceAreas = kpiAreaRepo.GetAll();
         keyPerformanceIndicators = Service.GetAllComplete().OrderBy(k => k.Position.ShortDesc).ToList();
+        
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+        
+        loading = false;
         StateHasChanged();
     }
 

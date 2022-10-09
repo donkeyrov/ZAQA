@@ -3,6 +3,7 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
+@inject UserRepository userRepo
 @inherits OwningComponentBase<AppraisalPeriodRepository>
 
 
@@ -110,6 +111,7 @@ else
 @code {
 
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
+    private ZAQA.SHARED.User user = new SHARED.User();
     private IEnumerable<ZAQA.SHARED.AppraisalPeriod> appraisalPeriods = new List<ZAQA.SHARED.AppraisalPeriod>();
 
     private bool showModal = false;
@@ -182,6 +184,29 @@ else
 
         appraisalPeriods = Service.GetAll();
         
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+        
+        loading = false;
+        StateHasChanged();
     }
 
     protected void Process()

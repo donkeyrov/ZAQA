@@ -196,7 +196,7 @@
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
-
+    
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -216,35 +216,14 @@
     {
         loading = true;
         StateHasChanged();
-
-        try
-        {
-            userId = await sessionStorage.GetItemAsync<int>("userId");
-            user = userRepo.GetAllComplete().ToList().Where(u => u.UserId == userId).FirstOrDefault();
-
-            if (userId == 0)
-            {
-                UriHelper.NavigateTo("/");
-            }
-        }
-        catch
-        {
-
-        }
-        loggedInUser = 10;
+        
         settings = settingsRepo.GetAll().FirstOrDefault();
         sections = sectionRepo.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
         positions = positionRepo.GetAllComplete();
         keyPerformanceAreas = kpiAreaRepo.GetAll();
-        KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
-        if(KeyPerformanceIndicatorActivities.Any())
-        activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
-
-        if (user.Position != null)
-            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc).ToList();
-        StateHasChanged();
+        
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -262,6 +241,12 @@
                 UriHelper.NavigateTo("/");
             }
 
+            KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
+            if(KeyPerformanceIndicatorActivities.Any())
+                activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
+
+            if (user.Position != null)
+                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc).ToList();
             StateHasChanged();
         }
     }

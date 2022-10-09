@@ -2,6 +2,7 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
+@inject UserRepository userRepo
 @inherits OwningComponentBase<GenderRepository>
 
 @if (loggedInUser > 0)
@@ -92,7 +93,7 @@ else
 
     private ZAQA.SHARED.Gender gender = new SHARED.Gender();
     private IEnumerable<ZAQA.SHARED.Gender> genders { get; set; } = new List<ZAQA.SHARED.Gender>();
-
+    private ZAQA.SHARED.User user = new SHARED.User();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -158,12 +159,33 @@ else
         //}
 
         //#endregion
-
-        loggedInUser = 10;
-
+        
         genders = Service.GetAll();
-        StateHasChanged();
+        
 
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+        
+        loading = false;
+        StateHasChanged();
     }
 
     protected void Process()

@@ -3,7 +3,9 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
+@inject UserRepository userRepo
 @inherits OwningComponentBase<JobTitleRepository>
+
 @if(loggedInUser>0){
 <h3>Create Job Title</h3>
 
@@ -91,7 +93,7 @@
 
     private ZAQA.SHARED.JobTitle objtitle = new SHARED.JobTitle();
     private IEnumerable<ZAQA.SHARED.JobTitle> titles { get; set; } = new List<ZAQA.SHARED.JobTitle>();
-
+    private ZAQA.SHARED.User user = new SHARED.User();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -153,10 +155,32 @@
 
         //}
         //#endregion
-        loggedInUser = 10;
+        
         titles = Service.GetAll();
-        StateHasChanged();
+        
+    }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+        
+        loading = false;
+        StateHasChanged();
     }
 
     protected void Process()

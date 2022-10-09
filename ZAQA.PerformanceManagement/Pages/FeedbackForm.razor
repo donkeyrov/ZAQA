@@ -604,39 +604,43 @@ else
     protected override async void OnInitialized()
     {
         loading = true;
-        StateHasChanged();
+        StateHasChanged();        
+    }
 
-        int userId = 0;
-        try
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
         {
-            ratings = ratingRepo.GetAll();
             userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
-
-            Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
-            
-            //get feedback nominations
-            FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 2).ToList();
-            feedbackForm = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.Status == 0).FirstOrDefault();
-
-            supervisor = userRepo.GetAllComplete().Where(u => u.UserId == feedbackForm.User.SupervisorId).FirstOrDefault();
-
-            if (feedbackForm == null)
-                feedbackForm = new SHARED.FeedbackForm();
-
-            if (supervisor == null)
-                supervisor = user;
         }
-        catch
-        {
-
-        }
-
+        loggedInUser = userId;
         if (userId == 0)
         {
             UriHelper.NavigateTo("/");
+            return;
         }
+        
+        Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
+            
+        //get feedback nominations
+        FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 2).ToList();
+        feedbackForm = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.Status == 0).FirstOrDefault();
 
+        supervisor = userRepo.GetAllComplete().Where(u => u.UserId == feedbackForm.User.SupervisorId).FirstOrDefault();
+
+        if (feedbackForm == null)
+            feedbackForm = new SHARED.FeedbackForm();
+
+        if (supervisor == null)
+            supervisor = user;
+
+        loading = false;
         StateHasChanged();
     }
 

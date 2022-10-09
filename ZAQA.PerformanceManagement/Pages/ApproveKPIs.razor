@@ -239,15 +239,7 @@
         loading = true;
         StateHasChanged();
 
-        int userId = await sessionStorage.GetItemAsync<int>("userId");
-        user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
-
-        if (userId == 0)
-        {
-            UriHelper.NavigateTo("/");
-        }
-
-        loggedInUser = 10;
+        
         settings = settingsRepo.GetAll().FirstOrDefault();
         sections = sectionRepo.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
@@ -266,6 +258,40 @@
             }
         }
 
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+        
+        KeyPerformanceIndicatorActivities = Service.GetAllComplete()
+            .Where(a => a.User.SupervisorId == user.UserId && a.Status == 1).ToList();
+
+        foreach (var item in KeyPerformanceIndicatorActivities)
+        {
+            if (!users.Contains(item.User))
+            {
+                users.Add(item.User);
+            }
+        }
+
+        loading = false;
         StateHasChanged();
     }
 

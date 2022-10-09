@@ -5,6 +5,7 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
+@inject UserRepository userRepo
 @inherits OwningComponentBase<TownRepository>
 
 <h3>Towns</h3>
@@ -102,7 +103,7 @@
         
         private ZAQA.SHARED.Town town = new ZAQA.SHARED.Town();        
         private IEnumerable<ZAQA.SHARED.Town> towns { get; set; } = new List<ZAQA.SHARED.Town>();
-
+        private ZAQA.SHARED.User user = new SHARED.User();
         private bool showModal = false;
         private string title = "Default Title";
         private string childContent = "Default Message";
@@ -112,6 +113,7 @@
         int countryId = 0;
         private bool popup = false;
         private int userId;
+        private int loggedInUser = 0;
         private string username;
         private string email;
         private string firstname;
@@ -121,12 +123,35 @@
         protected override void OnInitialized()
         {
             loading = true;
-            StateHasChanged();
+            StateHasChanged(); 
 
             towns = Service.GetAll();
 
             town = new ZAQA.SHARED.Town();
             
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (firstRender)
+            {
+                userId = await sessionStorage.GetItemAsync<int>("userId");
+                email = await sessionStorage.GetItemAsync<string>("email");
+                username = await sessionStorage.GetItemAsync<string>("username");
+                firstname = await sessionStorage.GetItemAsync<string>("firstname");
+                lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+                user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+            }
+            loggedInUser = userId;
+            if (userId == 0)
+            {
+                UriHelper.NavigateTo("/");
+                return;
+            }
+        
+            loading = false;
+            StateHasChanged();
         }
 
         protected void Process()

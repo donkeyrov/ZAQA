@@ -4,6 +4,7 @@
 @inject NavigationManager UriHelper
 @inject TownRepository townRepo;
 @inject BranchRepository branchRepo;
+@inject UserRepository userRepo
 @inherits OwningComponentBase<DepartmentRepository>
 
 <h3>Departments </h3>
@@ -127,7 +128,8 @@
     @code {
         private ZAQA.SHARED.Department department = new ZAQA.SHARED.Department();        
         private ZAQA.SHARED.Branch branch = new ZAQA.SHARED.Branch();        
-        private ZAQA.SHARED.Town mtown = new ZAQA.SHARED.Town();        
+        private ZAQA.SHARED.Town mtown = new ZAQA.SHARED.Town(); 
+    private ZAQA.SHARED.User user = new SHARED.User();
         private IEnumerable<ZAQA.SHARED.Town> towns { get; set; } = new List<ZAQA.SHARED.Town>();
         private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
         private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
@@ -139,6 +141,7 @@
         private int departmentId = 0;
         private bool popup = false;
         private int userId;
+        private int loggedInUser = 0;
         private string username;
         private string email;
         private string firstname;
@@ -155,6 +158,29 @@
             branches = branchRepo.GetALlWithTowns();
 
             department = new ZAQA.SHARED.Department();
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (firstRender)
+            {
+                userId = await sessionStorage.GetItemAsync<int>("userId");
+                email = await sessionStorage.GetItemAsync<string>("email");
+                username = await sessionStorage.GetItemAsync<string>("username");
+                firstname = await sessionStorage.GetItemAsync<string>("firstname");
+                lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+                user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+            }
+            loggedInUser = userId;
+            if (userId == 0)
+            {
+                UriHelper.NavigateTo("/");
+                return;
+            }
+        
+            loading = false;
+            StateHasChanged();
         }
 
         protected void Process()

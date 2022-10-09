@@ -5,6 +5,7 @@
 @inject BranchRepository branchRepo
 @inject DepartmentRepository deptRepo
 @inject NavigationManager UriHelper
+@inject UserRepository userRepo
 @inherits OwningComponentBase<SectionRepository>
 
 @if(loggedInUser>0)
@@ -135,7 +136,7 @@
     private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
-
+    private ZAQA.SHARED.User user = new SHARED.User();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -199,10 +200,33 @@
 
         //}
         //#endregion
-        loggedInUser = 10;
+        
         sections = Service.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
+        
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+        
+        loading = false;
         StateHasChanged();
     }
 

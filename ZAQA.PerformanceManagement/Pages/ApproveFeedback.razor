@@ -197,35 +197,42 @@
     {
         loading = true;
         StateHasChanged();
+        
+    }
 
-        int userId = 0;
-        try
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
         {
             userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
-
-            Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
-
-            supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
-            //get feedback nominations
-            FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 1).ToList();
-
-            if (feedbackRequest == null)
-                feedbackRequest = new FeedbackRequest();
-
-            if (supervisor == null)
-                supervisor = user;
-        }
-        catch
-        {
-
         }
 
+        loggedInUser = userId;
         if (userId == 0)
         {
             UriHelper.NavigateTo("/");
+            return;
         }
+        
+        Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
 
+        supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
+        //get feedback nominations
+        FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 1).ToList();
+
+        if (feedbackRequest == null)
+            feedbackRequest = new FeedbackRequest();
+
+        if (supervisor == null)
+            supervisor = user;
+
+        loading = false;
         StateHasChanged();
     }
 
