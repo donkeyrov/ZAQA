@@ -32,5 +32,6 @@ namespace ZAQA.SHARED
         public string CreatedBy { get; set; }
         public DateTime CreatedDate { get; set; }
         
+        public TemplateCategory TemplateCategory { get; set; }
     }
 }

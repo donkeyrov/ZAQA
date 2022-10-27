@@ -236,19 +236,21 @@
             firstname = await sessionStorage.GetItemAsync<string>("firstname");
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
-            if (userId == 0)
-            {
-                UriHelper.NavigateTo("/");
-            }
-
-            KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
-            if(KeyPerformanceIndicatorActivities.Any())
-                activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
-
-            if (user.Position != null)
-                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc).ToList();
-            StateHasChanged();
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();            
         }
+
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+        }
+
+        KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
+        if (KeyPerformanceIndicatorActivities.Any())
+            activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
+
+        if (user.Position != null)
+            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc).ToList();
+        StateHasChanged();
     }
     protected void Process()
     {

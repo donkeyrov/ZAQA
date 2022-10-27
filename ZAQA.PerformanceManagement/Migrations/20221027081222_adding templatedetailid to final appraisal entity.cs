@@ -4,23 +4,23 @@
 
 namespace ZAQA.PerformanceManagement.Migrations
 {
-    public partial class updatedtemplatedetail : Migration
+    public partial class addingtemplatedetailidtofinalappraisalentity : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<string>(
-                name: "SubQuestion",
-                table: "TemplateDetails",
-                type: "nvarchar(max)",
+            migrationBuilder.AddColumn<int>(
+                name: "TemplateDetailId",
+                table: "FinalAppraisals",
+                type: "int",
                 nullable: false,
-                defaultValue: "");
+                defaultValue: 0);
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
-                name: "SubQuestion",
-                table: "TemplateDetails");
+                name: "TemplateDetailId",
+                table: "FinalAppraisals");
         }
     }
 }

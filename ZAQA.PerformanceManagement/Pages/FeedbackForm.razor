@@ -11,7 +11,9 @@
 @inject UserKpiRepository userKpiRepo;
 @inject FinalAppraisalRepository finalAppraisalRepo;
 @inject RatingRepository ratingRepo;
+@inject TemplateRepository templateRepo;
 @inject TemplateCategoryRepository tempCategoryRepo;
+@inject TemplateDetailRepository tempDetailRepo;
 @inject FeedbackFormRepository feedbackFormRepo;
 @inherits OwningComponentBase<FeedbackRequestRepository>
 
@@ -21,555 +23,186 @@
     <h3>360-DEGREE FEEDBACK FORM</h3>
 </div>
 <br />
-@if (feedbackForm.FeedbackFormId > 0)
-{
-    <div class="accordion">
-        <table class="table table-responsive">
-            <tr>
-                <td class="col-md-3"><b>Name of employee</b></td>
-                <td colspan="3">
-                    @if (user != null && user.UserId > 0)
-                    {
-                        <p>@feedbackForm.User.Firstname @feedbackForm.User.Surname (@feedbackForm.User.Position.ShortDesc)</p>
-                    }
-                </td>
-            </tr>
-            <tr>
-                <td class="col-md-3"><b>Name of Supervisor</b></td>
-                <td colspan="3">
-                    @if (supervisor != null && supervisor.UserId > 0)
-                    {
-                        <p>@supervisor.Firstname @supervisor.Surname (@supervisor.Position.ShortDesc)</p>
-                    }
-                </td>
-            </tr>
-            <tr>
-                <td colspan="4" class="col-md-12 text-center">
-                    <h3>CATEGORIES</h3>
-                </td>
-            </tr>
-            <tr>
-                <td colspan="1" class="text-left col-md-3">
-                    <b>Are you? (tick)</b>
-                </td>
-                <td colspan="1" class="text-center col-md-3">
-                    @if (feedbackForm.UserCategory.ToUpper() == "SENIOR")
-                    {
-                        <b>Senior Nominees</b>
-                    }
-                </td>
-                <td colspan="1" class="text-center col-md-3">
-                    @if (feedbackForm.UserCategory.ToUpper() == "PEER")
-                    {
-                        <b>Peer Group</b>
-                    }
-                </td>
-                <td colspan="1" class="text-center col-md-3">
-                    @if (feedbackForm.UserCategory.ToUpper() == "JUNIOR")
-                    {
-                        <b>Junior Nominees</b>
-                    }
-                </td>
-            </tr>
+<div class="col-lg-12 col-md-12 row">
+    <div class="col-lg-3 col-md-3" style="border-right: 1px solid #808080; padding-right: 5px;">
 
-        </table>
-        <br />
-
-        <div>
-            <p>Based on our interaction in the work environment, I would really appreciate your feedback on my adherence to the ZAQA Core Values over the last half year to help me improve where required. </p>
-            <p>Read each item below. Using the scale displayed, assign a number that represents the extent to which the behaviour was consistently demonstrated in the past half year. If you have not had sufficient opportunity to observe the behaviour, chose Not Enough Information. Additional information by way of explaining briefly to support your rating can also be included</p>
-        </div>
-        <br />
-        <h3>RATING SCALE</h3>
-        <table class="table table-responsive">
-            <tr>
-                <td class="text-center" colspan="1">1</td>
-                <td colspan="9">Not achieved / Unsatisfactory/ Does not meet job requirements</td>
-            </tr>
-            <tr>
-                <td class="text-center" colspan="1">2</td>
-                <td colspan="9">Efforts made but partially achieved / Improvements needed</td>
-            </tr>
-            <tr>
-                <td class="text-center" colspan="1">3</td>
-                <td colspan="9">Average Performance / Acceptable performance </td>
-            </tr>
-            <tr>
-                <td class="text-center" colspan="1">4</td>
-                <td colspan="9">Target achieved (Good) / Effective / meets job requirements</td>
-            </tr>
-            <tr>
-                <td class="text-center" colspan="1">5</td>
-                <td colspan="9">Excellent / Exceptional / far exceeds job requirement (Employee has performed exemplary by showing innovation)</td>
-            </tr>
-        </table>
-        <br />
-        <EditForm Model="feedbackForm" OnValidSubmit="@Process">
-            <DataAnnotationsValidator />
-            <ValidationSummary />
-
-            <div>
-                <p><b>1.0	ASSESSMENT OF INDIVIDUAL WORK ATTRIBUTES </b>(To be assessed by the supervisor only)</p>
-                <p>5 = Excellent, 4 = Very Good, 3 = Good / Average, 2 = Poor, 1 = Very Poor</p>
-            </div>
-            <div>
-                <p>1.1 	How would you rate the <b>quality of my work?</b></p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.QualityComment" required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.QualityScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
+        @if (SubmittedUsers.Any())
+        {
+            <b>Submitted Feedback Forms</b>
+            <br />
+            @foreach (var item in SubmittedUsers)
+            {
+                <div style="margin-bottom: 10px; border-bottom: 1px solid #808080; padding-top: 5px; padding-left: 6px; padding-right: 6px; padding-bottom: 10px;">
+                    <a class="btn btn-outline-secondary" @onclick="() => Select(item.UserId)">
+                        <h5>@item.Firstname @item.Surname</h5>
+                        <div class="superscript">Position: @item.Position.ShortDesc</div>
+                    </a>
                 </div>
-            </div>
-            <div>
-                <p>1.2 	How <b>flexible</b> am 1 when it comes to ZAQA and my work?</p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.FlexibleComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.FlexibleScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>1.3 	Do I use <b>initiative</b> in the way I undertake my duties at ZAQA?</p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.InitiativeComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.InitiativeScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>1.4 	Am I a <b>dependable</b> employee?</p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.DependableComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.DependableScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>1.5 	How are my <b>interpersonal relationship</b> skills?</p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.InterpersonalComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.InterpersonalScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>1.6 	In your own assessment, how are my <b>abilities to deal with difficult situations.</b></p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.DifficultComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.DifficultScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p><b>2.0	ASSESSMENT OF ZAQA CORE VALUES</b></p>
-            </div>
-            <div>
-                <p>2.1 	Would you say I exhibit <b>integrity</b> in the way I handle issues? Please explain below</p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.IntegrityComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.IntergrityScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>2.2 	Would you say that I am a team player? Kindly indicate if there was any instance when I did not exhibit <b>team work.</b></p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.TeamworkComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.TeamworkScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>2.3 	How would you rate my work? Would you say I exhibit <b>excellence</b> in my work? Kindly explain below</p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.ExcellenceComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.ExcellenceScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>2.4 	Would you say I maintain high levels of <b>confidentiality</b> as required by my job?</p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.ConfidentialityComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.ConfidentialityScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p><b>3.0	ASSESSMENT OF LEADERSHIP COMPETENCES </b>(To be assessed by the supervisor and one supervisee for employees with supervisory roles only)</p>
-            </div>
-            <div>
-                <p>3.1 <b>Commitment to achievement</b></p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.CommitmentComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.CommitmentScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>3.2 <b>Communication Skills</b></p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.CommunicationComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.CommunicationScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>3.3 <b>Dealing with Change</b></p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.ChangeComment"  required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.ChangeScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>3.4 <b>Utilisation of Resources</b></p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.UtilisationComment" required  class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.UtilisationScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <p>3.5 Do I make efforts to ensure that employees under my supervision are <b>developed?</b></p>
-                <div>
-                    <table class="table table-responsive">
-                        <tr>
-                            <td colspan="2">
-                                <b>Comment: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputTextArea @bind-Value="feedbackForm.DevelopedComment" required class="form-control"></InputTextArea>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2">
-                                <b>Score: </b>
-                            </td>
-                            <td colspan="10">
-                                <InputSelectNumber @bind-Value="feedbackForm.DevelopedScore" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in ratings)
-                                    {
-                                        <option value="@item.RatingId">@item.Code - @item.Description</option>
-                                    }
-                                </InputSelectNumber>
-                            </td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-            <div class="space-lg" style="margin-bottom: 10px;">
-                @if (feedbackForm.Status == 0)
-                {
-                    <button type="submit" class="btn btn-success btn-lg"><span class="oi oi-play-circle" aria-hidden="true"></span> Submit</button>
-                }
-                else
-                {
-                    <h3>Feedback Form has been Submitted...</h3>
-                }
-            </div>
-        </EditForm>
+            }
+        }
+        else
+        {
+            <h4>No nominations submitted for approval!!</h4>
+        }
     </div>
-}
-else
-{
-    <h3>No Feedback Form To Fill In...</h3>
-}
+    <div class="col-lg-9 col-md-9">
+        @if (feedbackForm.FeedbackFormId > 0)
+        {
+            <div class="accordion">
+                <table class="table table-responsive">
+                    <tr>
+                        <td class="col-md-3"><b>Name of employee</b></td>
+                        <td colspan="3">
+                            @if (user != null && user.UserId > 0)
+                            {
+                                <p>@feedbackForm.User.Firstname @feedbackForm.User.Surname (@feedbackForm.User.Position.ShortDesc)</p>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="col-md-3"><b>Name of Supervisor</b></td>
+                        <td colspan="3">
+                            @if (supervisor != null && supervisor.UserId > 0)
+                            {
+                                <p>@supervisor.Firstname @supervisor.Surname (@supervisor.Position.ShortDesc)</p>
+                            }
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4" class="col-md-12 text-center">
+                            <h3>CATEGORIES</h3>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="1" class="text-left col-md-3">
+                            <b>Are you? (tick)</b>
+                        </td>
+                        <td colspan="1" class="text-center col-md-3">
+                            @if (feedbackForm.UserCategory.ToUpper() == "SENIOR")
+                            {
+                                <b>Senior Nominees</b>
+                            }
+                        </td>
+                        <td colspan="1" class="text-center col-md-3">
+                            @if (feedbackForm.UserCategory.ToUpper() == "PEER")
+                            {
+                                <b>Peer Group</b>
+                            }
+                        </td>
+                        <td colspan="1" class="text-center col-md-3">
+                            @if (feedbackForm.UserCategory.ToUpper() == "JUNIOR")
+                            {
+                                <b>Junior Nominees</b>
+                            }
+                        </td>
+                    </tr>
+
+                </table>
+                <br />
+
+                <div>
+                    <p>Based on our interaction in the work environment, I would really appreciate your feedback on my adherence to the ZAQA Core Values over the last half year to help me improve where required. </p>
+                    <p>Read each item below. Using the scale displayed, assign a number that represents the extent to which the behaviour was consistently demonstrated in the past half year. If you have not had sufficient opportunity to observe the behaviour, chose Not Enough Information. Additional information by way of explaining briefly to support your rating can also be included</p>
+                </div>
+                <br />
+                <h3>RATING SCALE</h3>
+                <table class="table table-responsive">
+                    <tr>
+                        <td class="text-center" colspan="1">1</td>
+                        <td colspan="9">Not achieved / Unsatisfactory/ Does not meet job requirements</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center" colspan="1">2</td>
+                        <td colspan="9">Efforts made but partially achieved / Improvements needed</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center" colspan="1">3</td>
+                        <td colspan="9">Average Performance / Acceptable performance </td>
+                    </tr>
+                    <tr>
+                        <td class="text-center" colspan="1">4</td>
+                        <td colspan="9">Target achieved (Good) / Effective / meets job requirements</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center" colspan="1">5</td>
+                        <td colspan="9">Excellent / Exceptional / far exceeds job requirement (Employee has performed exemplary by showing innovation)</td>
+                    </tr>
+                </table>
+                <br />
+                @*<EditForm Model="feedbackForm" OnValidSubmit="@Process">
+            <DataAnnotationsValidator />
+            <ValidationSummary />*@
+
+
+
+                @foreach (var item in TemplateCategories)
+                {
+                    <div class="space-lg">
+                        <p><b>@item.FeedbackTitle</b></p>
+
+                    </div>
+
+                    foreach (ZAQA.SHARED.FeedbackForm detail in FeedbackForms)
+                    {
+                        if (item.TemplateCategoryId == detail.TemplateDetail.TemplateCategoryId)
+                        {
+                            <EditForm Model="detail" OnValidSubmit="@Process">
+                                <div>
+                                    <p>@detail.TemplateDetail.Description</p>
+                                    <div>
+                                        <table class="table table-responsive">
+                                            <tr>
+                                                <td colspan="2">
+                                                    <b>Comment: </b>
+                                                </td>
+                                                <td colspan="10">
+                                                    <InputTextArea @bind-Value="detail.Comment" required class="form-control"></InputTextArea>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2">
+                                                    <b>Score: </b>
+                                                </td>
+                                                <td colspan="10">
+                                                    <InputSelectNumber @bind-Value="detail.Score" class="form-control">
+                                                        <option value="0"> -- select -- </option>
+                                                        @foreach (var item in ratings)
+                                                        {
+                                                            <option value="@item.RatingId">@item.Code - @item.Description</option>
+                                                        }
+                                                    </InputSelectNumber>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </EditForm>
+                        }
+                    }
+                }
+
+
+                
+                <div class="space-lg" style="margin-bottom: 10px;">
+                    @if (feedbackForm.Status == 0)
+                    {
+                        <button type="button" @onclick="() => Process()" class="btn btn-success btn-lg"><span class="oi oi-play-circle" aria-hidden="true"></span> Submit</button>
+                    }
+                    else
+                    {
+                        <h3>Feedback Form has been Submitted...</h3>
+                    }
+                </div>
+                @* </EditForm>*@
+            </div>
+        }
+        else
+        {
+            <h3>No Feedback Form To Fill In...</h3>
+        }
+    </div>
+</div>
+
 
 <hr />
 
@@ -582,6 +215,9 @@ else
     private IEnumerable<ZAQA.SHARED.FeedbackRequest> FeedbackRequests { get; set; } = new List<ZAQA.SHARED.FeedbackRequest>();
     private IEnumerable<ZAQA.SHARED.FeedbackForm> FeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
     private IEnumerable<ZAQA.SHARED.User> Users { get; set; } = new List<ZAQA.SHARED.User>();
+    private List<ZAQA.SHARED.User> SubmittedUsers { get; set; } = new List<ZAQA.SHARED.User>();
+    private List<ZAQA.SHARED.TemplateCategory> TemplateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
+    private IEnumerable<ZAQA.SHARED.TemplateDetail> TemplateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
     private IEnumerable<ZAQA.SHARED.Rating> ratings { get; set; } = new List<ZAQA.SHARED.Rating>();
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
     private ZAQA.SHARED.Appraisal appraisal = new SHARED.Appraisal();
@@ -604,7 +240,8 @@ else
     protected override async void OnInitialized()
     {
         loading = true;
-        StateHasChanged();        
+        ratings = ratingRepo.GetAll();
+        StateHasChanged();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -625,20 +262,32 @@ else
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
-            
+
+
+        //supervisor = userRepo.GetAllComplete().Where(u => u.UserId == feedbackForm.User.SupervisorId).FirstOrDefault();
         //get feedback nominations
         FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 2).ToList();
-        feedbackForm = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.Status == 0).FirstOrDefault();
-
-        supervisor = userRepo.GetAllComplete().Where(u => u.UserId == feedbackForm.User.SupervisorId).FirstOrDefault();
+        FeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId ).ToList();
 
         if (feedbackForm == null)
             feedbackForm = new SHARED.FeedbackForm();
 
-        if (supervisor == null)
-            supervisor = user;
+        //if (supervisor == null)
+        //    supervisor = user;
+
+        foreach (var item in FeedbackForms)
+        {
+            if (!SubmittedUsers.Contains(item.User))
+                SubmittedUsers.Add(item.User);
+
+            if (!TemplateCategories.Contains(item.TemplateDetail.TemplateCategory))
+                TemplateCategories.Add(item.TemplateDetail.TemplateCategory);
+        }
+
+        if (firstRender)
+            FeedbackForms = new List<SHARED.FeedbackForm>();
 
         loading = false;
         StateHasChanged();
@@ -646,25 +295,42 @@ else
 
     protected void Process()
     {
-        
-
-        if (string.IsNullOrEmpty(feedbackForm.FeedbackFormId.ToString()) || feedbackForm.FeedbackFormId == 0)
+        foreach (ZAQA.SHARED.FeedbackForm feedbackForm in FeedbackForms)
         {
+            if (string.IsNullOrEmpty(feedbackForm.FeedbackFormId.ToString()) || feedbackForm.FeedbackFormId == 0)
+            {
 
-            feedbackForm.Status = 1;
-            feedbackForm.FeedbackDate = DateTime.Now;
-            feedbackFormRepo.Add(feedbackForm);
-            toastService.ShowSuccess("360 Degree Feedback has been Submitted", "System Information");
-        }
-        else
-        {
-            feedbackForm.Status = 1;
-            feedbackForm.FeedbackDate = DateTime.Now;
-            feedbackFormRepo.Update(feedbackForm);
-            toastService.ShowSuccess("360 Degree Feedback has been Submitted", "System Information");
+                feedbackForm.Status = 1;
+                feedbackForm.FeedbackDate = DateTime.Now;
+                feedbackFormRepo.Add(feedbackForm);
+                //toastService.ShowSuccess("360 Degree Feedback has been Submitted", "System Information");
+            }
+            else
+            {
+                feedbackForm.Status = 1;
+                feedbackForm.FeedbackDate = DateTime.Now;
+                feedbackFormRepo.Update(feedbackForm);
+                
+            }
         }
         
+        toastService.ShowSuccess("360 Degree Feedback has been Submitted", "System Information");
         StateHasChanged();
     }
-    
+
+    public void Select(int userId)
+    {
+        var myUser = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        FeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.UserId == userId).ToList();
+
+        supervisor = userRepo.GetAllComplete().Where(u => u.UserId == myUser.SupervisorId).FirstOrDefault();
+
+        feedbackForm = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.UserId == myUser.UserId).FirstOrDefault();
+
+
+        if (supervisor == null)
+            supervisor = user;
+
+        StateHasChanged();
+    }
 }

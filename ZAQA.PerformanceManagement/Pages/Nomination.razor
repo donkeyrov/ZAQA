@@ -30,11 +30,9 @@
         <li>The line manager will be the 4th person to provide feedback.</li>
     </ul>
 </div>
-<div class="accordion">
-    <EditForm Model="feedbackRequest" OnValidSubmit="@Process">
-        <DataAnnotationsValidator />
-        <ValidationSummary />
 
+<div class="accordion">
+    
         <table class="table table-responsive">
             <tr class="col-md-12">
                 <td colspan="3">
@@ -70,55 +68,65 @@
             </tr>
             <tr>
                 <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
-                    <ol>
-                        <li>Chief Executive Officer</li>
-                        <li>Heads of Department – Technical and Corporate Services</li>
-                        <li>Managers </li>
-                        <li>Specialists</li>
-                    </ol>
-                    <InputSelectNumber @bind-Value="feedbackRequest.SeniorNomineeId" placeholder="Senior Nominee" id="senior" name="senior" class="form-control">
-                        <option value="0"> -- select -- </option>
-                        @foreach (var item in Users)
-                        {
-                            <option value="@item.UserId">@item.Firstname @item.Surname</option>
-                            <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
-                        }
-                    </InputSelectNumber>
+                    <div style="padding-left: 5px; padding-right: 5px;">
+                        <ol>
+                            <li>Chief Executive Officer</li>
+                            <li>Heads of Department – Technical and Corporate Services</li>
+                            <li>Managers </li>
+                            <li>Specialists</li>
+                        </ol>
+                        <select @onchange="(ChangeEventArgs e) => Select(e, 1)" placeholder="Senior Nominee" id="senior" name="senior" class="form-control">
+                            <option value="0"> -- select -- </option>
+                            @foreach (var item in Users)
+                            {
+                                <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
+                            }
+                        </select>
+                    </div>
                 </td>
-                <td class="col-md-4" >
-                    <ol style="padding-left: 5px; padding-right: 5px;">
-                        <li>Co-workers doing similar work with employee, at the same location in the organization.</li>
-                        <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
-                        <li>Short term workers, such as secondment staff, temporary employees and interns</li>
-                    </ol>
-                    <InputSelectNumber @bind-Value="feedbackRequest.PeerNomineeId" placeholder="Peer Nominee" id="peer" name="peer" class="form-control">
-                        <option value="0"> -- select -- </option>
-                        @foreach (var item in Users)
-                        {
-                            <option value="@item.UserId">@item.Firstname @item.Surname</option>
-                            <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
-                        }
-                    </InputSelectNumber>
+                <td class="col-md-4">
+                    <div style="padding-left: 10px; padding-right: 5px;">
+                        <ol>
+                            <li>Co-workers doing similar work with employee, at the same location in the organization.</li>
+                            <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
+                            <li>Short term workers, such as secondment staff, temporary employees and interns</li>
+                            <li>
+                                <select @onchange="(ChangeEventArgs e) => Select(e, 2)" placeholder="Peer Nominee" id="peer" name="peer" style="z-index: 1;" class="form-control">
+                                    <option value="0"> -- select -- </option>
+                                    @foreach (var item in Users)
+                                    {
+                                        <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                        <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
+                                    }
+                                </select>
+                            </li>
+                        </ol>
+
+                    </div>
                 </td>
-                <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
-                    <ol>
-                        <li>Any Employee that one is supervising or lower in rank to employee</li>
-                    </ol>
-                    <InputSelectNumber @bind-Value="feedbackRequest.JuniorNomineeId" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
-                        <option value="0"> -- select -- </option>
-                        @foreach (var item in Users)
-                        {
-                            <option value="@item.UserId">@item.Firstname @item.Surname</option>
-                            <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
-                        }
-                    </InputSelectNumber>
+                <td class="col-md-4">
+                    <div style="padding-left: 5px; padding-right: 5px;">
+                        <ol>
+                            <li>Any Employee that one is supervising or lower in rank to employee</li>
+                        </ol>
+                        <select @onchange="(ChangeEventArgs e) => Select(e, 3)" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
+                            <option value="0"> -- select -- </option>
+                            @foreach (var item in Users)
+                            {
+                                <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
+                            }
+                        </select>
+                    </div>
+
                 </td>
             </tr>
         </table>
         <div style="margin-bottom: 20px;">
             @if (feedbackRequest.Status == 0)
             {
-                <button type="button" @onclick="()=> Process()" class="btn btn-lg btn-success">Submit Nominations</button>
+                <button type="button" @onclick="() => Process()" class="btn btn-lg btn-success">Submit Nominations</button>
             }
             else if (feedbackRequest.Status == 1)
             {
@@ -133,7 +141,7 @@
                 <h3>Nominations have been Approved</h3>
             }
         </div>
-    </EditForm>
+    
 </div>
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
         OnClickCallback="@(()=> Process())">
@@ -162,6 +170,9 @@
     private string firstname;
     private string lastname;
     bool loading = false;
+    private int seniorNominee = 0;
+    private int peerNominee = 0;
+    private int juniorNominee = 0;
 
     protected override async void OnInitialized()
     {
@@ -230,18 +241,37 @@
             feedbackRequest.UserId = user.UserId;
             feedbackRequest.User = null;
 
+            feedbackRequest.SeniorNomineeId = seniorNominee;
+            feedbackRequest.PeerNomineeId = peerNominee;
+            feedbackRequest.JuniorNomineeId = juniorNominee;
+
             Service.Add(feedbackRequest);
-            toastService.ShowSuccess("360 Degree Feedback has been created", "System Information");
+            toastService.ShowSuccess("360 Degree Feedback Request has been created", "System Information");
         }
         else
         {
             Service.Update(feedbackRequest);
-            toastService.ShowInfo("360 Degree Feedback has been updated!", "System Information");
+            toastService.ShowInfo("360 Degree Feedback Request has been updated!", "System Information");
         }
 
         StateHasChanged(); 
     }
 
+    private void Select(ChangeEventArgs e, int type)
+    {
+        if (type == 1)
+        {
+            seniorNominee = int.Parse(e.Value.ToString());
+        }
+        else if (type == 2)
+        {
+            peerNominee = int.Parse(e.Value.ToString());
+        }
+        else if (type == 3)
+        {
+            juniorNominee = int.Parse(e.Value.ToString());
+        }
+    }
     private void ShowConfirm()
     {
        

@@ -85,8 +85,8 @@
             await sessionStorage.SetItemAsync("firstname", user.Firstname);
             await sessionStorage.SetItemAsync("lastname", user.Surname);
             
-            logginIn = false;
-            processing = false;
+            //logginIn = false;
+            //processing = false;
             UriHelper.NavigateTo("home");
         }
         else

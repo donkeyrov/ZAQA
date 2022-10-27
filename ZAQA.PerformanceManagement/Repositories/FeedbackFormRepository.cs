@@ -1,4 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Syncfusion.Linq;
+using System.Linq;
+using Syncfusion.Blazor.Data;
 using ZAQA.PerformanceManagement.Data;
 using ZAQA.SHARED;
 
@@ -25,7 +28,37 @@ namespace ZAQA.PerformanceManagement.Repositories
                 .ThenInclude(p => p.Position)
                 .Include(u=> u.UserFeedback)
                 .ThenInclude(p=> p.Position)
+                .Include(d=>d.TemplateDetail)
+                .ThenInclude(c=>c.TemplateCategory)
                 .ToList();
+        }
+
+        public IEnumerable<AverageScore> AverageScore(int userID)
+        {
+            IEnumerable<AverageScore> scores = dbContext.Set<FeedbackForm>()
+                .Where(f => f.UserId == userID)
+                .Select(f => new AverageScore()
+                    {
+                        AppraisalId = f.AppraisalId, 
+                        UserId = f.UserId, 
+                        TemplateDetailId = f.TemplateDetailId, 
+                        Score = f.Score
+                    }
+                );
+
+            var avScores = scores
+                .GroupBy(f => new { f.AppraisalId, f.TemplateDetailId, f.UserId })
+                .Select(f => new AverageScore()
+                    {
+                        AppraisalId = f.Max(x => x.AppraisalId),
+                        UserId = f.Max(x => x.UserId),
+                        TemplateDetailId = f.Max(x=> x.TemplateDetailId),
+                        Score = (int)f.Average(x=> x.Score)
+                }
+                );
+
+            return avScores;
+
         }
     }
 }

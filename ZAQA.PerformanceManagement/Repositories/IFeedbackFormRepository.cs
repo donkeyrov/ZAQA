@@ -8,5 +8,6 @@ namespace ZAQA.PerformanceManagement.Repositories
     public interface IFeedbackFormRepository : IGenericRepository<FeedbackForm>
     {
         public IEnumerable<FeedbackForm> GetAllComplete();
+        public IEnumerable<AverageScore> AverageScore(int userID);
     }
 }

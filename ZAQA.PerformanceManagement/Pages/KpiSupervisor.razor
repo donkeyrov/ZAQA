@@ -15,6 +15,7 @@
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject KeyPerformanceIndicatorActivitiesRepository kpiactivitiesRepo;
 @inject UserKpiRepository userKpiRepo;
+@inject FeedbackFormRepository feedBackRepo;
 @inject FinalAppraisalRepository finalAppraisalRepo;
 @inject TemplateRepository templateRepo;
 @inject TemplateCategoryRepository tempCategoryRepo;
@@ -267,21 +268,32 @@ else
                                                                 <th></th>
                                                             }
 
-                                                            <th>Rating</th>
+                                                            <th class="text-center">Rating</th>
                                                             <th>Comments</th>
                                                         </tr>
                                                         @foreach (FinalAppraisal det in FinalAppraisals)
                                                         {
                                                             if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
                                                             {
+                                                                var scoreObj = Scores.Where(s => s.TemplateDetailId == det.TemplateDetailId).FirstOrDefault();
+
+                                                                int score = 0;
+                                                                if (scoreObj != null)
+                                                                {
+                                                                    score = scoreObj.Score;
+                                                                    det.RatingSupervisor = scoreObj.Score;
+                                                                }
+
                                                                 <tr>
                                                                     <td class="col-md-1 text-center">@det.OrderNo </td>
                                                                     <td>
                                                                         <b>@det.Question</b>
                                                                         <p class="superscript">@det.SubQuestion</p>
                                                                     </td>
-                                                                    <td class="col-md-3" style="max-width: 70px;">
-                                                                        <EditForm Model="det" OnValidSubmit="@Process">
+                                                                    <td class="col-md-2 text-center" style="max-width: 70px;">
+                                                                        <b>@score</b>
+
+                                                                        @*<EditForm Model="det" OnValidSubmit="@Process">
                                                                             <InputSelectNumber @bind-Value="det.RatingSupervisor" placeholder="Rating Supervisor" id="rating" name="rating" class="form-control">
                                                                                 <option value="0"> -- select -- </option>
                                                                                 @foreach (var item in ratings)
@@ -289,9 +301,9 @@ else
                                                                                     <option value="@item.Code">@item.Code - @item.Description</option>
                                                                                 }
                                                                             </InputSelectNumber>
-                                                                        </EditForm>
+                                                                        </EditForm>*@
                                                                     </td>
-                                                                    <td class="col-md-3">
+                                                                    <td class="col-md-4">
                                                                         <EditForm Model="det" OnValidSubmit="@Process">
                                                                             <InputText @bind-Value="det.AnswerSupervisor" class="form-control" placeholder="Comments" id="comment" name="comment" />
                                                                         </EditForm>
@@ -520,6 +532,7 @@ else
     private IEnumerable<ZAQA.SHARED.TemplateDetail> templateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
     private IEnumerable<ZAQA.SHARED.TemplateCategory> templateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
     private List<ZAQA.SHARED.User> Users { get; set; } = new List<ZAQA.SHARED.User>();
+    private List<ZAQA.SHARED.AverageScore> Scores { get; set; } = new List<ZAQA.SHARED.AverageScore>();
 
     private bool showModal = false;
     private bool showModal2 = false;
@@ -775,6 +788,9 @@ else
 
         if (FinalAppraisals.Any())
             activityStatus = FinalAppraisals.FirstOrDefault().Status;
+        
+        //get average scores for user
+        Scores = feedBackRepo.AverageScore(id).ToList();
 
         StateHasChanged();
     }

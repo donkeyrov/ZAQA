@@ -48,6 +48,10 @@
                                     <label for="details">Details</label>
                                     <InputTextArea @bind-Value="templateCategory.Details" placeholder="Details" id="details" name="details" class="form-control"/>
                                 </div>
+                                <div class="space">
+                                    <label for="title">Feedback Title</label>
+                                    <InputText @bind-Value="templateCategory.FeedbackTitle" placeholder="Feedback Title" id="title" name="title" class="form-control" />
+                                </div>
                                 <div class="row col-lg-12 col-md-12">
                                     <div class="space">
                                         <label for="weight">Weight</label>
@@ -58,30 +62,35 @@
                                         <InputNumber @bind-Value="templateCategory.OrderNo" placeholder="Order Number" id="orderno" name="orderno" class="form-control" />
                                     </div>
                                 </div>
-                                <div class="space">
-                                    <label for="template">Category Type</label>
-                                    <InputSelectNumber @bind-Value="templateCategory.Type" placeholder="Template" id="template" name="template" class="form-control">
-                                        <option value="0"> -- select -- </option>
-                                        <option value="1">Key Role Objectives</option>
-                                        <option class="superscript" disabled>Key Role Objectives</option>
-                                        <option value="2">Individual Work Attributes</option>
-                                        <option class="superscript" disabled>Individual Work Attributes</option>
-                                        <option value="3">ZAQA Core Values</option>
-                                        <option class="superscript" disabled>ZAQA Core Values</option>
-                                        <option value="4">Leadership Competences</option>
-                                        <option class="superscript" disabled>Leadership Competences</option>
-                                        <option value="5">Consolidated Scores</option>
-                                        <option class="superscript" disabled>Consolidated Scores</option>
-                                        <option value="6">Training and Development</option>
-                                        <option class="superscript" disabled>Training and Development</option>
-                                        <option value="7">Recommendation</option>
-                                        <option class="superscript" disabled>Recommendation</option>
-                                        <option value="8">Performance Objectives for Subsequent Period</option>
-                                        <option class="superscript" disabled>Performance Objectives for Subsequent Period</option>
-                                    </InputSelectNumber>
+                                <div class="row col-lg-12 col-md-12">
+                                    <div class="space">
+                                        <label for="template">Category Type</label>
+                                        <InputSelectNumber @bind-Value="templateCategory.Type" placeholder="Template" id="template" name="template" class="form-control">
+                                            <option value="0"> -- select -- </option>
+                                            <option value="1">Key Role Objectives</option>
+                                            <option class="superscript" disabled>Key Role Objectives</option>
+                                            <option value="2">Individual Work Attributes</option>
+                                            <option class="superscript" disabled>Individual Work Attributes</option>
+                                            <option value="3">ZAQA Core Values</option>
+                                            <option class="superscript" disabled>ZAQA Core Values</option>
+                                            <option value="4">Leadership Competences</option>
+                                            <option class="superscript" disabled>Leadership Competences</option>
+                                            <option value="5">Consolidated Scores</option>
+                                            <option class="superscript" disabled>Consolidated Scores</option>
+                                            <option value="6">Training and Development</option>
+                                            <option class="superscript" disabled>Training and Development</option>
+                                            <option value="7">Recommendation</option>
+                                            <option class="superscript" disabled>Recommendation</option>
+                                            <option value="8">Performance Objectives for Subsequent Period</option>
+                                            <option class="superscript" disabled>Performance Objectives for Subsequent Period</option>
+                                        </InputSelectNumber>
+                                    </div>
+                                    <div class="space-md">
+                                        <label for="feedback">Is Feedback Category</label>
+                                        <InputCheckbox @bind-Value="templateCategory.FeedBack"  id="feedback" name="feedback" class="checkbox" />
+                                    </div>
                                 </div>
-
-
+                                
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -296,6 +305,12 @@ else
             toastService.ShowWarning("Template Category Weights Should Not exceed 100, please review the template categories", "System Information");
             return;
         }
+
+        if (string.IsNullOrEmpty(templateCategory.Details))
+            templateCategory.Details = string.Empty;
+
+        if (string.IsNullOrEmpty(templateCategory.FeedbackTitle))
+            templateCategory.FeedbackTitle = string.Empty;
 
         if (string.IsNullOrEmpty(templateCategory.TemplateCategoryId.ToString()) || templateCategory.TemplateCategoryId == 0)
         {

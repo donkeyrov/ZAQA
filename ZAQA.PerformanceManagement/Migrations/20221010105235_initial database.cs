@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace ZAQA.PerformanceManagement.Migrations
 {
-    public partial class initialDB : Migration
+    public partial class initialdatabase : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
@@ -94,25 +94,6 @@ namespace ZAQA.PerformanceManagement.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Branches",
-                columns: table => new
-                {
-                    BranchId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TownId = table.Column<int>(type: "int", nullable: false),
-                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Details = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Branches", x => x.BranchId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Comments",
                 columns: table => new
                 {
@@ -132,24 +113,6 @@ namespace ZAQA.PerformanceManagement.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Comments", x => x.CommentId);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Departments",
-                columns: table => new
-                {
-                    DepartmentId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Code = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    BranchId = table.Column<int>(type: "int", nullable: false),
-                    Active = table.Column<bool>(type: "bit", nullable: false),
-                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Departments", x => x.DepartmentId);
                 });
 
             migrationBuilder.CreateTable(
@@ -175,19 +138,16 @@ namespace ZAQA.PerformanceManagement.Migrations
                 columns: table => new
                 {
                     FeedbackRequestId = table.Column<int>(type: "int", nullable: false),
-                    AppraisalPeriodId = table.Column<int>(type: "int", nullable: false),
-                    CategoryId = table.Column<int>(type: "int", nullable: false),
-                    KpiId = table.Column<int>(type: "int", nullable: false),
+                    AppraisalId = table.Column<int>(type: "int", nullable: false),
                     UserId = table.Column<int>(type: "int", nullable: false),
-                    ContactName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ContactEmail = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    MessageRequest = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    MessageFeedback = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    RequestGuid = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Subject = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Link = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Replied = table.Column<bool>(type: "bit", nullable: false),
-                    DateReplied = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    SeniorNomineeId = table.Column<int>(type: "int", nullable: false),
+                    PeerNomineeId = table.Column<int>(type: "int", nullable: false),
+                    JuniorNomineeId = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    SupervisorId = table.Column<int>(type: "int", nullable: false),
+                    SupervisorApproveDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    DirectorId = table.Column<int>(type: "int", nullable: false),
+                    DirectorApproveDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -196,30 +156,34 @@ namespace ZAQA.PerformanceManagement.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "FeedbackRequests",
+                name: "FinalAppraisals",
                 columns: table => new
                 {
-                    FeedbackRequestId = table.Column<int>(type: "int", nullable: false)
+                    FinalAppraisalId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    AppraisalPeriodId = table.Column<int>(type: "int", nullable: false),
-                    CategoryId = table.Column<int>(type: "int", nullable: false),
-                    KpiId = table.Column<int>(type: "int", nullable: false),
+                    AppraisalId = table.Column<int>(type: "int", nullable: false),
                     UserId = table.Column<int>(type: "int", nullable: false),
-                    ContactName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ContactEmail = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    MessageRequest = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    MessageFeedback = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    RequestGuid = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Subject = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Link = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Replied = table.Column<bool>(type: "bit", nullable: false),
-                    DateReplied = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    SupervisorId = table.Column<int>(type: "int", nullable: false),
+                    TemplateCategoryId = table.Column<int>(type: "int", nullable: false),
+                    Question = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SubQuestion = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    OrderNo = table.Column<int>(type: "int", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    AnswerSelf = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    AnswerSupervisor = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    RatingSelf = table.Column<float>(type: "real", nullable: false),
+                    RatingSupervisor = table.Column<float>(type: "real", nullable: false),
+                    Color = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Weight = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    Link1 = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Link2 = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_FeedbackRequests", x => x.FeedbackRequestId);
+                    table.PrimaryKey("PK_FinalAppraisals", x => x.FinalAppraisalId);
                 });
 
             migrationBuilder.CreateTable(
@@ -336,54 +300,12 @@ namespace ZAQA.PerformanceManagement.Migrations
                     BranchId = table.Column<int>(type: "int", nullable: false),
                     DepartmentId = table.Column<int>(type: "int", nullable: false),
                     SectionId = table.Column<int>(type: "int", nullable: false),
-                    PositionId = table.Column<int>(type: "int", nullable: false)
+                    PositionId = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                });
-
-            migrationBuilder.CreateTable(
-                name: "KeyPerformanceIndicators",
-                columns: table => new
-                {
-                    KeyPerformanceIndicatorId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Weight = table.Column<float>(type: "real", nullable: false),
-                    KeyPerformanceAreaId = table.Column<int>(type: "int", nullable: false),
-                    IsGeneric = table.Column<bool>(type: "bit", nullable: false),
-                    BranchId = table.Column<int>(type: "int", nullable: false),
-                    DepartmentId = table.Column<int>(type: "int", nullable: false),
-                    SectionId = table.Column<int>(type: "int", nullable: false),
-                    PositionId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_KeyPerformanceIndicators", x => x.KeyPerformanceIndicatorId);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "KeyPerformanceIndicatorTemps",
-                columns: table => new
-                {
-                    KeyPerformanceIndicatorTempId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<int>(type: "int", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    KeyPerformanceAreaId = table.Column<int>(type: "int", nullable: false),
-                    ParentKpiId = table.Column<int>(type: "int", nullable: false),
-                    Type = table.Column<int>(type: "int", nullable: false),
-                    Target = table.Column<float>(type: "real", nullable: false),
-                    Weight = table.Column<float>(type: "real", nullable: false),
-                    IsManual = table.Column<bool>(type: "bit", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    KpiId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_KeyPerformanceIndicatorTemps", x => x.KeyPerformanceIndicatorTempId);
                 });
 
             migrationBuilder.CreateTable(
@@ -478,27 +400,6 @@ namespace ZAQA.PerformanceManagement.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Positions",
-                columns: table => new
-                {
-                    PositionId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Code = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ShortDesc = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    LongDesc = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    JobGradeId = table.Column<int>(type: "int", nullable: false),
-                    JobTitleId = table.Column<int>(type: "int", nullable: false),
-                    ManNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ReportsToPosition = table.Column<int>(type: "int", nullable: false),
-                    Hierarchy = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Positions", x => x.PositionId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Ratings",
                 columns: table => new
                 {
@@ -551,21 +452,24 @@ namespace ZAQA.PerformanceManagement.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Sections",
+                name: "SectionComments",
                 columns: table => new
                 {
-                    SectionId = table.Column<int>(type: "int", nullable: false)
+                    SectionCommentsId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    DepartmentId = table.Column<int>(type: "int", nullable: false),
-                    Code = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Details = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    CreateBy = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    AppraisalId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    TemplateId = table.Column<int>(type: "int", nullable: false),
+                    CategoryId = table.Column<int>(type: "int", nullable: false),
+                    CommentSelf = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CommentSupervisor = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Sections", x => x.SectionId);
+                    table.PrimaryKey("PK_SectionComments", x => x.SectionCommentsId);
                 });
 
             migrationBuilder.CreateTable(
@@ -575,10 +479,14 @@ namespace ZAQA.PerformanceManagement.Migrations
                     SettingsId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     BusinessName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Logo = table.Column<byte[]>(type: "varbinary(max)", nullable: false),
+                    Logo = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
                     Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Server = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    NoAppraisals = table.Column<int>(type: "int", nullable: false)
+                    MinKPIs = table.Column<int>(type: "int", nullable: false),
+                    MaxKPIs = table.Column<int>(type: "int", nullable: false),
+                    AllowDiscussions = table.Column<bool>(type: "bit", nullable: false),
+                    AllowNotifications = table.Column<bool>(type: "bit", nullable: false),
+                    NumberOfAppraisals = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -636,25 +544,6 @@ namespace ZAQA.PerformanceManagement.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "TemplateCategories",
-                columns: table => new
-                {
-                    TemplateCategoryId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TemplateId = table.Column<int>(type: "int", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    OrderNo = table.Column<int>(type: "int", nullable: false),
-                    Type = table.Column<int>(type: "int", nullable: false),
-                    Weight = table.Column<float>(type: "real", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_TemplateCategories", x => x.TemplateCategoryId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "TemplateCategoryArches",
                 columns: table => new
                 {
@@ -688,24 +577,6 @@ namespace ZAQA.PerformanceManagement.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "TemplateDetails",
-                columns: table => new
-                {
-                    TemplateDetailId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    TemplateCategoryId = table.Column<int>(type: "int", nullable: false),
-                    Question = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    OrderNo = table.Column<int>(type: "int", nullable: false),
-                    Weight = table.Column<float>(type: "real", nullable: false),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_TemplateDetails", x => x.TemplateDetailId);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Templates",
                 columns: table => new
                 {
@@ -736,6 +607,28 @@ namespace ZAQA.PerformanceManagement.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Towns", x => x.TownId);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TrainingAndDevelopments",
+                columns: table => new
+                {
+                    TrainingAndDevelopmentId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AppraisalId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    TemplateId = table.Column<int>(type: "int", nullable: false),
+                    CategoryId = table.Column<int>(type: "int", nullable: false),
+                    Weakness = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CorrectiveAction = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ReviewDate = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TrainingAndDevelopments", x => x.TrainingAndDevelopmentId);
                 });
 
             migrationBuilder.CreateTable(
@@ -786,28 +679,13 @@ namespace ZAQA.PerformanceManagement.Migrations
                     SubKeyPerformanceIndicatorId = table.Column<int>(type: "int", nullable: false),
                     Target = table.Column<float>(type: "real", nullable: false),
                     Actual = table.Column<float>(type: "real", nullable: false),
-                    Weight = table.Column<float>(type: "real", nullable: false)
+                    Weight = table.Column<float>(type: "real", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
-                });
-
-            migrationBuilder.CreateTable(
-                name: "UserKpis",
-                columns: table => new
-                {
-                    UserKpiId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    UserId = table.Column<int>(type: "int", nullable: false),
-                    KeyPerformanceIndicatorId = table.Column<int>(type: "int", nullable: false),
-                    SubKeyPerformanceIndicatorId = table.Column<int>(type: "int", nullable: false),
-                    Target = table.Column<float>(type: "real", nullable: false),
-                    Actual = table.Column<float>(type: "real", nullable: false),
-                    Weight = table.Column<float>(type: "real", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_UserKpis", x => x.UserKpiId);
                 });
 
             migrationBuilder.CreateTable(
@@ -845,6 +723,229 @@ namespace ZAQA.PerformanceManagement.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Positions",
+                columns: table => new
+                {
+                    PositionId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Code = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ShortDesc = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    LongDesc = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    StatusId = table.Column<int>(type: "int", nullable: false),
+                    JobGradeId = table.Column<int>(type: "int", nullable: false),
+                    JobTitleId = table.Column<int>(type: "int", nullable: false),
+                    ManNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ReportsToPosition = table.Column<int>(type: "int", nullable: false),
+                    Hierarchy = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Positions", x => x.PositionId);
+                    table.ForeignKey(
+                        name: "FK_Positions_JobGrades_JobGradeId",
+                        column: x => x.JobGradeId,
+                        principalTable: "JobGrades",
+                        principalColumn: "JobGradeId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Positions_JobTitles_JobTitleId",
+                        column: x => x.JobTitleId,
+                        principalTable: "JobTitles",
+                        principalColumn: "JobTitleId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Positions_Statuses_StatusId",
+                        column: x => x.StatusId,
+                        principalTable: "Statuses",
+                        principalColumn: "StatusId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TemplateCategories",
+                columns: table => new
+                {
+                    TemplateCategoryId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TemplateId = table.Column<int>(type: "int", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Details = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FeedbackTitle = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    OrderNo = table.Column<int>(type: "int", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    FeedBack = table.Column<bool>(type: "bit", nullable: false),
+                    Weight = table.Column<float>(type: "real", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TemplateCategories", x => x.TemplateCategoryId);
+                    table.ForeignKey(
+                        name: "FK_TemplateCategories_Templates_TemplateId",
+                        column: x => x.TemplateId,
+                        principalTable: "Templates",
+                        principalColumn: "TemplateId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Branches",
+                columns: table => new
+                {
+                    BranchId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TownId = table.Column<int>(type: "int", nullable: false),
+                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Details = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Branches", x => x.BranchId);
+                    table.ForeignKey(
+                        name: "FK_Branches_Towns_TownId",
+                        column: x => x.TownId,
+                        principalTable: "Towns",
+                        principalColumn: "TownId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "TemplateDetails",
+                columns: table => new
+                {
+                    TemplateDetailId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    TemplateCategoryId = table.Column<int>(type: "int", nullable: false),
+                    Question = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SubQuestion = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    OrderNo = table.Column<int>(type: "int", nullable: false),
+                    Type = table.Column<int>(type: "int", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Formula = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Weakness = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CorrectiveAction = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ReviewDate = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    EmployeeComment = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    SupervisorComment = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_TemplateDetails", x => x.TemplateDetailId);
+                    table.ForeignKey(
+                        name: "FK_TemplateDetails_TemplateCategories_TemplateCategoryId",
+                        column: x => x.TemplateCategoryId,
+                        principalTable: "TemplateCategories",
+                        principalColumn: "TemplateCategoryId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Departments",
+                columns: table => new
+                {
+                    DepartmentId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Code = table.Column<string>(type: "nvarchar(3)", maxLength: 3, nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    BranchId = table.Column<int>(type: "int", nullable: false),
+                    Active = table.Column<bool>(type: "bit", nullable: false),
+                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Departments", x => x.DepartmentId);
+                    table.ForeignKey(
+                        name: "FK_Departments_Branches_BranchId",
+                        column: x => x.BranchId,
+                        principalTable: "Branches",
+                        principalColumn: "BranchId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Sections",
+                columns: table => new
+                {
+                    SectionId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DepartmentId = table.Column<int>(type: "int", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Name = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    Details = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreateBy = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Sections", x => x.SectionId);
+                    table.ForeignKey(
+                        name: "FK_Sections_Departments_DepartmentId",
+                        column: x => x.DepartmentId,
+                        principalTable: "Departments",
+                        principalColumn: "DepartmentId",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "KeyPerformanceIndicators",
+                columns: table => new
+                {
+                    KeyPerformanceIndicatorId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Weight = table.Column<float>(type: "real", nullable: false),
+                    KeyPerformanceAreaId = table.Column<int>(type: "int", nullable: false),
+                    IsGeneric = table.Column<bool>(type: "bit", nullable: false),
+                    BranchId = table.Column<int>(type: "int", nullable: false),
+                    DepartmentId = table.Column<int>(type: "int", nullable: true),
+                    SectionId = table.Column<int>(type: "int", nullable: true),
+                    PositionId = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_KeyPerformanceIndicators", x => x.KeyPerformanceIndicatorId);
+                    table.ForeignKey(
+                        name: "FK_KeyPerformanceIndicators_Branches_BranchId",
+                        column: x => x.BranchId,
+                        principalTable: "Branches",
+                        principalColumn: "BranchId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_KeyPerformanceIndicators_Departments_DepartmentId",
+                        column: x => x.DepartmentId,
+                        principalTable: "Departments",
+                        principalColumn: "DepartmentId");
+                    table.ForeignKey(
+                        name: "FK_KeyPerformanceIndicators_KeyPerformanceAreas_KeyPerformanceAreaId",
+                        column: x => x.KeyPerformanceAreaId,
+                        principalTable: "KeyPerformanceAreas",
+                        principalColumn: "KeyPerformanceAreaId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_KeyPerformanceIndicators_Positions_PositionId",
+                        column: x => x.PositionId,
+                        principalTable: "Positions",
+                        principalColumn: "PositionId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_KeyPerformanceIndicators_Sections_SectionId",
+                        column: x => x.SectionId,
+                        principalTable: "Sections",
+                        principalColumn: "SectionId");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new
                 {
@@ -855,17 +956,24 @@ namespace ZAQA.PerformanceManagement.Migrations
                     ManNumber = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     Firstname = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Surname = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Othername = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Nrc = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Address = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Phone = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Address = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     BranchId = table.Column<int>(type: "int", nullable: false),
-                    DepartmentId = table.Column<int>(type: "int", nullable: false),
-                    SectionId = table.Column<int>(type: "int", nullable: false),
-                    EmployeeTypeId = table.Column<int>(type: "int", nullable: false),
+                    DepartmentId = table.Column<int>(type: "int", nullable: true),
+                    SectionId = table.Column<int>(type: "int", nullable: true),
+                    EmployeeTypeId = table.Column<int>(type: "int", nullable: true),
+                    JobTitleId = table.Column<int>(type: "int", nullable: false),
+                    JobGradeId = table.Column<int>(type: "int", nullable: false),
+                    GenderId = table.Column<int>(type: "int", nullable: false),
+                    TownId = table.Column<int>(type: "int", nullable: false),
                     PositionId = table.Column<int>(type: "int", nullable: false),
-                    SupervisorId = table.Column<int>(type: "int", nullable: false),
+                    SupervisorId = table.Column<int>(type: "int", nullable: true),
                     UseAD = table.Column<bool>(type: "bit", nullable: false),
                     Active = table.Column<bool>(type: "bit", nullable: false),
+                    IsSupervisor = table.Column<bool>(type: "bit", nullable: false),
                     StartWorkDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndWorkDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false),
@@ -874,6 +982,184 @@ namespace ZAQA.PerformanceManagement.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Users", x => x.UserId);
+                    table.ForeignKey(
+                        name: "FK_Users_Branches_BranchId",
+                        column: x => x.BranchId,
+                        principalTable: "Branches",
+                        principalColumn: "BranchId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Users_Departments_DepartmentId",
+                        column: x => x.DepartmentId,
+                        principalTable: "Departments",
+                        principalColumn: "DepartmentId");
+                    table.ForeignKey(
+                        name: "FK_Users_EmployeeTypes_EmployeeTypeId",
+                        column: x => x.EmployeeTypeId,
+                        principalTable: "EmployeeTypes",
+                        principalColumn: "EmployeeTypeId");
+                    table.ForeignKey(
+                        name: "FK_Users_Positions_PositionId",
+                        column: x => x.PositionId,
+                        principalTable: "Positions",
+                        principalColumn: "PositionId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Users_Sections_SectionId",
+                        column: x => x.SectionId,
+                        principalTable: "Sections",
+                        principalColumn: "SectionId");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FeedbackForms",
+                columns: table => new
+                {
+                    FeedbackFormId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AppraisalId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    UserCategory = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Link = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    UserFeedbackId = table.Column<int>(type: "int", nullable: false),
+                    FeedbackDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TemplateDetailId = table.Column<int>(type: "int", nullable: false),
+                    Comment = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Score = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FeedbackForms", x => x.FeedbackFormId);
+                    table.ForeignKey(
+                        name: "FK_FeedbackForms_TemplateDetails_TemplateDetailId",
+                        column: x => x.TemplateDetailId,
+                        principalTable: "TemplateDetails",
+                        principalColumn: "TemplateDetailId",
+                        onDelete: ReferentialAction.NoAction);
+                    table.ForeignKey(
+                        name: "FK_FeedbackForms_Users_UserFeedbackId",
+                        column: x => x.UserFeedbackId,
+                        principalTable: "Users",
+                        principalColumn: "UserId",
+                        onDelete: ReferentialAction.NoAction);
+                    table.ForeignKey(
+                        name: "FK_FeedbackForms_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "UserId",
+                        onDelete: ReferentialAction.NoAction);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FeedbackRequests",
+                columns: table => new
+                {
+                    FeedbackRequestId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    AppraisalId = table.Column<int>(type: "int", nullable: false),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    SeniorNomineeId = table.Column<int>(type: "int", nullable: false),
+                    PeerNomineeId = table.Column<int>(type: "int", nullable: false),
+                    JuniorNomineeId = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    SupervisorId = table.Column<int>(type: "int", nullable: false),
+                    SupervisorApproveDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    DirectorId = table.Column<int>(type: "int", nullable: false),
+                    DirectorApproveDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FeedbackRequests", x => x.FeedbackRequestId);
+                    table.ForeignKey(
+                        name: "FK_FeedbackRequests_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "UserId",
+                        onDelete: ReferentialAction.NoAction);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "KeyPerformanceIndicatorActivities",
+                columns: table => new
+                {
+                    KeyPerformanceIndicatorActivitiesId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    KeyPerformanceIndicatorId = table.Column<int>(type: "int", nullable: false),
+                    PlannedActivity = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ExpectedOutcome = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PerformanceIndicator = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Weight = table.Column<float>(type: "real", nullable: false),
+                    PlannedDeliveryDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CreatedDate = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ApprovedBy = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ApprovedDate = table.Column<DateTime>(type: "datetime2", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_KeyPerformanceIndicatorActivities", x => x.KeyPerformanceIndicatorActivitiesId);
+                    table.ForeignKey(
+                        name: "FK_KeyPerformanceIndicatorActivities_KeyPerformanceIndicators_KeyPerformanceIndicatorId",
+                        column: x => x.KeyPerformanceIndicatorId,
+                        principalTable: "KeyPerformanceIndicators",
+                        principalColumn: "KeyPerformanceIndicatorId",
+                        onDelete: ReferentialAction.NoAction);
+                    table.ForeignKey(
+                        name: "FK_KeyPerformanceIndicatorActivities_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "UserId",
+                        onDelete: ReferentialAction.NoAction);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "UserKpis",
+                columns: table => new
+                {
+                    UserKpiId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false),
+                    SupervisorId = table.Column<int>(type: "int", nullable: false),
+                    KeyPerformanceIndicatorId = table.Column<int>(type: "int", nullable: false),
+                    KeyPerformanceIndicatorActivitiesId = table.Column<int>(type: "int", nullable: false),
+                    DateDelivered = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    WeightedScoreSelf = table.Column<int>(type: "int", nullable: false),
+                    WeightedScoreSupervisor = table.Column<int>(type: "int", nullable: false),
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    CommentSelf = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CommentSupervisor = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Link1 = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Link2 = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    DateCreated = table.Column<DateTime>(type: "datetime2", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserKpis", x => x.UserKpiId);
+                    table.ForeignKey(
+                        name: "FK_UserKpis_KeyPerformanceIndicatorActivities_KeyPerformanceIndicatorActivitiesId",
+                        column: x => x.KeyPerformanceIndicatorActivitiesId,
+                        principalTable: "KeyPerformanceIndicatorActivities",
+                        principalColumn: "KeyPerformanceIndicatorActivitiesId",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_UserKpis_KeyPerformanceIndicators_KeyPerformanceIndicatorId",
+                        column: x => x.KeyPerformanceIndicatorId,
+                        principalTable: "KeyPerformanceIndicators",
+                        principalColumn: "KeyPerformanceIndicatorId",
+                        onDelete: ReferentialAction.NoAction);
+                    table.ForeignKey(
+                        name: "FK_UserKpis_Users_UserId",
+                        column: x => x.UserId,
+                        principalTable: "Users",
+                        principalColumn: "UserId",
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateIndex(
@@ -881,6 +1167,16 @@ namespace ZAQA.PerformanceManagement.Migrations
                 table: "Branches",
                 column: "Name",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Branches_TownId",
+                table: "Branches",
+                column: "TownId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Departments_BranchId",
+                table: "Departments",
+                column: "BranchId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Departments_Code",
@@ -899,6 +1195,26 @@ namespace ZAQA.PerformanceManagement.Migrations
                 table: "EmployeeTypes",
                 column: "Code",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FeedbackForms_TemplateDetailId",
+                table: "FeedbackForms",
+                column: "TemplateDetailId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FeedbackForms_UserFeedbackId",
+                table: "FeedbackForms",
+                column: "UserFeedbackId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FeedbackForms_UserId",
+                table: "FeedbackForms",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_FeedbackRequests_UserId",
+                table: "FeedbackRequests",
+                column: "UserId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Genders_Code",
@@ -925,10 +1241,60 @@ namespace ZAQA.PerformanceManagement.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_KeyPerformanceIndicatorActivities_KeyPerformanceIndicatorId",
+                table: "KeyPerformanceIndicatorActivities",
+                column: "KeyPerformanceIndicatorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_KeyPerformanceIndicatorActivities_UserId",
+                table: "KeyPerformanceIndicatorActivities",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_KeyPerformanceIndicators_BranchId",
+                table: "KeyPerformanceIndicators",
+                column: "BranchId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_KeyPerformanceIndicators_DepartmentId",
+                table: "KeyPerformanceIndicators",
+                column: "DepartmentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_KeyPerformanceIndicators_KeyPerformanceAreaId",
+                table: "KeyPerformanceIndicators",
+                column: "KeyPerformanceAreaId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_KeyPerformanceIndicators_PositionId",
+                table: "KeyPerformanceIndicators",
+                column: "PositionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_KeyPerformanceIndicators_SectionId",
+                table: "KeyPerformanceIndicators",
+                column: "SectionId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Modules_Name",
                 table: "Modules",
                 column: "Name",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Positions_JobGradeId",
+                table: "Positions",
+                column: "JobGradeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Positions_JobTitleId",
+                table: "Positions",
+                column: "JobTitleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Positions_StatusId",
+                table: "Positions",
+                column: "StatusId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_RoleModules_ModuleId_RoleId",
@@ -941,6 +1307,11 @@ namespace ZAQA.PerformanceManagement.Migrations
                 table: "Sections",
                 column: "Code",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Sections_DepartmentId",
+                table: "Sections",
+                column: "DepartmentId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Sections_Name",
@@ -973,6 +1344,16 @@ namespace ZAQA.PerformanceManagement.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_TemplateCategories_TemplateId",
+                table: "TemplateCategories",
+                column: "TemplateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TemplateDetails_TemplateCategoryId",
+                table: "TemplateDetails",
+                column: "TemplateCategoryId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Templates_Name",
                 table: "Templates",
                 column: "Name",
@@ -991,10 +1372,35 @@ namespace ZAQA.PerformanceManagement.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_UserKpis_KeyPerformanceIndicatorActivitiesId",
+                table: "UserKpis",
+                column: "KeyPerformanceIndicatorActivitiesId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserKpis_KeyPerformanceIndicatorId",
+                table: "UserKpis",
+                column: "KeyPerformanceIndicatorId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserKpis_UserId",
+                table: "UserKpis",
+                column: "UserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_UserRoles_UserId_RoleId",
                 table: "UserRoles",
                 columns: new[] { "UserId", "RoleId" },
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_BranchId",
+                table: "Users",
+                column: "BranchId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_DepartmentId",
+                table: "Users",
+                column: "DepartmentId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_Email",
@@ -1003,10 +1409,25 @@ namespace ZAQA.PerformanceManagement.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_Users_EmployeeTypeId",
+                table: "Users",
+                column: "EmployeeTypeId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Users_ManNumber",
                 table: "Users",
                 column: "ManNumber",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_PositionId",
+                table: "Users",
+                column: "PositionId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_SectionId",
+                table: "Users",
+                column: "SectionId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_Username",
@@ -1030,16 +1451,10 @@ namespace ZAQA.PerformanceManagement.Migrations
                 name: "Appraisals");
 
             migrationBuilder.DropTable(
-                name: "Branches");
-
-            migrationBuilder.DropTable(
                 name: "Comments");
 
             migrationBuilder.DropTable(
-                name: "Departments");
-
-            migrationBuilder.DropTable(
-                name: "EmployeeTypes");
+                name: "FeedbackForms");
 
             migrationBuilder.DropTable(
                 name: "FeedbackRequestArches");
@@ -1048,31 +1463,19 @@ namespace ZAQA.PerformanceManagement.Migrations
                 name: "FeedbackRequests");
 
             migrationBuilder.DropTable(
+                name: "FinalAppraisals");
+
+            migrationBuilder.DropTable(
                 name: "Genders");
 
             migrationBuilder.DropTable(
                 name: "GradingSchemes");
 
             migrationBuilder.DropTable(
-                name: "JobGrades");
-
-            migrationBuilder.DropTable(
-                name: "JobTitles");
-
-            migrationBuilder.DropTable(
                 name: "KeyPerformanceAreaArches");
 
             migrationBuilder.DropTable(
-                name: "KeyPerformanceAreas");
-
-            migrationBuilder.DropTable(
                 name: "KeyPerformanceIndicatorArches");
-
-            migrationBuilder.DropTable(
-                name: "KeyPerformanceIndicators");
-
-            migrationBuilder.DropTable(
-                name: "KeyPerformanceIndicatorTemps");
 
             migrationBuilder.DropTable(
                 name: "MailArches");
@@ -1087,9 +1490,6 @@ namespace ZAQA.PerformanceManagement.Migrations
                 name: "Modules");
 
             migrationBuilder.DropTable(
-                name: "Positions");
-
-            migrationBuilder.DropTable(
                 name: "Ratings");
 
             migrationBuilder.DropTable(
@@ -1099,13 +1499,10 @@ namespace ZAQA.PerformanceManagement.Migrations
                 name: "Roles");
 
             migrationBuilder.DropTable(
-                name: "Sections");
+                name: "SectionComments");
 
             migrationBuilder.DropTable(
                 name: "Settings");
-
-            migrationBuilder.DropTable(
-                name: "Statuses");
 
             migrationBuilder.DropTable(
                 name: "SystemLogs");
@@ -1114,22 +1511,13 @@ namespace ZAQA.PerformanceManagement.Migrations
                 name: "TemplateArches");
 
             migrationBuilder.DropTable(
-                name: "TemplateCategories");
-
-            migrationBuilder.DropTable(
                 name: "TemplateCategoryArches");
 
             migrationBuilder.DropTable(
                 name: "TemplateDetailArches");
 
             migrationBuilder.DropTable(
-                name: "TemplateDetails");
-
-            migrationBuilder.DropTable(
-                name: "Templates");
-
-            migrationBuilder.DropTable(
-                name: "Towns");
+                name: "TrainingAndDevelopments");
 
             migrationBuilder.DropTable(
                 name: "UserAppraisalArches");
@@ -1150,7 +1538,52 @@ namespace ZAQA.PerformanceManagement.Migrations
                 name: "UserRoles");
 
             migrationBuilder.DropTable(
+                name: "TemplateDetails");
+
+            migrationBuilder.DropTable(
+                name: "KeyPerformanceIndicatorActivities");
+
+            migrationBuilder.DropTable(
+                name: "TemplateCategories");
+
+            migrationBuilder.DropTable(
+                name: "KeyPerformanceIndicators");
+
+            migrationBuilder.DropTable(
                 name: "Users");
+
+            migrationBuilder.DropTable(
+                name: "Templates");
+
+            migrationBuilder.DropTable(
+                name: "KeyPerformanceAreas");
+
+            migrationBuilder.DropTable(
+                name: "EmployeeTypes");
+
+            migrationBuilder.DropTable(
+                name: "Positions");
+
+            migrationBuilder.DropTable(
+                name: "Sections");
+
+            migrationBuilder.DropTable(
+                name: "JobGrades");
+
+            migrationBuilder.DropTable(
+                name: "JobTitles");
+
+            migrationBuilder.DropTable(
+                name: "Statuses");
+
+            migrationBuilder.DropTable(
+                name: "Departments");
+
+            migrationBuilder.DropTable(
+                name: "Branches");
+
+            migrationBuilder.DropTable(
+                name: "Towns");
         }
     }
 }
