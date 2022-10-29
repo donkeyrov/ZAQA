@@ -490,7 +490,7 @@ else
     private IEnumerable<ZAQA.SHARED.TemplateDetail> templateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
     private IEnumerable<ZAQA.SHARED.TemplateCategory> templateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
     private IEnumerable<ZAQA.SHARED.FeedbackForm> IncompleteFeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
-    private IEnumerable<ZAQA.SHARED.FeedbackForm> FeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
+    
     private List<ZAQA.SHARED.User> Users { get; set; } = new List<ZAQA.SHARED.User>();
 
 
@@ -569,8 +569,7 @@ else
             activityStatus = FinalAppraisals.FirstOrDefault().Status;
 
         IncompleteFeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserId == user.UserId && f.Status == 0).ToList();
-        FeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserId == user.UserId && f.Status == 1).ToList();
-
+        
         Users.Clear();
         foreach (var form in IncompleteFeedbackForms)
         {

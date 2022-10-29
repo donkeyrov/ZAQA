@@ -292,16 +292,6 @@ else
                                                                     </td>
                                                                     <td class="col-md-2 text-center" style="max-width: 70px;">
                                                                         <b>@score</b>
-
-                                                                        @*<EditForm Model="det" OnValidSubmit="@Process">
-                                                                            <InputSelectNumber @bind-Value="det.RatingSupervisor" placeholder="Rating Supervisor" id="rating" name="rating" class="form-control">
-                                                                                <option value="0"> -- select -- </option>
-                                                                                @foreach (var item in ratings)
-                                                                                {
-                                                                                    <option value="@item.Code">@item.Code - @item.Description</option>
-                                                                                }
-                                                                            </InputSelectNumber>
-                                                                        </EditForm>*@
                                                                     </td>
                                                                     <td class="col-md-4">
                                                                         <EditForm Model="det" OnValidSubmit="@Process">
@@ -310,8 +300,8 @@ else
 
                                                                     </td>
                                                                 </tr>
-                                                                <tr>
-                                                                    <td colspan="4">
+                                                                <tr style="background-color: whitesmoke;">
+                                                                    <td colspan="2">
                                                                         <div class="col-md-6 col-lg-6">
                                                                             <b>Supervisee Rating: </b>@det.RatingSelf
                                                                         </div>
@@ -328,6 +318,17 @@ else
                                                                                 <a href="@det.Link2" target="_blank"> File 2</a>
                                                                             }
                                                                         </div>
+                                                                    </td>
+                                                                    <td colspan="2">
+                                                                        @foreach (var comment in FeedbackForms)
+                                                                        {
+                                                                            if (comment.TemplateDetailId == det.TemplateDetailId)
+                                                                            {
+                                                                                <div>
+                                                                                    <b> @comment.UserFeedback.Firstname @comment.UserFeedback.Surname</b> comment :-<br /> @comment.Comment
+                                                                                </div>
+                                                                            }
+                                                                        }
                                                                     </td>
                                                                 </tr>
                                                             }
@@ -532,8 +533,9 @@ else
     private IEnumerable<ZAQA.SHARED.TemplateDetail> templateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
     private IEnumerable<ZAQA.SHARED.TemplateCategory> templateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
     private List<ZAQA.SHARED.User> Users { get; set; } = new List<ZAQA.SHARED.User>();
+    private List<ZAQA.SHARED.FeedbackForm> FeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
     private List<ZAQA.SHARED.AverageScore> Scores { get; set; } = new List<ZAQA.SHARED.AverageScore>();
-
+    
     private bool showModal = false;
     private bool showModal2 = false;
     private string title = "Default Title";
@@ -788,7 +790,9 @@ else
 
         if (FinalAppraisals.Any())
             activityStatus = FinalAppraisals.FirstOrDefault().Status;
-        
+
+        FeedbackForms = feedBackRepo.GetAllComplete().Where(f => f.UserId == id).ToList();
+
         //get average scores for user
         Scores = feedBackRepo.AverageScore(id).ToList();
 
