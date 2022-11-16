@@ -13,7 +13,7 @@
 @inject PositionRepository positionRepo;
 @inject UserRoleRepository userRoleRepo
 @inject NavigationManager UriHelper
-@inject UserRepository userRepo
+@inject RoleRepository roleRepo
 @inherits OwningComponentBase<UserRepository>
 
 @if(loggedInUser>0)
@@ -296,7 +296,16 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    
+                                @foreach (var item in userRoles)
+                                {
+                                    <tr>
+                                        <th>@item.Role.RoleId</th>
+                                        <th>@item.Role.Name</th>
+                                        <th>
+                                             <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => DeletetProfile(item.UserRoleId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
+                                        </th>
+                                    </tr>
+                                }
                                 </tbody>
                             </table>
                         </div>
@@ -470,8 +479,12 @@ else{
             firstname = await sessionStorage.GetItemAsync<string>("firstname");
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
-            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+            user = Service.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
+
+        profiles = roleRepo.GetAll().Where(r => r.Active == true).ToList();
+        userRoles = userRoleRepo.GetAllComplete().Where(u => u.UserId == userId).ToList();
+
         loggedInUser = userId;
         if (userId == 0)
         {
@@ -591,43 +604,43 @@ else{
 
     protected void DeletetProfile(int id)
     {
-        //userProfile = userProfileRepo.GetUserProfileById(id);
-        //if (userProfileRepo.DeleteUserProfile(userProfile))
-        //{
-        //    toastService.ShowInfo("Profile has been Deleted", "System Information");
-        //    userProfiles = userProfileRepo.GetAllUserProfilesByPersonId(Id);
-        //    userProfile = new UserProfile();
-        //}
-        //else
-        //{
-        //    toastService.ShowWarning("Profile Could Not Be Deleted..", "System Information");
-        //}
+        userRole = userRoleRepo.Get(id);
+        if (userRoleRepo.Remove(userRole))
+        {
+            toastService.ShowInfo("Profile has been Deleted", "System Information");
+            userRoles = userRoleRepo.GetAllComplete().Where(u => u.UserId == userId).ToList();
+            userRole = new UserRole();
+        }
+        else
+        {
+            toastService.ShowWarning("Profile Could Not Be Deleted..", "System Information");
+        }
 
     }
 
     void AddProfile()
     {
-        //if (userProfile.ProfileId > 0)
-        //{
-        //    userProfile.UserId = user.Id;
-        //    userProfile.DateCreated = DateTime.Now;
-        //    userProfile.CreatedBy = "User";
+        if (userRole.RoleId > 0)
+        {
+            userRole.UserId = userId;
+            userRole.DateCreated = DateTime.Now;
+            userRole.CreatedBy = user.Username;
 
-        //    if (userProfileRepo.AddUserProfile(userProfile))
-        //    {
-        //        toastService.ShowSuccess("Pofile has been Added", "System Information");
-        //        userProfiles = userProfileRepo.GetAllUserProfilesByPersonId(Id);
-        //        userProfile = new UserProfile();
-        //    }
-        //    else
-        //    {
-        //        toastService.ShowWarning("Profile Could Not Be Added..", "System Information");
-        //    }
-        //}
-        //else
-        //{
-        //    toastService.ShowInfo("Please Select a Profile Then Add It", "System Information");
-        //}
+            if (userRoleRepo.Add(userRole))
+            {
+                toastService.ShowSuccess("Pofile has been Added", "System Information");
+                userRoles = userRoleRepo.GetAllComplete().Where(u=> u.UserId == userId).ToList();
+                userRole = new UserRole();
+            }
+            else
+            {
+                toastService.ShowWarning("Profile Could Not Be Added..", "System Information");
+            }
+        }
+        else
+        {
+            toastService.ShowInfo("Please Select a Profile Then Add It", "System Information");
+        }
     }
 
     void LoadLists()

@@ -7,5 +7,6 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// </summary>
     public interface IUserRoleRepository: IGenericRepository<UserRole>
     {
+        public IEnumerable<UserRole> GetAllComplete();
     }
 }

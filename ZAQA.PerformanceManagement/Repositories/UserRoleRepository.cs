@@ -1,4 +1,5 @@
-﻿using ZAQA.PerformanceManagement.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using ZAQA.PerformanceManagement.Data;
 using ZAQA.SHARED;
 
 namespace ZAQA.PerformanceManagement.Repositories
@@ -15,6 +16,11 @@ namespace ZAQA.PerformanceManagement.Repositories
         public UserRoleRepository(ApplicationDbContext db): base(db)
         {
             
+        }
+
+        public IEnumerable<UserRole> GetAllComplete()
+        {
+            return dbContext.Set<UserRole>().Include(u => u.User).Include(r => r.Role).ToList();
         }
     }
 }
