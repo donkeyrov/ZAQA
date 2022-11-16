@@ -25,5 +25,8 @@ namespace ZAQA.SHARED
         [DataType(DataType.Date)]
         public DateTime DateCreated { get; set; }
         public string CreatedBy { get; set; }
+
+        public Role Role { get; set; }
+        public Module Module { get; set; }
     }
 }

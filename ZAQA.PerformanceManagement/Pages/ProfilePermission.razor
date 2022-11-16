@@ -1,0 +1,313 @@
+﻿@page "/profilepermission/{profileId:int}"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject UserRepository userRepo
+@inject RoleRepository profileRepo;
+@inject RoleModuleRepository roleModuleRepo
+@inherits OwningComponentBase<ModuleRepository>
+
+
+@if (loggedInUser > 0)
+{
+    <h3>Profile Permissions</h3>
+    <br />
+    @if (role.RoleId > 0)
+    {
+        <h4>Profile : @role.Name</h4>
+    }
+    <br />
+
+    <div id="accordion">
+        @foreach (var item in menuList)
+        {
+            @if (item.ParentModuleId == 0)
+            {
+                string id = item.Name.Substring(0, 1) + item.ModuleId.ToString();
+                bool Checked = false;
+                if (SelectedValues != null)
+                {
+                    if (SelectedValues.Contains(item.ModuleId))
+                    {
+                        Checked = true;
+                    }
+                }
+
+                <div class="card">
+                    <div class="card-header" id="headingOne">
+                        <h5 class="mb-0">
+                            <button class="btn btn-link" data-toggle="collapse" data-target="#@id" aria-expanded="true" aria-controls="collapseOne">
+                                <input type="checkbox" checked=@Checked
+                           @onchange="eventArgs => { CheckboxClicked(item.ModuleId, eventArgs.Value); }" /> &nbsp;
+                                @item.Name
+                            </button>
+                        </h5>
+                    </div>
+
+                    <div id="@id" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
+                        <div class="card-body">
+                            @item.SubText
+                            @foreach (var item2 in menuList)
+                            {
+                                @if (item2.ParentModuleId == item.ModuleId)
+                                {
+                                    string id2 = item2.Name.Substring(0, 1) + item2.ModuleId.ToString();
+                                    bool Checked2 = false;
+                                    if (SelectedValues != null)
+                                    {
+                                        if (SelectedValues.Contains(item2.ModuleId))
+                                        {
+                                            Checked2 = true;
+                                        }
+                                    }
+
+                                    <div class="card">
+                                        <div class="card-header" id="headingOne">
+                                            <h5 class="mb-0">
+                                                <button class="btn btn-link" data-toggle="collapse" data-target="#@id2" aria-expanded="true" aria-controls="collapseOne">
+                                                    <input type="checkbox" checked=@Checked2
+                                       @onchange="eventArgs => { CheckboxClicked(item2.ModuleId, eventArgs.Value); }" /> &nbsp;
+                                                    {@item.Name}&nbsp; @item2.Name
+                                                </button>
+                                            </h5>
+                                        </div>
+
+                                        <div id="@id2" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
+                                            <div class="card-body">
+                                                @item2.SubText
+                                                @foreach (var item3 in menuList)
+                                                {
+                                                    @if (item3.ParentModuleId == item2.ModuleId)
+                                                    {
+                                                        string id3 = item3.Name.Substring(0, 1) + item3.ModuleId.ToString();
+                                                        bool Checked3 = false;
+                                                        if (SelectedValues != null)
+                                                        {
+                                                            if (SelectedValues.Contains(item3.ModuleId))
+                                                            {
+                                                                Checked3 = true;
+                                                            }
+                                                        }
+
+                                                        <div class="card">
+                                                            <div class="card-header" id="headingOne">
+                                                                <h5 class="mb-0">
+                                                                    <button class="btn btn-link" data-toggle="collapse" data-target="#@id3" aria-expanded="true" aria-controls="collapseOne">
+                                                                        <input type="checkbox" checked=@Checked3
+                                                   @onchange="eventArgs => { CheckboxClicked(item3.ModuleId, eventArgs.Value); }" /> &nbsp;
+                                                                        {@item.Name}&nbsp;{@item2.Name}&nbsp; @item3.Name
+                                                                    </button>
+                                                                </h5>
+                                                            </div>
+
+                                                            <div id="@id3" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
+                                                                <div class="card-body">
+                                                                    @item3.SubText
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                }
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <br />
+    <div>
+        <button type="button" class="btn btn-lg btn-primary" @onclick="Processed">Submit</button>
+    </div>
+    <br />
+}
+else
+{
+    <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+}
+
+
+
+@code {
+    
+    [Parameter]
+    public int profileId { get; set; }
+    private int UserId = 0;
+    private List<ZAQA.SHARED.Module> menuList;
+    ZAQA.SHARED.Role role = new Role();
+    ZAQA.SHARED.RoleModule roleModule;
+    List<ZAQA.SHARED.RoleModule> roleModules = new List<RoleModule>();
+    public List<int> SelectedValues { get; set; } = new List<int>();
+
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int roleId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+    private int userId;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+    bool loading = false;
+
+    protected override async void OnInitialized()
+    {
+        loading = true;
+        StateHasChanged();
+
+        if (profileId > 0)
+        {
+            role = profileRepo.Get(profileId);
+        }
+
+        menuList = Service.GetAll().ToList();
+
+        //#region Security check
+        //try
+        //{
+        //    //--------------- security check -----------------------------
+        //    int staffId = await sessionStorage.GetItemAsync<int>("staffId");
+        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //    loggedInUser = userId;
+        //    if (staffId == 0 && studentId == 0)
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+
+        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        //    //get all users menus
+        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //    bool found = false;
+        //    foreach (var item in myMenuList)
+        //    {
+        //        if (!string.IsNullOrEmpty(item.MenuURL))
+        //        {
+        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //            {
+        //                found = true;
+        //                break;
+        //            }
+        //        }
+        //    }
+
+        //    if (found == false && pageName.ToUpper() != "HOME")
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+        //    //-----------------------------------------------------------
+
+        //}
+        //catch
+        //{
+
+
+        //}
+
+        //#endregion
+        
+        
+        StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+
+        //load profile modules
+        var mylist = roleModuleRepo.GetAllProfileModules().Where(p => p.RoleId == profileId).ToList();
+
+        foreach (var item in mylist)
+        {
+            SelectedValues.Add(item.ModuleId);
+        }
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    public void CheckboxClicked(int aSelectedId, object aChecked)
+    {
+        if ((bool)aChecked)
+        {
+            if (!SelectedValues.Contains(aSelectedId))
+            {
+                SelectedValues.Add(aSelectedId);
+            }
+        }
+        else
+        {
+            if (SelectedValues.Contains(aSelectedId))
+            {
+                SelectedValues.Remove(aSelectedId);
+            }
+        }
+        StateHasChanged();
+    }
+
+    public async void Processed()
+    {
+        if (SelectedValues.Count <= 0)
+        {
+            toastService.ShowWarning("No permission have been selected", "System Information");
+            return;
+        }
+        
+        //empty profile permission for the profile
+        roleModuleRepo.DeleteProfileModuleByProfileId(profileId);
+
+        foreach (var item in SelectedValues)
+        {
+            roleModule = new RoleModule();
+            roleModule.Module = null;
+            roleModule.Role = null;
+            roleModule.RoleId = profileId;
+            roleModule.ModuleId = item;
+            roleModule.DateCreated = DateTime.Now;
+            roleModule.CreatedBy = user.Username;
+
+            roleModules.Add(roleModule);
+        }
+
+        if (roleModuleRepo.AddRange(roleModules))
+        {
+            toastService.ShowSuccess("Permissions have been set", "System Information");
+            UriHelper.NavigateTo("/profile");
+        }
+        else
+        {
+            toastService.ShowError("Permissions could not be added, consult the system admin!", "System Information");
+        }
+    }
+}

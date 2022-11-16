@@ -1,0 +1,281 @@
+﻿@page "/profile"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject UserRepository userRepo
+@inherits OwningComponentBase<RoleRepository>
+
+
+<h3>User Profiles</h3>
+
+@if (loggedInUser > 0)
+{
+    <div style="margin-bottom:10px;">
+        <button class="btn btn-primary" @onclick="openModal">Add New Record</button>
+    </div>
+
+    <br />
+    @if (popup)
+    {
+        <div class="modal modal2" tabindex="-1" style="display:block;">
+            <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Profile</h5>
+                    </div>
+                    <EditForm Model="role" OnValidSubmit="@Process">
+                        <div class="modal-body modal-body2">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+                            <div>
+                                <div class="space">
+                                    <label for="profilename">Profile Name</label>
+                                    <InputText @bind-Value="role.Name" placeholder="Profile Name" id="profilename" name="profilename" class="form-control" />
+                                </div>
+
+                            </div>
+                            <div class="row space-md">
+                                <div class="col-md-4 col-lg-4">
+                                    <label for="view">View</label>
+                                    <InputCheckbox @bind-Value="role.View" id="view" name="view" class="checkbox" />
+                                </div>
+                                <div class="col-md-4 col-lg-4">
+                                    <label for="write">Write</label>
+                                    <InputCheckbox @bind-Value="role.Write"  id="write" name="write" class="checkbox" />
+                                </div>
+                                <div class="col-md-4 col-lg-4">
+                                    <label for="delete">Delete</label>
+                                    <InputCheckbox @bind-Value="role.Delete"  id="delete" name="delete" class="checkbox" />
+                                </div>
+                            </div>
+                            <div class="row space-md">
+                                <div class="col-md-4 col-lg-4">
+                                    <label for="company">Company</label>
+                                    <InputCheckbox @bind-Value="role.Company"  id="company" name="company" class="checkbox" />
+                                </div>
+                                <div class="col-md-4 col-lg-4">
+                                    <label for="department">Department</label>
+                                    <InputCheckbox @bind-Value="role.Department"  id="department" name="department" class="checkbox" />
+                                </div>
+                                <div class="col-md-4 col-lg-4">
+                                    <label for="active">Active</label>
+                                    <InputCheckbox @bind-Value="role.Active"  id="active" name="active" class="checkbox" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (Roles.Any())
+    {
+        <div>
+            <table class="table ">
+                <thead class="thead-dark">
+                <tr>
+                    <th>Profile Name</th>
+                    <th>View</th>
+                    <th>Write</th>
+                    <th>Delete</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Roles)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.View</td>
+                        <td>@item.Write</td>
+                        <td>@item.Delete</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-warning" @onclick="@(() => EditRecord(item.RoleId))"><span class="oi oi-pencil" aria-hidden="true"></span>Edit</button>&nbsp;
+                            <button type="button" class="btn btn-sm btn-success" @onclick="@(() => EditPermission(item.RoleId))"><span class="oi oi-pencil" aria-hidden="true"></span>Permissions</button>&nbsp;
+                            <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => ShowDelete(item.RoleId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
+                        </td>
+                    </tr>
+                }
+
+                </tbody>
+            </table>
+        </div>
+    }
+}
+else
+{
+    <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+}
+<Dialog Title="@title" showModal="@showModal" modalType="@modalType"
+        OnClickCallback="@(()=> DeletetRecord(roleId))">
+    @childContent
+</Dialog>
+
+@code {
+    private ZAQA.SHARED.Role role = new SHARED.Role();
+    private IEnumerable<ZAQA.SHARED.Role> Roles { get; set; } = new List<ZAQA.SHARED.Role>();
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int roleId = 0;
+    private bool popup = false;
+    private int loggedInUser = 0;
+    private int userId;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+    bool loading = false;
+
+    protected override async void OnInitialized()
+    {
+        loading = true;
+        StateHasChanged();
+
+        //#region Security check
+        //try
+        //{
+        //    //--------------- security check -----------------------------
+        //    int staffId = await sessionStorage.GetItemAsync<int>("staffId");
+        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
+
+        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
+
+        //    loggedInUser = userId;
+        //    if (staffId == 0 && studentId == 0)
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+
+        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
+
+        //    //get all users menus
+        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
+        //    bool found = false;
+        //    foreach (var item in myMenuList)
+        //    {
+        //        if (!string.IsNullOrEmpty(item.MenuURL))
+        //        {
+        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
+        //            {
+        //                found = true;
+        //                break;
+        //            }
+        //        }
+        //    }
+
+        //    if (found == false && pageName.ToUpper() != "HOME")
+        //    {
+        //        UriHelper.NavigateTo("/");
+        //    }
+        //    //-----------------------------------------------------------
+
+        //}
+        //catch
+        //{
+
+
+        //}
+
+        //#endregion
+
+        Roles = Service.GetAll();
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    protected void Process()
+    {
+        closeModal();
+
+        if (string.IsNullOrEmpty(role.RoleId.ToString()) || role.RoleId == 0)
+        {
+            role.DateCreated = DateTime.Now;
+            role.CreatedBy = user.Username;
+            Service.Add(role);
+            toastService.ShowSuccess("User Profile has been created", "System Information");
+        }
+        else
+        {
+            Service.Update(role);
+            toastService.ShowInfo("User Profile has been updated!", "System Information");
+        }
+
+        role = new SHARED.Role();
+        Roles = Service.GetAll();
+    }
+
+    private void ShowDelete(int id)
+    {
+        roleId = id;
+        role = Service.Get(id);
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + role.Name + ")?";
+        showModal = true;
+    }
+
+    protected void EditRecord(int id)
+    {
+        role = Service.Get(id);
+        openModal();
+    }
+
+    protected void EditPermission(int id)
+    {
+        UriHelper.NavigateTo("/profilepermission/" + id.ToString());
+    }
+
+    protected void DeletetRecord(int id)
+    {
+        showModal = false;
+        Service.Remove(role);
+
+        roleId = 0;
+        role = new SHARED.Role();
+        Roles = Service.GetAll();
+
+        toastService.ShowWarning("User Profile has been Deleted", "System Information");
+    }
+
+    void openModal()
+    {
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
+}

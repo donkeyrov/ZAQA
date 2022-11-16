@@ -69,6 +69,8 @@ builder.Services.AddTransient<FinalAppraisalRepository>();
 builder.Services.AddTransient<AppraisalRepository>();
 builder.Services.AddTransient<FeedbackFormRepository>();
 builder.Services.AddTransient<FeedbackRequestRepository>();
+builder.Services.AddTransient<RoleRepository>();
+//builder.Services.AddTransient<UserRoleRepository>();
 //builder.Services.AddTransient<k>();
 
 

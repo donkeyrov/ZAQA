@@ -34,6 +34,7 @@ namespace ZAQA.SHARED
         public bool Active { get; set; }
         public DateTime DateCreated { get; set; }
         public string CreatedBy { get; set; }
-        
+        public List<RoleModule> RoleModules { get; set; }
+
     }
 }
