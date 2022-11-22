@@ -8,7 +8,7 @@ namespace ZAQA.PerformanceManagement.Repositories
     public interface IUserRepository: IGenericRepository<User>
     {
         public IEnumerable<User> GetAllComplete();
-
         public User Login(string username, string password);
+        public bool HasAccess(int userID, string pageName);
     }
 }

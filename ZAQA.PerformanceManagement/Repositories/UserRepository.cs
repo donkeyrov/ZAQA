@@ -40,5 +40,45 @@ namespace ZAQA.PerformanceManagement.Repositories
                 .Include(p => p.Position)
                 .FirstOrDefault();
         }
+
+        public bool HasAccess(int userID, string pageName)
+        {
+            bool found = false;
+
+            try
+            {
+                //--------------- security check -----------------------------
+                RoleModuleRepository roleModuleRepo = new RoleModuleRepository(dbContext);
+
+                //get all users menus
+                var myMenuList = roleModuleRepo.GetProfileMenusForUser(userID);
+
+                foreach (var item in myMenuList)
+                {
+                    if (!string.IsNullOrEmpty(item.ModuleURL))
+                    {
+                        if (item.ModuleURL == pageName || pageName.Contains(item.ModuleURL))
+                        {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+
+                if (found == false && pageName.ToUpper() != "HOME")
+                {
+                    found = false;
+                }
+                //-----------------------------------------------------------
+
+            }
+            catch
+            {
+                return false;
+            }
+
+            return found;
+        }
+
     }
 }

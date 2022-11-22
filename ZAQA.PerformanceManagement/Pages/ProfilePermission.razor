@@ -93,8 +93,7 @@
                                                             <div class="card-header" id="headingOne">
                                                                 <h5 class="mb-0">
                                                                     <button class="btn btn-link" data-toggle="collapse" data-target="#@id3" aria-expanded="true" aria-controls="collapseOne">
-                                                                        <input type="checkbox" checked=@Checked3
-                                                   @onchange="eventArgs => { CheckboxClicked(item3.ModuleId, eventArgs.Value); }" /> &nbsp;
+                                                                        <input type="checkbox" checked=@Checked3 @onchange="eventArgs => { CheckboxClicked(item3.ModuleId, eventArgs.Value); }" /> &nbsp;
                                                                         {@item.Name}&nbsp;{@item2.Name}&nbsp; @item3.Name
                                                                     </button>
                                                                 </h5>
@@ -247,10 +246,12 @@ else
 
         //load profile modules
         var mylist = roleModuleRepo.GetAllProfileModules().Where(p => p.RoleId == profileId).ToList();
+        //SelectedValues.Clear();
 
         foreach (var item in mylist)
         {
-            SelectedValues.Add(item.ModuleId);
+            if(!SelectedValues.Contains(item.ModuleId))
+                SelectedValues.Add(item.ModuleId);
         }
 
         loading = false;
@@ -273,7 +274,7 @@ else
                 SelectedValues.Remove(aSelectedId);
             }
         }
-        StateHasChanged();
+        //StateHasChanged();
     }
 
     public async void Processed()
@@ -303,7 +304,7 @@ else
         if (roleModuleRepo.AddRange(roleModules))
         {
             toastService.ShowSuccess("Permissions have been set", "System Information");
-            UriHelper.NavigateTo("/profile");
+            UriHelper.NavigateTo("/profile",true);
         }
         else
         {
