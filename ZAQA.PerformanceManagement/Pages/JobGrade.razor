@@ -121,51 +121,6 @@ else
         loading = true;
         StateHasChanged();
 
-        //#region Security check
-        //try{
-        //    //--------------- security check -----------------------------
-        //    int staffId = await sessionStorage.GetItemAsync<int>("staffId");
-        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
-
-        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
-
-        //    loggedInUser = userId;
-        //    if (staffId == 0 && studentId == 0)
-        //    {
-        //        UriHelper.NavigateTo("/");
-        //    }
-
-        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
-
-        //    //get all users menus
-        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
-        //    bool found = false;
-        //    foreach (var item in myMenuList)
-        //    {
-        //        if (!string.IsNullOrEmpty(item.MenuURL))
-        //        {
-        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
-        //            {
-        //                found = true;
-        //                break;
-        //            }
-        //        }
-        //    }
-
-        //    if (found == false && pageName.ToUpper() != "HOME")
-        //    {
-        //        UriHelper.NavigateTo("/");
-        //    }
-        //    //-----------------------------------------------------------
-                
-        //}
-        //catch
-        //{
-
-        //}
-        //#endregion
-
-        
         jobGrades = Service.GetAll();
     }
 
@@ -181,6 +136,26 @@ else
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
+
+    #region Security check
+        try
+        {
+            bool found = false;
+
+            found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
+            
+            if (found == false)
+            {
+                UriHelper.NavigateTo("/home");
+            }
+    
+        }
+        catch
+        {
+
+        }
+    #endregion
+
         loggedInUser = userId;
         if (userId == 0)
         {

@@ -1,7 +1,7 @@
 ﻿@page "/user"
 @page "/user/{userId:int}"
-@inject IToastService toastService
-@inject IJSRuntime JSRuntime
+@inject IToastService toastService;
+@inject IJSRuntime JSRuntime;
 @inject BranchRepository branchRepo;
 @inject DepartmentRepository departRepo;
 @inject JobTitleRepository titleRepo;
@@ -12,8 +12,9 @@
 @inject TownRepository townRepo;
 @inject PositionRepository positionRepo;
 @inject UserRoleRepository userRoleRepo
-@inject NavigationManager UriHelper
-@inject RoleRepository roleRepo
+@inject NavigationManager UriHelper;
+@inject RoleRepository roleRepo;
+@inject UserRepository userRepo;
 @inherits OwningComponentBase<UserRepository>
 
 @if(loggedInUser>0)
@@ -381,81 +382,6 @@ else{
         loading = true;
         StateHasChanged();
 
-        //#region Security check
-        //try
-        //{
-        //    //--------------- security check -----------------------------
-        //    int staffId2 = await sessionStorage.GetItemAsync<int>("staffId");
-        //    int studentId = await sessionStorage.GetItemAsync<int>("studentId");
-
-        //    int userId = await sessionStorage.GetItemAsync<int>("userId");
-
-        //    loggedInUser = userId;
-
-        //    if (staffId2 == 0 && studentId == 0)
-        //    {
-        //        UriHelper.NavigateTo("/");
-        //    }
-
-        //    string pageName = UriHelper.Uri.Replace(UriHelper.BaseUri, "");
-
-        //    //get all users menus
-        //    var myMenuList = profileModuleRepo.GetProfileMenusForUser(userId);
-        //    bool found = false;
-        //    foreach (var item in myMenuList)
-        //    {
-        //        if (!string.IsNullOrEmpty(item.MenuURL))
-        //        {
-        //            if (item.MenuURL == pageName || pageName.Contains(item.MenuURL))
-        //            {
-        //                found = true;
-        //                break;
-        //            }
-        //        }
-        //    }
-
-        //    if (found == false && pageName.ToUpper() != "HOME")
-        //    {
-        //        UriHelper.NavigateTo("/");
-        //    }
-        //    //-----------------------------------------------------------
-        //}
-        //catch
-        //{
-
-        //}
-        //#endregion
-        
-        //this.LoadLists();
-        //profiles = userRoleRepo.GetAllProfiles().Where(p => p.Active == true).ToList();
-        //if (staffId > 0)
-        //{
-        //    user = Service.GetStaffById(staffId);
-        //    personDetails = user.PersonDetails;
-        //    user = user.User;
-
-        //    registrationInstances = classLecturerRepo.GetAllocationInstancesByStaffId(user.Id);
-        //    classLecturers = classLecturerRepo.GetClassLecturersByStaffId(user.Id);
-
-
-        //    userProfiles = userProfileRepo.GetAllUserProfilesByPersonId(Id);
-
-        //    schoolID = user.Department.SchoolId;
-        //    departmentID = user.DepartmentId;
-        //    sectionID = user.SectionId;
-        //}
-        //else
-        //{
-        //    user = new SHARED.user();
-        //    personDetails = new PersonDetails();
-        //    user = new User();
-
-        //    user.PersonDetails = personDetails;
-        //    user.User = user;
-        //    user.Department = new SHARED.Department();
-        //    user.Department.School = new SHARED.School();
-        //}
-
         LoadLists();
 
         if (userId > 0)
@@ -465,7 +391,6 @@ else{
         }
         
         StateHasChanged();
-
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -484,6 +409,25 @@ else{
 
         profiles = roleRepo.GetAll().Where(r => r.Active == true).ToList();
         userRoles = userRoleRepo.GetAllComplete().Where(u => u.UserId == userId).ToList();
+
+    #region Security check
+        try
+        {
+            bool found = false;
+
+            found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
+            
+            if (found == false)
+            {
+                UriHelper.NavigateTo("/home");
+            }
+    
+        }
+        catch
+        {
+
+        }
+    #endregion
 
         loggedInUser = userId;
         if (userId == 0)

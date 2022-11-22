@@ -245,6 +245,26 @@ else
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
+
+    #region Security check
+        try
+        {
+            bool found = false;
+
+            found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
+            
+            if (found == false)
+            {
+                UriHelper.NavigateTo("/home");
+            }
+    
+        }
+        catch
+        {
+
+        }
+    #endregion
+
         loggedInUser = userId;
         if (userId == 0)
         {
