@@ -19,6 +19,7 @@
 @inject TemplateCategoryRepository templateCategoryRepo;
 @inject TemplateDetailRepository templateDetailsRepo;
 @inject AppraisalPeriodRepository appraisalPeriodRepo;
+@inject FluentEmail.Core.IFluentEmail Email;
 @inject NavigationManager UriHelper
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
@@ -239,7 +240,7 @@
         loading = true;
         StateHasChanged();
 
-        
+
         settings = settingsRepo.GetAll().FirstOrDefault();
         sections = sectionRepo.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
@@ -274,24 +275,24 @@
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 UriHelper.NavigateTo("/home");
             }
-    
+
         }
         catch
         {
 
         }
-    #endregion
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -299,7 +300,7 @@
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         KeyPerformanceIndicatorActivities = Service.GetAllComplete()
             .Where(a => a.User.SupervisorId == user.UserId && a.Status == 1).ToList();
 
@@ -393,7 +394,7 @@
                     var tempDetails = templateDetailsRepo.GetAll().Where(td => td.TemplateCategoryId == tempCategory.TemplateCategoryId).ToList();
                     templateDetails.AddRange(tempDetails);
                 }
-                
+
             }
         }
 
@@ -413,7 +414,7 @@
         {
             kpiActivity.Status = 2;
             userId = kpiActivity.UserId;
-            
+
             //insert into userkpi
             UserKpi userKpi = new UserKpi();
             userKpi.KeyPerformanceIndicatorId = kpiActivity.KeyPerformanceIndicatorId;
@@ -504,6 +505,25 @@
 
         if (Service.UpdateRange(KeyPerformanceIndicatorActivities))
         {
+            var sub = userRepo.Get(KeyPerformanceIndicatorActivities.FirstOrDefault().UserId);
+
+            string template = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+            //----------------------- Email Password ----------------------
+            try
+            {
+                template = template + $"Your aupervisor has approved your proposed activities. <br/><br/> System Admin";
+
+                Email.Body(template, true);
+                Email.To(sub.Email);
+                Email.Subject("ZAQA PMS - Propose Activities");
+                Email.Send();
+
+            }
+            catch (Exception ex)
+            {
+               
+            }
+
             toastService.ShowSuccess("Planned Activities have been Approved", "System Information");
         }
         else

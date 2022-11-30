@@ -11,6 +11,7 @@
 @inject SettingsRepository settingsRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject NavigationManager UriHelper
+@inject FluentEmail.Core.IFluentEmail Email;
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
 <h3>Propose KPI Planned Activities</h3>
@@ -196,7 +197,7 @@
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
-    
+
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -216,14 +217,14 @@
     {
         loading = true;
         StateHasChanged();
-        
+
         settings = settingsRepo.GetAll().FirstOrDefault();
         sections = sectionRepo.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
         positions = positionRepo.GetAllComplete();
         keyPerformanceAreas = kpiAreaRepo.GetAll();
-        
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -239,24 +240,24 @@
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();            
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 UriHelper.NavigateTo("/home");
             }
-    
+
         }
         catch
         {
 
         }
-    #endregion
+        #endregion
 
         if (userId == 0)
         {
@@ -321,22 +322,41 @@
         keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
         KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
         activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
-        
+
     }
 
     protected void Submit()
     {
         closeModal();
-        
+
         //update status on all activities
         foreach (var kpiActivity in KeyPerformanceIndicatorActivities)
         {
             kpiActivity.Status = 1;
         }
-        
+
 
         if (Service.UpdateRange(KeyPerformanceIndicatorActivities))
         {
+            SHARED.User sup = userRepo.Get((int)user.SupervisorId);
+             
+            string template = $"Dear {sup.Firstname} {sup.Surname} <br/><br/>";
+            //----------------------- Email Password ----------------------
+            try
+            {
+                template = template + $"{user.Firstname} {user.Surname} has submitted his/her activities for your approval. <br/><br/> System Admin";
+
+                Email.Body(template, true);
+                Email.To(sup.Email);
+                Email.Subject("ZAQA PMS - Propose Activities");
+                Email.Send();
+
+            }
+            catch (Exception ex)
+            {
+               
+            }
+
             toastService.ShowSuccess("Planned Activities have been Submitted", "System Information");
         }
         else

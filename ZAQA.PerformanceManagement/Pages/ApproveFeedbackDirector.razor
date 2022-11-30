@@ -10,6 +10,7 @@
 @inject UserKpiRepository userKpiRepo;
 @inject FinalAppraisalRepository finalAppraisalRepo;
 @inject TemplateRepository templateRepo;
+@inject FluentEmail.Core.IFluentEmail Email;
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inject TemplateDetailRepository tempDetailRepo;
 @inject FeedbackFormRepository feedbackFormRepo;
@@ -24,7 +25,7 @@
 <p><b>Guidelines:</b></p>
 <div>
     <ul>
-        <li>Three 3 Nominees to be determined by Jobholder and supervisor  and the list sent electronically to Head of Corporate Services within 5 working days of notification of start of end-year Performance Review process.</li>
+        <li>Three 3 Nominees to be determined by Job holder and supervisor  and the list sent electronically to Head of Corporate Services within 5 working days of notification of start of end-year Performance Review process.</li>
         <li>Total nominees not to exceed one (1) per category.</li>
         <li>To have worked with employee, directly or indirectly.</li>
         <li>Feedback from nominees is mandatory.</li>
@@ -314,15 +315,72 @@
             
                     feedbackFormRepo.Add(feedbackForm);
 
+                    SHARED.User sub = userRepo.Get(feedbackRequest.SeniorNomineeId);
+
+                    string msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+                    //----------------------- Email Password ----------------------
+                    try
+                    {
+                        msg = msg + $"You have been nominated to give senior 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
+
+                        Email.Body(msg, true);
+                        Email.To(sub.Email);
+                        Email.Subject("ZAQA PMS - 360 Degree Feedback");
+                        Email.Send();
+
+                    }
+                    catch (Exception ex)
+                    {
+               
+                    }
+
                     feedbackForm.FeedbackFormId = 0;
                     feedbackForm.UserCategory = "Peer";
                     feedbackForm.UserFeedbackId = feedbackRequest.PeerNomineeId;
                     feedbackFormRepo.Add(feedbackForm);
 
+                    sub = userRepo.Get(feedbackRequest.PeerNomineeId);
+
+                    msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+                    //----------------------- Email Password ----------------------
+                    try
+                    {
+                        msg = msg + $"You have been nominated to give peer 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
+
+                        Email.Body(msg, true);
+                        Email.To(sub.Email);
+                        Email.Subject("ZAQA PMS - 360 Degree Feedback");
+                        Email.Send();
+
+                    }
+                    catch (Exception ex)
+                    {
+               
+                    }
+
                     feedbackForm.FeedbackFormId = 0;
                     feedbackForm.UserCategory = "Junior";
                     feedbackForm.UserFeedbackId = feedbackRequest.JuniorNomineeId;
                     feedbackFormRepo.Add(feedbackForm);
+
+                    sub = userRepo.Get(feedbackRequest.JuniorNomineeId);
+
+                    msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+                    //----------------------- Email Password ----------------------
+                    try
+                    {
+                        msg = msg + $"You have been nominated to give junior 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
+
+                        Email.Body(msg, true);
+                        Email.To(sub.Email);
+                        Email.Subject("ZAQA PMS - 360 Degree Feedback");
+                        Email.Send();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
                     
                 }//end foreach
 
