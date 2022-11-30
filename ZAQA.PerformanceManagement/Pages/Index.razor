@@ -3,6 +3,7 @@
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
+@inject FluentEmail.Core.IFluentEmail Email;
 @inject Blazored.SessionStorage.ISessionStorageService sessionStorage
 @using System.ComponentModel.DataAnnotations
 @inherits OwningComponentBase<UserRepository>
@@ -84,9 +85,24 @@
             await sessionStorage.SetItemAsync("username", user.Username);                
             await sessionStorage.SetItemAsync("firstname", user.Firstname);
             await sessionStorage.SetItemAsync("lastname", user.Surname);
-            
-            //logginIn = false;
-            //processing = false;
+
+            string template = $"Dear {user.Firstname} {user.Surname} <br/><br/>";
+            //----------------------- Email Password ----------------------
+            try
+            {
+                template = template + $"Your account has been used to log into the ZAQA PMS system - {DateTime.Now.ToString() }";
+
+                Email.Body(template, true);
+                Email.To(user.Email);
+                Email.Subject("ZAQA PMS - User Login");
+                Email.Send();
+
+            }
+            catch (Exception ex)
+            {
+                //toastService.ShowError(ex.ToString(), "System Information");
+            }
+
             UriHelper.NavigateTo("home");
         }
         else
