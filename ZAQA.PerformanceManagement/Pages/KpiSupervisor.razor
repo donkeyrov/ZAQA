@@ -670,7 +670,7 @@ else
         {
             item.Status = 3;
             if (user.SupervisorId > 0)
-            {
+            {               
                 item.Status = 2;
                 item.SupervisorId = int.Parse(user.SupervisorId.ToString());
             }
@@ -701,6 +701,23 @@ else
             item.Status = 3;
         }
         trainingRepo.UpdateRange(trainingAndDevelopments);
+
+        string msg = $"Dear {appraisee.Firstname} {appraisee.Surname} <br/><br/>";
+        //----------------------- Email Password ----------------------
+        try
+        {
+            msg = msg + $"Your supervisor has completed your appraisal assessment. <br/><br/> System Admin";
+
+            Email.Body(msg, true);
+            Email.To(appraisee.Email);
+            Email.Subject("ZAQA PMS - Supervisor Assessment");
+            Email.Send();
+
+        }
+        catch (Exception ex)
+        {
+               
+        }
 
         toastService.ShowWarning("Appraisal has been Completed", "System Information");
         activityStatus = 3;

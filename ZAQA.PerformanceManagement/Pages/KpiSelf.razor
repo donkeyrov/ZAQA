@@ -671,6 +671,25 @@ else
         }
         trainingRepo.UpdateRange(trainingAndDevelopments);
 
+        SHARED.User sup = userRepo.Get((int)user.SupervisorId);
+
+        string msg = $"Dear {sup.Firstname} {sup.Surname} <br/><br/>";
+        //----------------------- Email Password ----------------------
+        try
+        {
+            msg = msg + $"Your subordicate {user.Firstname} {user.Surname} has submitted his/her self appraisal for your assessment. <br/><br/> System Admin";
+
+            Email.Body(msg, true);
+            Email.To(sup.Email);
+            Email.Subject("ZAQA PMS - Self Assessment");
+            Email.Send();
+
+        }
+        catch (Exception ex)
+        {
+               
+        }
+
         toastService.ShowWarning("Appraisal has been Submitted to Your Supervisor", "System Information");
         activityStatus = 2;
         StateHasChanged();
