@@ -43,6 +43,8 @@ namespace ZAQA.PerformanceManagement.Repositories
 
         public bool HasAccess(int userID, string pageName)
         {
+            pageName = pageName.Split('/')[0];
+
             bool found = false;
 
             try
@@ -57,7 +59,7 @@ namespace ZAQA.PerformanceManagement.Repositories
                 {
                     if (!string.IsNullOrEmpty(item.ModuleURL))
                     {
-                        if (item.ModuleURL == pageName || pageName.Contains(item.ModuleURL))
+                        if (item.ModuleURL == pageName || item.ModuleURL.Contains( pageName))
                         {
                             found = true;
                             break;

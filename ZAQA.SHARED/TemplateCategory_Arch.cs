@@ -11,19 +11,15 @@ namespace ZAQA.SHARED
     public class TemplateCategory_Arch
     {
         public int TemplateCategoryId { get; set; }
-
         public int TemplateId { get; set; }
         public string Name { get; set; }
-
+        public string Details { get; set; }
+        public string FeedbackTitle { get; set; }
         public int OrderNo { get; set; }
-        /// <summary>
-        /// Section type can be [Scores Summary,Training, Recommendation, Future Plan, Custom]
-        /// </summary>
-        public SectionTypes Type { get; set; }
-
+        public int Type { get; set; }
+        public bool FeedBack { get; set; }
         public float Weight { get; set; }
         public string CreatedBy { get; set; }
-
         public DateTime CreatedDate { get; set; }
     }
 }

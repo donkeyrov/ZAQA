@@ -13,17 +13,19 @@ namespace ZAQA.SHARED
         public int UserKpiId { get; set; }
 
         public int UserId { get; set; }
+        public int SupervisorId { get; set; }
 
         public int KeyPerformanceIndicatorId { get; set; }
 
-        public int SubKeyPerformanceIndicatorId { get; set; }
-
-        public float Target { get; set; }
-
-        public float Actual { get; set; }
-
-        public float Weight { get; set; }
+        public int KeyPerformanceIndicatorActivitiesId { get; set; }
+        public DateTime DateDelivered { get; set; }
+        public int WeightedScoreSelf { get; set; }
+        public int WeightedScoreSupervisor { get; set; }
         public int Status { get; set; }
+        public string CommentSelf { get; set; }
+        public string CommentSupervisor { get; set; }
+        public string? Link1 { get; set; }
+        public string? Link2 { get; set; }
         public string CreatedBy { get; set; }
         public DateTime DateCreated { get; set; }
 
