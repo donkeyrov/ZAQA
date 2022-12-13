@@ -9,13 +9,15 @@ namespace ZAQA.PerformanceManagement.Repositories
     /// </summary>
     public class UserRepository: GenericRepository<User>, IUserRepository
     {
+        ILogger<UserRepository> logger;
+
         /// <summary>
         /// 
         /// </summary>
         /// <param name="db"></param>
-        public UserRepository(ApplicationDbContext db): base(db)
+        public UserRepository(ApplicationDbContext db, ILogger<UserRepository> _logger) : base(db)
         {
-            
+            this.logger = _logger;
         }
 
         public IEnumerable<User> GetAllComplete()
@@ -31,7 +33,12 @@ namespace ZAQA.PerformanceManagement.Repositories
 
         public User Login(string username, string password)
         {
-            return dbContext.Set<User>()
+            logger.Log(LogLevel.Information, "Entered Login Method");
+            User user = null;
+            try
+            {
+                logger.Log(LogLevel.Information, "Before Querying the user table");
+                user = dbContext.Set<User>()
                 .Where(u => u.Username == username && u.Password == password)
                 .Include(e => e.EmployeeType)
                 .Include(b => b.Branch)
@@ -39,6 +46,15 @@ namespace ZAQA.PerformanceManagement.Repositories
                 .Include(s => s.Section)
                 .Include(p => p.Position)
                 .FirstOrDefault();
+
+                logger.Log(LogLevel.Information, "After Querying the user table");
+            }
+            catch(Exception ex)
+            {
+                logger.LogError(ex.Message);
+            }
+            logger.Log(LogLevel.Information, "Just before returning the user object");
+            return user;
         }
 
         public bool HasAccess(int userID, string pageName)

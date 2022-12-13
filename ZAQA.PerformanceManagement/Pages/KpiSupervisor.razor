@@ -787,24 +787,31 @@ else
 
         foreach (var item in UserKpis)
         {
-            sectionATotal = sectionATotal + item.WeightedScoreSupervisor;
+            sectionATotal = sectionATotal + item.WeightedScoreSelf;
         }
+
+        sectionATotal = (sectionATotal * 70)/100;
 
         foreach (var item in FinalAppraisals)
         {
             if (item.Type == 2)
             {
-                sectionBTotal = sectionBTotal + int.Parse(item.RatingSupervisor.ToString());
+                sectionBTotal = sectionBTotal + int.Parse(item.RatingSelf.ToString());
             }
             else if (item.Type == 3)
             {
-                sectionCTotal = sectionCTotal + int.Parse(item.RatingSupervisor.ToString());
+                sectionCTotal = sectionCTotal + int.Parse(item.RatingSelf.ToString());
             }
             else if (item.Type == 4)
             {
-                sectionDTotal = sectionDTotal + int.Parse(item.RatingSupervisor.ToString());
+                sectionDTotal = sectionDTotal + int.Parse(item.RatingSelf.ToString());
             }
         }
+
+        sectionBTotal = (sectionBTotal * 10)/100;
+        sectionCTotal = (sectionCTotal * 10)/100;
+        sectionDTotal = (sectionDTotal * 10)/100;
+
         StateHasChanged();
     }
 

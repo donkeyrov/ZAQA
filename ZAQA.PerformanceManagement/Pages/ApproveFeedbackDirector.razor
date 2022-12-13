@@ -196,7 +196,7 @@
     {
         loading = true;
         StateHasChanged();
-        
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -212,24 +212,24 @@
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 //UriHelper.NavigateTo("/home");
             }
-    
+
         }
         catch
         {
 
         }
-    #endregion
+        #endregion
 
         loggedInUser = userId;
 
@@ -238,7 +238,7 @@
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
 
         supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
@@ -275,7 +275,7 @@
 
         if (string.IsNullOrEmpty(feedbackRequest.FeedbackRequestId.ToString()) || feedbackRequest.FeedbackRequestId == 0)
         {
-            
+
             feedbackRequest.Status = 3;            
 
             Service.Add(feedbackRequest);
@@ -284,7 +284,7 @@
         else
         {
             feedbackRequest.Status = 3;
-            
+
             Service.Update(feedbackRequest);
 
             //get template
@@ -292,7 +292,7 @@
 
             //get template categories
             var templateCategories = tempCategoryRepo.GetAllComplate().Where(t => t.TemplateId == template.TemplateId && t.FeedBack == true).ToList();
-            
+
             foreach (var category in templateCategories)
             {
                 //get template details
@@ -312,7 +312,7 @@
                     feedbackForm.TemplateDetailId = detail.TemplateDetailId;
                     feedbackForm.Comment = string.Empty;
                     feedbackForm.Score = 0;
-            
+
                     feedbackFormRepo.Add(feedbackForm);
 
                     SHARED.User sub = userRepo.Get(feedbackRequest.SeniorNomineeId);
@@ -331,7 +331,34 @@
                     }
                     catch (Exception ex)
                     {
-               
+
+                    }
+
+                    if (feedbackRequest.User.SupervisorId != null)
+                    {
+                        feedbackForm.FeedbackFormId = 0;
+                        feedbackForm.UserCategory = "Senior";
+                        feedbackForm.UserFeedbackId = (int)feedbackRequest.User.SupervisorId;
+                        feedbackFormRepo.Add(feedbackForm);
+
+                        sub = userRepo.Get((int)feedbackRequest.User.SupervisorId);
+
+                        msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+                        //----------------------- Email Password ----------------------
+                        try
+                        {
+                            msg = msg + $"You have been nominated to give peer 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
+
+                            Email.Body(msg, true);
+                            Email.To(sub.Email);
+                            Email.Subject("ZAQA PMS - 360 Degree Feedback");
+                            Email.Send();
+
+                        }
+                        catch (Exception ex)
+                        {
+
+                        }
                     }
 
                     feedbackForm.FeedbackFormId = 0;

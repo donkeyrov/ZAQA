@@ -8,10 +8,13 @@
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject KeyPerformanceIndicatorActivitiesRepository kpiactivitiesRepo;
 @inject UserKpiRepository userKpiRepo;
+@inject TemplateRepository templateRepo;
 @inject FinalAppraisalRepository finalAppraisalRepo;
 @inject TemplateRepository templateRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
 @inject TemplateCategoryRepository tempCategoryRepo;
+@inject TemplateDetailRepository tempDetailRepo;
+@inject FeedbackFormRepository feedbackFormRepo;
 @inherits OwningComponentBase<FeedbackRequestRepository>
 
 <div class="text-center">
@@ -276,21 +279,147 @@
 
         if (string.IsNullOrEmpty(feedbackRequest.FeedbackRequestId.ToString()) || feedbackRequest.FeedbackRequestId == 0)
         {
-            
-            feedbackRequest.Status = 2;
-            feedbackRequest.SupervisorId = supervisor.UserId;
+
+            feedbackRequest.Status = 3;
 
             Service.Add(feedbackRequest);
-            toastService.ShowSuccess("360 Degree Feedback has been Submitted to the Director", "System Information");
+            toastService.ShowSuccess("360 Degree Feedback has been Approved", "System Information");
         }
         else
         {
-            feedbackRequest.Status = 2;
-            feedbackRequest.SupervisorId = supervisor.UserId;
+            feedbackRequest.Status = 3;
 
             Service.Update(feedbackRequest);
-            toastService.ShowInfo("360 Degree Feedback has been Submitted to the Director!", "System Information");
+
+            //get template
+            var template = templateRepo.GetAll().Where(t => t.Supervisor == feedbackRequest.User.IsSupervisor).FirstOrDefault();
+
+            //get template categories
+            var templateCategories = tempCategoryRepo.GetAllComplate().Where(t => t.TemplateId == template.TemplateId && t.FeedBack == true).ToList();
+
+            foreach (var category in templateCategories)
+            {
+                //get template details
+                var details = tempDetailRepo.GetAll().Where(d => d.TemplateCategoryId == category.TemplateCategoryId).ToList();
+
+                foreach (var detail in details)
+                {
+                    //create the feedback forms for nominees
+                    SHARED.FeedbackForm feedbackForm = new SHARED.FeedbackForm();
+                    feedbackForm.FeedbackFormId = 0;
+                    feedbackForm.AppraisalId = feedbackRequest.AppraisalId;
+                    feedbackForm.UserId = feedbackRequest.User.UserId;
+                    feedbackForm.Status = 0;
+                    feedbackForm.UserCategory = "Senior";
+                    feedbackForm.UserFeedbackId = feedbackRequest.SeniorNomineeId;
+                    feedbackForm.Link = string.Empty;
+                    feedbackForm.TemplateDetailId = detail.TemplateDetailId;
+                    feedbackForm.Comment = string.Empty;
+                    feedbackForm.Score = 0;
+
+                    feedbackFormRepo.Add(feedbackForm);
+
+                    SHARED.User sub = userRepo.Get(feedbackRequest.SeniorNomineeId);
+
+                    string msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+                    //----------------------- Email Password ----------------------
+                    try
+                    {
+                        msg = msg + $"You have been nominated to give senior 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
+
+                        Email.Body(msg, true);
+                        Email.To(sub.Email);
+                        Email.Subject("ZAQA PMS - 360 Degree Feedback");
+                        Email.Send();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+
+                    if (feedbackRequest.User.SupervisorId != null)
+                    {
+                        feedbackForm.FeedbackFormId = 0;
+                        feedbackForm.UserCategory = "Senior";
+                        feedbackForm.UserFeedbackId = (int)feedbackRequest.User.SupervisorId;
+                        feedbackFormRepo.Add(feedbackForm);
+
+                        sub = userRepo.Get((int)feedbackRequest.User.SupervisorId);
+
+                        msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+                        //----------------------- Email Password ----------------------
+                        try
+                        {
+                            msg = msg + $"You have been nominated to give peer 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
+
+                            Email.Body(msg, true);
+                            Email.To(sub.Email);
+                            Email.Subject("ZAQA PMS - 360 Degree Feedback");
+                            Email.Send();
+
+                        }
+                        catch (Exception ex)
+                        {
+
+                        }
+                    }
+
+                    feedbackForm.FeedbackFormId = 0;
+                    feedbackForm.UserCategory = "Peer";
+                    feedbackForm.UserFeedbackId = feedbackRequest.PeerNomineeId;
+                    feedbackFormRepo.Add(feedbackForm);
+
+                    sub = userRepo.Get(feedbackRequest.PeerNomineeId);
+
+                    msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+                    //----------------------- Email Password ----------------------
+                    try
+                    {
+                        msg = msg + $"You have been nominated to give peer 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
+
+                        Email.Body(msg, true);
+                        Email.To(sub.Email);
+                        Email.Subject("ZAQA PMS - 360 Degree Feedback");
+                        Email.Send();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+
+                    feedbackForm.FeedbackFormId = 0;
+                    feedbackForm.UserCategory = "Junior";
+                    feedbackForm.UserFeedbackId = feedbackRequest.JuniorNomineeId;
+                    feedbackFormRepo.Add(feedbackForm);
+
+                    sub = userRepo.Get(feedbackRequest.JuniorNomineeId);
+
+                    msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+                    //----------------------- Email Password ----------------------
+                    try
+                    {
+                        msg = msg + $"You have been nominated to give junior 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
+
+                        Email.Body(msg, true);
+                        Email.To(sub.Email);
+                        Email.Subject("ZAQA PMS - 360 Degree Feedback");
+                        Email.Send();
+
+                    }
+                    catch (Exception ex)
+                    {
+
+                    }
+
+                }//end foreach
+
+            }//end foreach
+
+            toastService.ShowInfo("360 Degree Feedback has been Approved!", "System Information");
         }
+
 
         //get feedback nominations
         FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 1).ToList();

@@ -589,14 +589,14 @@ else
         if (FinalAppraisals.Any())
             activityStatus = FinalAppraisals.FirstOrDefault().Status;
 
-        IncompleteFeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserId == user.UserId && f.Status == 0).ToList();
+        //IncompleteFeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserId == user.UserId && f.Status == 0).ToList();
         
-        Users.Clear();
-        foreach (var form in IncompleteFeedbackForms)
-        {
-            if (!Users.Contains(form.UserFeedback))
-                Users.Add(form.UserFeedback);
-        }
+        //Users.Clear();
+        //foreach (var form in IncompleteFeedbackForms)
+        //{
+        //    if (!Users.Contains(form.UserFeedback))
+        //        Users.Add(form.UserFeedback);
+        //}
 
         loading = false;
         StateHasChanged();
@@ -829,6 +829,8 @@ else
             sectionATotal = sectionATotal + item.WeightedScoreSelf;
         }
 
+        sectionATotal = (sectionATotal * 70)/100;
+
         foreach (var item in FinalAppraisals)
         {
             if (item.Type == 2)
@@ -844,6 +846,11 @@ else
                 sectionDTotal = sectionDTotal + int.Parse(item.RatingSelf.ToString());
             }
         }
+
+        sectionBTotal = (sectionBTotal * 10)/100;
+        sectionCTotal = (sectionCTotal * 10)/100;
+        sectionDTotal = (sectionDTotal * 10)/100;
+
         StateHasChanged();
     }
 
