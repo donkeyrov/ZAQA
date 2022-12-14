@@ -352,6 +352,10 @@ else
                                                             </tr>
                                                         }
                                                     }
+                                                    <tr>
+                                                        <th colspan="3" text-center"></th>                                                        
+                                                        <th class="col-md-2 text-center">@sectionTotal</th>
+                                                    </tr>
                                                 </table>
                                             }
                                             else if (tmpCategory.Type == 6)
@@ -510,6 +514,7 @@ else
     private int sectionBTotal = 0;
     private int sectionCTotal = 0;
     private int sectionDTotal = 0;
+    private int sectionTotal = 0;
     private int userId;
     private string username;
     private string email;
@@ -850,6 +855,8 @@ else
         sectionBTotal = (sectionBTotal * 10)/100;
         sectionCTotal = (sectionCTotal * 10)/100;
         sectionDTotal = (sectionDTotal * 10)/100;
+
+        sectionTotal = sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal;
 
         StateHasChanged();
     }
