@@ -62,8 +62,8 @@
                                         <InputNumber @bind-Value="templateCategory.OrderNo" placeholder="Order Number" id="orderno" name="orderno" class="form-control" />
                                     </div>
                                 </div>
-                                <div class="row col-lg-12 col-md-12">
-                                    <div class="space">
+                                <div class="row col-lg-12 col-md-12 space-lg">
+                                    <div class="col-lg-6 col-md-6">
                                         <label for="template">Category Type</label>
                                         <InputSelectNumber @bind-Value="templateCategory.Type" placeholder="Template" id="template" name="template" class="form-control">
                                             <option value="0"> -- select -- </option>
@@ -85,7 +85,7 @@
                                             <option class="superscript" disabled>Performance Objectives for Subsequent Period</option>
                                         </InputSelectNumber>
                                     </div>
-                                    <div class="space-md">
+                                    <div class="col-lg-6 col-md-6">
                                         <label for="feedback">Is Feedback Category</label>
                                         <InputCheckbox @bind-Value="templateCategory.FeedBack"  id="feedback" name="feedback" class="checkbox" />
                                     </div>

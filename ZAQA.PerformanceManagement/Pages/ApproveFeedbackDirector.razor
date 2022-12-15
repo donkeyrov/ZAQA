@@ -337,7 +337,7 @@
                     if (feedbackRequest.User.SupervisorId != null)
                     {
                         feedbackForm.FeedbackFormId = 0;
-                        feedbackForm.UserCategory = "Senior";
+                        feedbackForm.UserCategory = "Supervisor";
                         feedbackForm.UserFeedbackId = (int)feedbackRequest.User.SupervisorId;
                         feedbackFormRepo.Add(feedbackForm);
 

@@ -144,7 +144,14 @@
 
                     foreach (ZAQA.SHARED.FeedbackForm detail in FeedbackForms)
                     {
-                        if (item.TemplateCategoryId == detail.TemplateDetail.TemplateCategoryId)
+                        if (item.TemplateCategoryId == detail.TemplateDetail.TemplateCategoryId
+                        && (
+                            (detail.UserCategory.ToUpper().Contains("SUPERVISOR") && item.Supervisor) || 
+                            (detail.UserCategory.ToUpper().Contains("SENIOR") && item.Senior) ||
+                            (detail.UserCategory.ToUpper().Contains("PEER") && item.Peer) ||
+                            (detail.UserCategory.ToUpper().Contains("JUNIOR") && item.Junior)
+                           ) 
+                        )
                         {
                             <EditForm Model="detail" OnValidSubmit="@Process">
                                 <div>
