@@ -1644,12 +1644,24 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("Junior")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("OrderNo")
                         .HasColumnType("int");
+
+                    b.Property<bool>("Peer")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Senior")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Supervisor")
+                        .HasColumnType("bit");
 
                     b.Property<int>("TemplateId")
                         .HasColumnType("int");
@@ -1690,12 +1702,24 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("Junior")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("OrderNo")
                         .HasColumnType("int");
+
+                    b.Property<bool>("Peer")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Senior")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Supervisor")
+                        .HasColumnType("bit");
 
                     b.Property<int>("TemplateCategoryId")
                         .HasColumnType("int");

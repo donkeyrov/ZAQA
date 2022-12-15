@@ -28,6 +28,15 @@ namespace ZAQA.SHARED
         [DefaultValue(false)]
         public bool FeedBack { get; set; }
         public float Weight { get; set; }
+        [DefaultValue(false)]
+        public bool Supervisor { get; set; }
+        [DefaultValue(false)]
+        public bool Senior { get; set; }
+        [DefaultValue(false)]
+        public bool Peer { get; set; }
+        [DefaultValue(false)]
+        public bool Junior { get; set; }
+
         public string CreatedBy { get; set; }
         public DateTime CreatedDate { get; set; }
         public Template Template { get; set; }
