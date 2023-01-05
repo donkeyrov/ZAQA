@@ -145,20 +145,30 @@
                         </td>
                     </tr>
                 </table>
-                <div style="margin-bottom: 20px;">
-                    @if (feedbackRequest.Status == 1)
-                    {
-                        <button type="button" @onclick="() => Process()" class="btn btn-lg btn-success">Submit to Director</button>
-                    }
-                    else if (feedbackRequest.Status == 2)
-                    {
-                        <h3>Nominations have been sent to the Director</h3>
-                    }
-                    else if (feedbackRequest.Status == 3)
-                    {
-                        <h3>Nominations have been Approved</h3>
-                    }
-                </div>
+                @if (loading)
+                {
+                    <div class="space-sm text-center">
+                        <img src="images/loadingimage.gif" width="150px" height="150px" />
+                    </div>
+                }
+                else
+                {
+                    <div style="margin-bottom: 20px;">
+
+                        @if (feedbackRequest.Status == 1)
+                        {
+                            <button type="button" @onclick="() => Process()" class="btn btn-lg btn-success">Approve Nominations</button>
+                        }
+                        else if (feedbackRequest.Status == 2)
+                        {
+                            <h3>Nominations have been sent to the Director</h3>
+                        }
+                        else if (feedbackRequest.Status == 3)
+                        {
+                            <h3>Nominations have been Approved</h3>
+                        }
+                    </div>
+                }
             </EditForm>
         }
         else
@@ -201,7 +211,7 @@
     {
         loading = true;
         StateHasChanged();
-        
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -223,12 +233,12 @@
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
-               // UriHelper.NavigateTo("/home");
+                // UriHelper.NavigateTo("/home");
             }
-    
+
         }
         catch
         {
@@ -242,7 +252,7 @@
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
 
         supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
@@ -297,6 +307,11 @@
             //get template categories
             var templateCategories = tempCategoryRepo.GetAllComplate().Where(t => t.TemplateId == template.TemplateId && t.FeedBack == true).ToList();
 
+            loading = true;
+            StateHasChanged();
+
+            List<int> emailUsers = new List<int>();
+
             foreach (var category in templateCategories)
             {
                 //get template details
@@ -319,24 +334,11 @@
 
                     feedbackFormRepo.Add(feedbackForm);
 
-                    SHARED.User sub = userRepo.Get(feedbackRequest.SeniorNomineeId);
-
-                    string msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
-                    //----------------------- Email Password ----------------------
-                    try
+                    if (!emailUsers.Contains(feedbackRequest.SeniorNomineeId))
                     {
-                        msg = msg + $"You have been nominated to give senior 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
-
-                        Email.Body(msg, true);
-                        Email.To(sub.Email);
-                        Email.Subject("ZAQA PMS - 360 Degree Feedback");
-                        Email.Send();
-
+                        emailUsers.Add(feedbackRequest.SeniorNomineeId);
                     }
-                    catch (Exception ex)
-                    {
-
-                    }
+                                    
 
                     if (feedbackRequest.User.SupervisorId != null)
                     {
@@ -345,24 +347,11 @@
                         feedbackForm.UserFeedbackId = (int)feedbackRequest.User.SupervisorId;
                         feedbackFormRepo.Add(feedbackForm);
 
-                        sub = userRepo.Get((int)feedbackRequest.User.SupervisorId);
-
-                        msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
-                        //----------------------- Email Password ----------------------
-                        try
+                        if (!emailUsers.Contains((int)feedbackRequest.User.SupervisorId))
                         {
-                            msg = msg + $"You have been nominated to give peer 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
-
-                            Email.Body(msg, true);
-                            Email.To(sub.Email);
-                            Email.Subject("ZAQA PMS - 360 Degree Feedback");
-                            Email.Send();
-
+                            emailUsers.Add((int)feedbackRequest.User.SupervisorId);
                         }
-                        catch (Exception ex)
-                        {
-
-                        }
+                        
                     }
 
                     feedbackForm.FeedbackFormId = 0;
@@ -370,56 +359,56 @@
                     feedbackForm.UserFeedbackId = feedbackRequest.PeerNomineeId;
                     feedbackFormRepo.Add(feedbackForm);
 
-                    sub = userRepo.Get(feedbackRequest.PeerNomineeId);
-
-                    msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
-                    //----------------------- Email Password ----------------------
-                    try
+                    if (!emailUsers.Contains(feedbackRequest.PeerNomineeId))
                     {
-                        msg = msg + $"You have been nominated to give peer 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
-
-                        Email.Body(msg, true);
-                        Email.To(sub.Email);
-                        Email.Subject("ZAQA PMS - 360 Degree Feedback");
-                        Email.Send();
-
+                        emailUsers.Add(feedbackRequest.PeerNomineeId);
                     }
-                    catch (Exception ex)
-                    {
-
-                    }
-
+                    
                     feedbackForm.FeedbackFormId = 0;
                     feedbackForm.UserCategory = "Junior";
                     feedbackForm.UserFeedbackId = feedbackRequest.JuniorNomineeId;
                     feedbackFormRepo.Add(feedbackForm);
 
-                    sub = userRepo.Get(feedbackRequest.JuniorNomineeId);
-
-                    msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
-                    //----------------------- Email Password ----------------------
-                    try
+                    if(!emailUsers.Contains(feedbackRequest.JuniorNomineeId))
                     {
-                        msg = msg + $"You have been nominated to give junior 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
-
-                        Email.Body(msg, true);
-                        Email.To(sub.Email);
-                        Email.Subject("ZAQA PMS - 360 Degree Feedback");
-                        Email.Send();
-
+                        emailUsers.Add(feedbackRequest.JuniorNomineeId);
                     }
-                    catch (Exception ex)
-                    {
 
-                    }
+                    
 
                 }//end foreach
 
             }//end foreach
 
+            foreach (int userID in emailUsers)
+            {
+                var sub = userRepo.Get(userID);
+
+                string msg = $"Dear {sub.Firstname} {sub.Surname} <br/><br/>";
+                //----------------------- Email Password ----------------------
+                try
+                {
+                    msg = msg + $"You have been nominated to give 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
+
+                    Email.Body(msg, true);
+                    Email.To(sub.Email);
+                    Email.Subject("ZAQA PMS - 360 Degree Feedback");
+                    Email.Send();
+
+                }
+                catch (Exception ex)
+                {
+
+                }
+            }
+
+            loading = false;
+            
+
             toastService.ShowInfo("360 Degree Feedback has been Approved!", "System Information");
         }
 
+        
 
         //get feedback nominations
         FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 1).ToList();

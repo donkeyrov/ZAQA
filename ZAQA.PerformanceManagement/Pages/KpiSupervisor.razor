@@ -368,19 +368,27 @@ else
                                                                     <td class="col-md-2 text-center">
                                                                         @if (det.OrderNo == 1)
                                                                         {
-                                                                            det.RatingSupervisor = sectionATotal;
+                                                                            sectionAPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                            det.RatingSupervisor = sectionATotal;                                                                        
                                                                         }
                                                                         else if (det.OrderNo == 2)
                                                                         {
-                                                                            det.RatingSupervisor = sectionBTotal;
+                                                                            sectionBPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                            det.RatingSupervisor = sectionBTotal;                                                                        
                                                                         }
                                                                         else if (det.OrderNo == 3)
                                                                         {
-                                                                            det.RatingSupervisor = sectionCTotal;
+                                                                            sectionCPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                            det.RatingSupervisor = sectionCTotal;                                                                        
                                                                         }
                                                                         else if (det.OrderNo == 4)
                                                                         {
-                                                                            det.RatingSupervisor = sectionDTotal;
+                                                                            sectionDPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                            det.RatingSupervisor = sectionDTotal;                                                                        
                                                                         }
 
                                                                         <EditForm Model="det" OnValidSubmit="@Process">
@@ -552,11 +560,11 @@ else
     private bool popup = false;
     private int loggedInUser = 0;
     private int activityStatus = 0;
-    private int sectionATotal = 0;
-    private int sectionBTotal = 0;
-    private int sectionCTotal = 0;
-    private int sectionDTotal = 0;
-    private int sectionTotal = 0;
+    private float sectionATotal = 0, sectionAPercentage = 0;
+    private float sectionBTotal = 0, sectionBPercentage = 0;
+    private float sectionCTotal = 0, sectionCPercentage = 0;
+    private float sectionDTotal = 0, sectionDPercentage = 0;
+    private float sectionTotal = 0;
     private int userId;
     private string username;
     private string email;
@@ -785,6 +793,7 @@ else
 
     private void UpdateScores()
     {
+        float secATotal = 0, secBTotal = 0, SecCTotal = 0, secDTotal = 0;
         sectionATotal = 0;
         sectionBTotal = 0;
         sectionCTotal = 0;
@@ -792,7 +801,7 @@ else
 
         foreach (var item in UserKpis)
         {
-            sectionATotal = sectionATotal + item.WeightedScoreSelf;
+            sectionATotal = sectionATotal + item.WeightedScoreSupervisor;
         }
 
         sectionATotal = (sectionATotal * 70)/100;
@@ -801,15 +810,15 @@ else
         {
             if (item.Type == 2)
             {
-                sectionBTotal = sectionBTotal + int.Parse(item.RatingSelf.ToString());
+                sectionBTotal = sectionBTotal + int.Parse(item.RatingSupervisor.ToString());
             }
             else if (item.Type == 3)
             {
-                sectionCTotal = sectionCTotal + int.Parse(item.RatingSelf.ToString());
+                sectionCTotal = sectionCTotal + int.Parse(item.RatingSupervisor.ToString());
             }
             else if (item.Type == 4)
             {
-                sectionDTotal = sectionDTotal + int.Parse(item.RatingSelf.ToString());
+                sectionDTotal = sectionDTotal + int.Parse(item.RatingSupervisor.ToString());
             }
         }
 

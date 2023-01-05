@@ -67,6 +67,8 @@
     <None Include="wwwroot\js\vendor\DataTables\pdfmake-0.1.36\pdfmake.js" />
     <None Include="wwwroot\js\vendor\DataTables\pdfmake-0.1.36\pdfmake.min.js" />
     <None Include="wwwroot\js\vendor\DataTables\pdfmake-0.1.36\vfs_fonts.js" />
+    <None Include="wwwroot\resources\sales-order-detail.rdl" />
+    <None Include="wwwroot\resources\Towns.rdl" />
   </ItemGroup>
 
   <ItemGroup>

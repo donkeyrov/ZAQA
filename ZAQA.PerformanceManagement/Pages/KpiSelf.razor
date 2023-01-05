@@ -330,19 +330,27 @@ else
                                                                 <td class="col-md-2 text-center">
                                                                     @if (det.OrderNo == 1)
                                                                     {
-                                                                        det.RatingSelf = sectionATotal;
+                                                                        sectionAPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                        det.RatingSelf = sectionATotal;                                                                        
                                                                     }
                                                                     else if (det.OrderNo == 2)
                                                                     {
-                                                                        det.RatingSelf = sectionBTotal;
+                                                                        sectionBPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                        det.RatingSelf = sectionBTotal;                                                                        
                                                                     }
                                                                     else if (det.OrderNo == 3)
                                                                     {
-                                                                        det.RatingSelf = sectionCTotal;
+                                                                        sectionCPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                        det.RatingSelf = sectionCTotal;                                                                        
                                                                     }
                                                                     else if (det.OrderNo == 4)
                                                                     {
-                                                                        det.RatingSelf = sectionDTotal;
+                                                                        sectionDPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                        det.RatingSelf = sectionDTotal;                                                                        
                                                                     }
 
                                                                     <EditForm Model="det" OnValidSubmit="@Process">
@@ -495,7 +503,7 @@ else
     private IEnumerable<ZAQA.SHARED.TemplateDetail> templateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
     private IEnumerable<ZAQA.SHARED.TemplateCategory> templateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
     private IEnumerable<ZAQA.SHARED.FeedbackForm> IncompleteFeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
-    
+
     private List<ZAQA.SHARED.User> Users { get; set; } = new List<ZAQA.SHARED.User>();
 
 
@@ -510,11 +518,11 @@ else
     private bool popup = false;
     private int loggedInUser = 0;
     private int activityStatus = 0;
-    private int sectionATotal = 0;
-    private int sectionBTotal = 0;
-    private int sectionCTotal = 0;
-    private int sectionDTotal = 0;
-    private int sectionTotal = 0;
+    private float sectionATotal = 0, sectionAPercentage = 0;
+    private float sectionBTotal = 0, sectionBPercentage = 0;
+    private float sectionCTotal = 0, sectionCPercentage = 0;
+    private float sectionDTotal = 0, sectionDPercentage = 0;
+    private float sectionTotal = 0;
     private int userId;
     private string username;
     private string email;
@@ -550,24 +558,24 @@ else
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 //UriHelper.NavigateTo("/home");
             }
-    
+
         }
         catch
         {
 
         }
-    #endregion
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -595,7 +603,7 @@ else
             activityStatus = FinalAppraisals.FirstOrDefault().Status;
 
         //IncompleteFeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserId == user.UserId && f.Status == 0).ToList();
-        
+
         //Users.Clear();
         //foreach (var form in IncompleteFeedbackForms)
         //{
@@ -692,7 +700,7 @@ else
         }
         catch (Exception ex)
         {
-               
+
         }
 
         toastService.ShowWarning("Appraisal has been Submitted to Your Supervisor", "System Information");
@@ -824,6 +832,7 @@ else
 
     private void UpdateScores()
     {
+        float secATotal = 0, secBTotal = 0, SecCTotal = 0, secDTotal = 0;
         sectionATotal = 0;
         sectionBTotal = 0;
         sectionCTotal = 0;
@@ -834,29 +843,32 @@ else
             sectionATotal = sectionATotal + item.WeightedScoreSelf;
         }
 
-        sectionATotal = (sectionATotal * 70)/100;
+        sectionATotal = (sectionATotal * sectionAPercentage)/100;
 
         foreach (var item in FinalAppraisals)
         {
             if (item.Type == 2)
-            {
+            { 
                 sectionBTotal = sectionBTotal + int.Parse(item.RatingSelf.ToString());
+                secBTotal += 5;
             }
             else if (item.Type == 3)
             {
                 sectionCTotal = sectionCTotal + int.Parse(item.RatingSelf.ToString());
+                SecCTotal += 5;
             }
             else if (item.Type == 4)
             {
                 sectionDTotal = sectionDTotal + int.Parse(item.RatingSelf.ToString());
+                secDTotal += 5;
             }
         }
 
-        sectionBTotal = (sectionBTotal * 10)/100;
-        sectionCTotal = (sectionCTotal * 10)/100;
-        sectionDTotal = (sectionDTotal * 10)/100;
+        sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString());
+        sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString());
+        sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString());
 
-        sectionTotal = sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal;
+        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal,1).ToString());
 
         StateHasChanged();
     }
