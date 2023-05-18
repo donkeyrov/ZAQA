@@ -341,6 +341,12 @@
                 }
 
             }
+                @if (userRoles.Contains("Archive Process"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu" href="/archive">
+                        <span class="oi oi-minus"></span> Archive Process
+                    </NavLink>
+                }
             @if (userRoles.Contains("Options"))
             {
                 <NavLink class="nav-link nav-link sub-menu" href="/options">
