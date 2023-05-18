@@ -1649,7 +1649,7 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("OrderNo")
                         .HasColumnType("int");
@@ -1673,9 +1673,6 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .HasColumnType("real");
 
                     b.HasKey("TemplateCategoryId");
-
-                    b.HasIndex("Name")
-                        .IsUnique();
 
                     b.HasIndex("TemplateId");
 

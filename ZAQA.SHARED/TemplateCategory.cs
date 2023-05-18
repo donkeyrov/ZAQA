@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ZAQA.SHARED
 {
-    [Index(nameof(Name),IsUnique = true)]
+    
     public class TemplateCategory
     {
         [Key]
