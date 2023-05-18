@@ -36,7 +36,7 @@ namespace ZAQA.PerformanceManagement.Repositories
         public IEnumerable<AverageScore> AverageScore(int userID)
         {
             IEnumerable<AverageScore> scores = dbContext.Set<FeedbackForm>()
-                .Where(f => f.UserId == userID)
+                .Where(f => f.UserId == userID && f.Score > 0)
                 .Select(f => new AverageScore()
                     {
                         AppraisalId = f.AppraisalId, 
