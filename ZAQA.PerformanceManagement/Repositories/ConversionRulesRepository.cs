@@ -2,7 +2,7 @@ using ZAQA.PerformanceManagement.Data;
 using ZAQA.PerformanceManagement.Repositories;
 using ZAQA.SHARED;
 
-namespace IDEAL_PAYROLL.Repositories
+namespace ZAQA.PerformanceManagement.Repositories
 {
 	public class ConversionRulesRepository: GenericRepository<ConversionRules>, IConversionRulesRepository
 	{

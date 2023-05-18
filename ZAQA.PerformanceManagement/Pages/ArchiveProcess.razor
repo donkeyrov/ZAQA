@@ -3,17 +3,181 @@
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
 @inject UserRepository userRepo
-@inject BranchRepository branchRepo
-@inject DepartmentRepository deptRepo
-@inject SectionRepository sectionRepo;
-@inject PositionRepository positionRepo;
-@inject KeyPerformanceAreaRepository kpiAreaRepo;
-@inject SettingsRepository settingsRepo;
-@inject NavigationManager UriHelper
+@inject AppraisalPeriodRepository appraisalRepo
+@inject AppraisalPeriod_ArchRepository appraisal_ArchRepo
+@inject FeedbackRequestRepository feedbackRepo
+@inject FeedbackRequest_ArchRepository feedback_ArchRepo
+@inject KeyPerformanceAreaRepository kpiAreaRepo
+@inject KeyPerformanceArea_ArchRepository kpiArea_ArchRepo
+@inject KeyPerformanceIndicatorActivitiesRepository kpiActivitesRepo;
+@inject KeyPerformanceIndicatorActivities_ArchRepository kpiActivites_ArchRepo;
+@inject KeyPerformanceIndicatorRepository kpiRepo;
+@inject KeyPerformanceIndicator_ArchRepository kpi_ArchRepo;
+@inject UserAppraisalRepository userAppraislRepo;
+@inject UserAppraisal_ArchRepository userAppraisl_ArchRepo;
+@inject UserKpiRepository userKpiRepo;
+@inject UserKpi_ArchRepository userKpi_ArchRepo;
 @inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
-<h3>ArchiveProcess</h3>
+<h3>Archive Process</h3>
+
+<div class="row">
+    <div class="loader">
+        <img src="/images/loadingimage.gif">
+    </div>
+</div>
+<div class="row">
+    <button type="button" @onclick="@Process" class="btn btn-lg btn-info" > Run Archive Process</button>
+</div>
 
 @code {
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private int loggedInUser = 0;
+    private int userId;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+    bool loading = false;
 
+    protected override async void OnInitialized()
+    {
+        loading = true;
+        StateHasChanged();
+
+        int userId = await sessionStorage.GetItemAsync<int>("userId");
+        user = userRepo.Get(userId);
+
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+        }
+
+        loggedInUser = 10;
+
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+
+        #region Security check
+        try
+        {
+            bool found = false;
+
+            found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
+
+            if (found == false)
+            {
+                UriHelper.NavigateTo("/home");
+            }
+
+        }
+        catch
+        {
+
+        }
+        #endregion
+
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
+        }
+
+        loading = false;
+        StateHasChanged();
+    }
+
+    protected void Process()
+    {
+        loading = true;
+
+        //remove appraisal periods
+        List<AppraisalPeriod_Arch> appraisalArchs = new List<AppraisalPeriod_Arch>();
+        var appraisals = appraisalRepo.GetAll();
+        foreach(var item in appraisals)
+        {
+            var appArch = new AppraisalPeriod_Arch()
+                {
+                    AppliesTo = item.AppliesTo,
+                    AppriasalPeriodId = item.AppriasalPeriodId,
+                    CreatedBy = item.CreatedBy,
+                    CreatedDate = item.CreatedDate,
+                    Description = item.Description,
+                    End = item.End,
+                    Start = item.Start,
+                    Status = item.Status
+                };
+            appraisalArchs.Add(appArch);
+        }
+        if (appraisal_ArchRepo.AddRange(appraisalArchs))
+        {
+            appraisalRepo.RemoveRange(appraisals);
+        }
+
+        //remove feedback requests
+        List<FeedbackRequest_Arch> feebackArchs = new List<FeedbackRequest_Arch>();
+        var feedbackRequests = feedbackRepo.GetAll();
+        foreach (var item in feedbackRequests)
+        {
+            var feedbackArch = new FeedbackRequest_Arch()
+                {
+                    AppraisalId = item.AppraisalId,
+                    CreatedBy = item.CreatedBy,
+                    CreatedDate = item.CreatedDate,
+                    DirectorApproveDate = item.DirectorApproveDate,
+                    DirectorId = item.DirectorId,
+                    FeedbackRequestId = item.FeedbackRequestId,
+                    JuniorNomineeId = item.JuniorNomineeId,
+                    PeerNomineeId = item.PeerNomineeId,
+                    SeniorNomineeId = item.SeniorNomineeId,
+                    Status = item.Status,
+                    SupervisorApproveDate = item.SupervisorApproveDate,
+                    SupervisorId = item.SupervisorId,
+                    UserId = item.UserId                    
+                };
+            feebackArchs.Add(feedbackArch);
+        }
+        if (feedback_ArchRepo.AddRange(feebackArchs))
+        {
+            feedbackRepo.RemoveRange(feedbackRequests);
+        }
+
+        //remove KPI Areas requests
+        List<KeyPerformanceArea_Arch> kpiAreaArchs = new List<KeyPerformanceArea_Arch>();
+        var kpiAreas = kpiAreaRepo.GetAll();
+        foreach (var item in kpiAreas)
+        {
+            var kpiAreaArch = new KeyPerformanceArea_Arch()
+                {
+                    AppraisalPeriodId = item.AppraisalPeriodId,
+                    CreatedBy = item.CreatedBy,
+                    CreatedDate = item.CreatedDate,
+                    Description = item.Description,
+                    KeyPerformanceAreaId = item.KeyPerformanceAreaId,
+                    Name = item.Name,
+                    Status = item.Status,
+                    UserId = item.UserId
+                };
+            kpiAreaArchs.Add(kpiAreaArch);
+        }
+        if (kpiArea_ArchRepo.AddRange(kpiAreaArchs))
+        {
+            kpiAreaRepo.RemoveRange(kpiAreas);
+        }
+
+        loading = false;
+    }
 }
