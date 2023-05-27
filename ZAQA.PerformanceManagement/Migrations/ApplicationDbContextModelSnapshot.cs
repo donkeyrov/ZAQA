@@ -78,7 +78,10 @@ namespace ZAQA.PerformanceManagement.Migrations
             modelBuilder.Entity("ZAQA.SHARED.Appraisal_Arch", b =>
                 {
                     b.Property<int>("AppraisalId")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AppraisalId"), 1L, 1);
 
                     b.Property<float>("ConFinalScoreSelft")
                         .HasColumnType("real");
@@ -119,6 +122,8 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
+
+                    b.HasKey("AppraisalId");
 
                     b.ToTable("AppraisalArches");
                 });

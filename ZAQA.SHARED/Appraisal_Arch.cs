@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -7,11 +8,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ZAQA.SHARED
 {
-    [Keyless]
+    
     public class Appraisal_Arch
     {
-        public int AppraisalId { get; set; }
 
+        [Key]
+        public int AppraisalId { get; set; }
         public int UserId { get; set; }
 
         public string Description { get; set; }

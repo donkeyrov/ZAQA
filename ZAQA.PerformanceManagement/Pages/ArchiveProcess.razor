@@ -14,18 +14,27 @@
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject KeyPerformanceIndicator_ArchRepository kpi_ArchRepo;
 @inject UserAppraisalRepository userAppraislRepo;
-@inject UserAppraisal_ArchRepository userAppraisl_ArchRepo;
+@inject UserAppraisal_ArchRepository userAppraisal_ArchRepo;
 @inject UserKpiRepository userKpiRepo;
 @inject UserKpi_ArchRepository userKpi_ArchRepo;
 @inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
 <h3>Archive Process</h3>
-
-<div class="row">
-    <div class="loader">
-        <img src="/images/loadingimage.gif">
-    </div>
+<div>
+    <p>Archiving process wil lcomplete clear all the appraisals done so far and reset the system for clean start</p>
 </div>
+
+@if (loading)
+{
+    <div class="row">
+        <div class="loader">
+            <img src="/images/loadingimage.gif">
+        </div>
+    </div>
+    <div class="text-center">
+        <p>Archiving please wait...</p>
+    </div>
+}
 <div class="row">
     <button type="button" @onclick="@Process" class="btn btn-lg btn-info" > Run Archive Process</button>
 </div>
@@ -176,6 +185,117 @@
         if (kpiArea_ArchRepo.AddRange(kpiAreaArchs))
         {
             kpiAreaRepo.RemoveRange(kpiAreas);
+        }
+
+        //remove KPI 
+        List<KeyPerformanceIndicator_Arch> kpiIndicatorArchs = new List<KeyPerformanceIndicator_Arch>();
+        var kpiIndicators = kpiRepo.GetAll();
+        foreach (var item in kpiIndicators)
+        {
+            var kpiIndicatorArch = new KeyPerformanceIndicator_Arch()
+                {
+                    BranchId = item.BranchId,
+                    CreatedBy = item.CreatedBy,
+                    DateCreated = item.DateCreated,
+                    DepartmentId = item.DepartmentId,
+                    Description = item.Description,
+                    IsGeneric = item.IsGeneric,
+                    KeyPerformanceAreaId = item.KeyPerformanceAreaId,
+                    KeyPerformanceIndicatorId = item.KeyPerformanceIndicatorId,
+                    Name = item.Name,
+                    PositionId = item.PositionId,
+                    SectionId = item.SectionId,
+                    Weight = item.Weight
+                };
+            kpiIndicatorArchs.Add(kpiIndicatorArch);
+        }
+        if (kpi_ArchRepo.AddRange(kpiIndicatorArchs))
+        {
+            kpiRepo.RemoveRange(kpiIndicators);
+        }
+
+        //remove KPI Activities
+        List<KeyPerformanceIndicatorActivities_Arch> kpiActivitiesArchs = new List<KeyPerformanceIndicatorActivities_Arch>();
+        var kpiActivities = kpiActivitesRepo.GetAll();
+        foreach (var item in kpiActivities)
+        {
+            var kpiActivityArch = new KeyPerformanceIndicatorActivities_Arch()
+                {
+                    ApprovedBy = item.ApprovedBy,
+                    ApprovedDate = item.ApprovedDate,
+                    CreatedBy = item.CreatedBy,
+                    CreatedDate = item.CreatedDate,
+                    Description = item.Description,
+                    ExpectedOutcome = item.ExpectedOutcome,
+                    KeyPerformanceIndicatorActivitiesId = item.KeyPerformanceIndicatorActivitiesId,
+                    KeyPerformanceIndicatorId = item.KeyPerformanceIndicatorId,
+                    PerformanceIndicator = item.PerformanceIndicator,
+                    PlannedActivity = item.PlannedActivity,
+                    PlannedDeliveryDate = item.PlannedDeliveryDate,
+                    Status = item.Status,
+                    UserId = item.UserId,
+                    Weight = item.Weight
+                };
+            kpiActivitiesArchs.Add(kpiActivityArch);
+        }
+        if (kpiActivites_ArchRepo.AddRange(kpiActivitiesArchs))
+        {
+            kpiActivitesRepo.RemoveRange(kpiActivities);
+        }
+
+        //remove user appraisals
+        List<UserAppraisal_Arch> userAppraisalArchs = new List<UserAppraisal_Arch>();
+        var userAppraisals = userAppraislRepo.GetAll();
+        foreach (var item in userAppraisals)
+        {
+            var userAppraisalArch = new UserAppraisal_Arch()
+                {
+                    AppraisalId = item.AppraisalId,
+                    SelfRating = item.SelfRating,
+                    SelfScore = item.SelfScore,
+                    SelftComment = item.SelftComment,
+                    SuervisorRating = item.SuervisorRating,
+                    SupervisorComment = item.SupervisorComment,
+                    SupervisorScore = item.SupervisorScore,
+                    UserAppraisalId = item.UserAppraisalId,
+                    UserKpiId = item.UserKpiId                   
+                };
+            userAppraisalArchs.Add(userAppraisalArch);
+        }
+        if (userAppraisal_ArchRepo.AddRange(userAppraisalArchs))
+        {
+            userAppraislRepo.RemoveRange(userAppraisals);
+        }
+
+        //remove user kpi
+        List<UserKpi_Arch> userKpiArchs = new List<UserKpi_Arch>();
+        var userKpis = userKpiRepo.GetAll();
+        foreach (var item in userKpis)
+        {
+            var userKpiArch = new UserKpi_Arch()
+                {
+                    CommentSelf = item.CommentSelf,
+                    CommentSupervisor = item.CommentSelf,
+                    CreatedBy = item.CreatedBy,
+                    DateCreated = item.DateCreated,
+                    DateDelivered = item.DateDelivered,
+                    KeyPerformanceIndicatorActivitiesId = item.KeyPerformanceIndicatorActivitiesId,
+                    KeyPerformanceIndicatorId = item.KeyPerformanceIndicatorId,
+                    Link1 = item.Link1,
+                    Link2 = item.Link2,
+                    Status = item.Status,
+                    SupervisorId = item.SupervisorId,
+                    UserId = item.UserId,
+                    UserKpiId = item.UserKpiId,
+                    WeightedScoreSelf = item.WeightedScoreSelf,
+                    WeightedScoreSupervisor = item.WeightedScoreSupervisor
+
+                };
+            userKpiArchs.Add(userKpiArch);
+        }
+        if (userKpi_ArchRepo.AddRange(userKpiArchs))
+        {
+            userKpiRepo.RemoveRange(userKpis);
         }
 
         loading = false;
