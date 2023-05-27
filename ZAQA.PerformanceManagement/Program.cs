@@ -80,8 +80,7 @@ builder.Services.AddTransient<FeedbackFormRepository>();
 builder.Services.AddTransient<FeedbackRequestRepository>();
 builder.Services.AddTransient<FeedbackRequest_ArchRepository>();
 builder.Services.AddTransient<RoleRepository>();
-//builder.Services.AddTransient<UserRoleRepository>();
-//builder.Services.AddTransient<k>();
+builder.Services.AddTransient<ArchiveRepository>();
 
 
 var app = builder.Build();

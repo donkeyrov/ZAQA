@@ -17,7 +17,7 @@
 @inject UserAppraisal_ArchRepository userAppraisal_ArchRepo;
 @inject UserKpiRepository userKpiRepo;
 @inject UserKpi_ArchRepository userKpi_ArchRepo;
-@inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
+@inherits OwningComponentBase<ArchiveRepository>
 
 <h3>Archive Process</h3>
 <div>
@@ -113,190 +113,17 @@
     {
         loading = true;
 
-        //remove appraisal periods
-        List<AppraisalPeriod_Arch> appraisalArchs = new List<AppraisalPeriod_Arch>();
-        var appraisals = appraisalRepo.GetAll();
-        foreach(var item in appraisals)
+        bool done = Service.Archive();
+
+        if(done)
         {
-            var appArch = new AppraisalPeriod_Arch()
-                {
-                    AppliesTo = item.AppliesTo,
-                    AppriasalPeriodId = item.AppriasalPeriodId,
-                    CreatedBy = item.CreatedBy,
-                    CreatedDate = item.CreatedDate,
-                    Description = item.Description,
-                    End = item.End,
-                    Start = item.Start,
-                    Status = item.Status
-                };
-            appraisalArchs.Add(appArch);
+            toastService.ShowSuccess("Archiving processes completed..", "System Information");
         }
-        if (appraisal_ArchRepo.AddRange(appraisalArchs))
+        else
         {
-            appraisalRepo.RemoveRange(appraisals);
+            toastService.ShowWarning("Error, Could not archive processes", "System Information");
         }
 
-        //remove feedback requests
-        List<FeedbackRequest_Arch> feebackArchs = new List<FeedbackRequest_Arch>();
-        var feedbackRequests = feedbackRepo.GetAll();
-        foreach (var item in feedbackRequests)
-        {
-            var feedbackArch = new FeedbackRequest_Arch()
-                {
-                    AppraisalId = item.AppraisalId,
-                    CreatedBy = item.CreatedBy,
-                    CreatedDate = item.CreatedDate,
-                    DirectorApproveDate = item.DirectorApproveDate,
-                    DirectorId = item.DirectorId,
-                    FeedbackRequestId = item.FeedbackRequestId,
-                    JuniorNomineeId = item.JuniorNomineeId,
-                    PeerNomineeId = item.PeerNomineeId,
-                    SeniorNomineeId = item.SeniorNomineeId,
-                    Status = item.Status,
-                    SupervisorApproveDate = item.SupervisorApproveDate,
-                    SupervisorId = item.SupervisorId,
-                    UserId = item.UserId                    
-                };
-            feebackArchs.Add(feedbackArch);
-        }
-        if (feedback_ArchRepo.AddRange(feebackArchs))
-        {
-            feedbackRepo.RemoveRange(feedbackRequests);
-        }
-
-        //remove KPI Areas requests
-        List<KeyPerformanceArea_Arch> kpiAreaArchs = new List<KeyPerformanceArea_Arch>();
-        var kpiAreas = kpiAreaRepo.GetAll();
-        foreach (var item in kpiAreas)
-        {
-            var kpiAreaArch = new KeyPerformanceArea_Arch()
-                {
-                    AppraisalPeriodId = item.AppraisalPeriodId,
-                    CreatedBy = item.CreatedBy,
-                    CreatedDate = item.CreatedDate,
-                    Description = item.Description,
-                    KeyPerformanceAreaId = item.KeyPerformanceAreaId,
-                    Name = item.Name,
-                    Status = item.Status,
-                    UserId = item.UserId
-                };
-            kpiAreaArchs.Add(kpiAreaArch);
-        }
-        if (kpiArea_ArchRepo.AddRange(kpiAreaArchs))
-        {
-            kpiAreaRepo.RemoveRange(kpiAreas);
-        }
-
-        //remove KPI 
-        List<KeyPerformanceIndicator_Arch> kpiIndicatorArchs = new List<KeyPerformanceIndicator_Arch>();
-        var kpiIndicators = kpiRepo.GetAll();
-        foreach (var item in kpiIndicators)
-        {
-            var kpiIndicatorArch = new KeyPerformanceIndicator_Arch()
-                {
-                    BranchId = item.BranchId,
-                    CreatedBy = item.CreatedBy,
-                    DateCreated = item.DateCreated,
-                    DepartmentId = item.DepartmentId,
-                    Description = item.Description,
-                    IsGeneric = item.IsGeneric,
-                    KeyPerformanceAreaId = item.KeyPerformanceAreaId,
-                    KeyPerformanceIndicatorId = item.KeyPerformanceIndicatorId,
-                    Name = item.Name,
-                    PositionId = item.PositionId,
-                    SectionId = item.SectionId,
-                    Weight = item.Weight
-                };
-            kpiIndicatorArchs.Add(kpiIndicatorArch);
-        }
-        if (kpi_ArchRepo.AddRange(kpiIndicatorArchs))
-        {
-            kpiRepo.RemoveRange(kpiIndicators);
-        }
-
-        //remove KPI Activities
-        List<KeyPerformanceIndicatorActivities_Arch> kpiActivitiesArchs = new List<KeyPerformanceIndicatorActivities_Arch>();
-        var kpiActivities = kpiActivitesRepo.GetAll();
-        foreach (var item in kpiActivities)
-        {
-            var kpiActivityArch = new KeyPerformanceIndicatorActivities_Arch()
-                {
-                    ApprovedBy = item.ApprovedBy,
-                    ApprovedDate = item.ApprovedDate,
-                    CreatedBy = item.CreatedBy,
-                    CreatedDate = item.CreatedDate,
-                    Description = item.Description,
-                    ExpectedOutcome = item.ExpectedOutcome,
-                    KeyPerformanceIndicatorActivitiesId = item.KeyPerformanceIndicatorActivitiesId,
-                    KeyPerformanceIndicatorId = item.KeyPerformanceIndicatorId,
-                    PerformanceIndicator = item.PerformanceIndicator,
-                    PlannedActivity = item.PlannedActivity,
-                    PlannedDeliveryDate = item.PlannedDeliveryDate,
-                    Status = item.Status,
-                    UserId = item.UserId,
-                    Weight = item.Weight
-                };
-            kpiActivitiesArchs.Add(kpiActivityArch);
-        }
-        if (kpiActivites_ArchRepo.AddRange(kpiActivitiesArchs))
-        {
-            kpiActivitesRepo.RemoveRange(kpiActivities);
-        }
-
-        //remove user appraisals
-        List<UserAppraisal_Arch> userAppraisalArchs = new List<UserAppraisal_Arch>();
-        var userAppraisals = userAppraislRepo.GetAll();
-        foreach (var item in userAppraisals)
-        {
-            var userAppraisalArch = new UserAppraisal_Arch()
-                {
-                    AppraisalId = item.AppraisalId,
-                    SelfRating = item.SelfRating,
-                    SelfScore = item.SelfScore,
-                    SelftComment = item.SelftComment,
-                    SuervisorRating = item.SuervisorRating,
-                    SupervisorComment = item.SupervisorComment,
-                    SupervisorScore = item.SupervisorScore,
-                    UserAppraisalId = item.UserAppraisalId,
-                    UserKpiId = item.UserKpiId                   
-                };
-            userAppraisalArchs.Add(userAppraisalArch);
-        }
-        if (userAppraisal_ArchRepo.AddRange(userAppraisalArchs))
-        {
-            userAppraislRepo.RemoveRange(userAppraisals);
-        }
-
-        //remove user kpi
-        List<UserKpi_Arch> userKpiArchs = new List<UserKpi_Arch>();
-        var userKpis = userKpiRepo.GetAll();
-        foreach (var item in userKpis)
-        {
-            var userKpiArch = new UserKpi_Arch()
-                {
-                    CommentSelf = item.CommentSelf,
-                    CommentSupervisor = item.CommentSelf,
-                    CreatedBy = item.CreatedBy,
-                    DateCreated = item.DateCreated,
-                    DateDelivered = item.DateDelivered,
-                    KeyPerformanceIndicatorActivitiesId = item.KeyPerformanceIndicatorActivitiesId,
-                    KeyPerformanceIndicatorId = item.KeyPerformanceIndicatorId,
-                    Link1 = item.Link1,
-                    Link2 = item.Link2,
-                    Status = item.Status,
-                    SupervisorId = item.SupervisorId,
-                    UserId = item.UserId,
-                    UserKpiId = item.UserKpiId,
-                    WeightedScoreSelf = item.WeightedScoreSelf,
-                    WeightedScoreSupervisor = item.WeightedScoreSupervisor
-
-                };
-            userKpiArchs.Add(userKpiArch);
-        }
-        if (userKpi_ArchRepo.AddRange(userKpiArchs))
-        {
-            userKpiRepo.RemoveRange(userKpis);
-        }
 
         loading = false;
     }
