@@ -8,11 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ZAQA.SHARED
 {
-    
+    [Keyless]
     public class Appraisal_Arch
-    {
-
-        [Key]
+    {        
         public int AppraisalId { get; set; }
         public int UserId { get; set; }
 

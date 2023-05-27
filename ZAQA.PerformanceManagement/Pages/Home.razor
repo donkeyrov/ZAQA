@@ -5,8 +5,10 @@
 @inject UserRepository userRepo
 @inherits OwningComponentBase<GenderRepository>
 
+   
 
 @code {
+    
     private ZAQA.SHARED.User user = new SHARED.User();
     private int loggedInUser = 0;
     private int userId;
@@ -16,6 +18,8 @@
     private string lastname;
     bool loading = false;
 
+
+    
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -37,6 +41,8 @@
         }
 
         loading = false;
-        StateHasChanged();
+        StateHasChanged();       
     }
+
 }
+
