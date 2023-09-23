@@ -13,10 +13,11 @@
 @if (loggedInUser > 0)
 {
     <h3>Create KPI Objectives</h3>
+    <h4 class="superscript">only objectives related to your position will be visible</h4>
 
         <div class="new-border3 blue-top">
             <div style="margin-bottom:10px;">
-                <button class="btn btn-primary" @onclick="openModal"><span class="oi oi-plus" aria-hidden="true"></span>Add New Record</button>
+                <button class="btn btn-primary" @onclick="() => openModal(true)"><span class="oi oi-plus" aria-hidden="true"></span>Add New Record</button>
             </div>
 
             <br />
@@ -35,7 +36,7 @@
                                         <div>
                                             <div class="space">
                                                 <label for="branch">Branch</label>
-                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.BranchId" placeholder="Branch" id="branch" name="branch" class="form-control" required>
+                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.BranchId" placeholder="Branch" id="branch" name="branch" class="form-control" disabled required>
                                                     <option value="0"> -- select -- </option>
                                                     @foreach (var branch in branches)
                                                     {
@@ -48,7 +49,7 @@
                                             <div class="col-lg-12 col-md-12 row space-md">
                                                 <div class="col-lg-6 col-md-6">
                                                     <label for="department">Department</label>
-                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.DepartmentId" placeholder="Department" id="department" name="department" class="form-control" required>
+                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.DepartmentId" placeholder="Department" id="department" name="department" class="form-control" disabled required>
                                                         <option value="0"> -- select -- </option>
                                                         @foreach (var dept in departments)
                                                         {
@@ -62,7 +63,7 @@
                                                 </div>
                                                 <div class="col-lg-6 col-md-6">
                                                     <label for="section">Section</label>
-                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.SectionId" placeholder="Section" id="section" name="section" class="form-control" required>
+                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.SectionId" placeholder="Section" id="section" name="section" class="form-control" disabled required>
                                                         <option value="0"> -- select -- </option>
                                                         @foreach (var sect in sections)
                                                         {
@@ -80,7 +81,7 @@
                                             <div class="col-lg-12 col-md-12 row space-md">
                                                 <div class="col-lg-12 col-md-12">
                                                     <label for="position">Position</label>
-                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.PositionId" placeholder="Position" id="position" name="position" class="form-control" required>
+                                                    <InputSelectNumber @bind-Value="keyPerformanceIndicator.PositionId" placeholder="Position" id="position" name="position" class="form-control" disabled required>
                                                         <option value="0"> -- select -- </option>
                                                         @foreach (var pos in positions)
                                                         {
@@ -273,11 +274,19 @@ else
 
     protected void Process()
     {
-        closeModal();
         //get template
         int positionId = keyPerformanceIndicator.PositionId;
         var pos = positionRepo.Get(positionId);
         float total = 0;
+
+        //check for 0 weight on objective
+        if (keyPerformanceIndicator.Weight <= 0)
+        {
+            toastService.ShowWarning($"Objective Weight can not be zero or less, please review the Objective weight for ({keyPerformanceIndicator.Name})", "System Information");
+            return;
+        }
+
+        closeModal();
 
         //check total weight is less than 100
         foreach (var kpi in keyPerformanceIndicators.Where(t => t.PositionId == positionId).ToList())
@@ -296,13 +305,7 @@ else
             return;
         }
 
-        // if (total < 100)
-        // {
-        //     toastService.ShowWarning($"KPI Weights for position, Should Not be less than 100, please review the KPI weights for position ({pos.ShortDesc})", "System Information");
-        //     return;
-        // }
-
-        //check settings for numner of kpis
+        //check settings for number of kpis
         if (settings != null)
         {
             //get number of kpis for position
@@ -355,7 +358,7 @@ else
         childContent = "Do You Want To Delete This Record(" + keyPerformanceIndicator.Name + ")?";
         showModal = true;
     }
-
+    
     protected void EditKPI(int id)
     {
         keyPerformanceIndicator = Service.Get(id);
@@ -374,13 +377,17 @@ else
         toastService.ShowWarning("Objective has been Deleted", "System Information");
     }
 
-    void openModal()
+    void openModal(bool newRec = false)
     {
-        keyPerformanceIndicator = new KeyPerformanceIndicator();
-        keyPerformanceIndicator.BranchId = user.BranchId;
-        keyPerformanceIndicator.DepartmentId = user.DepartmentId;
-        keyPerformanceIndicator.SectionId = user.SectionId;
-        keyPerformanceIndicator.PositionId = user.PositionId;
+        if (newRec)
+        {
+            keyPerformanceIndicator = new KeyPerformanceIndicator();
+            keyPerformanceIndicator.BranchId = user.BranchId;
+            keyPerformanceIndicator.DepartmentId = user.DepartmentId;
+            keyPerformanceIndicator.SectionId = user.SectionId;
+            keyPerformanceIndicator.PositionId = user.PositionId;
+        }
+
         popup = true;
     }
 

@@ -13,10 +13,11 @@
 @if (loggedInUser > 0)
 {
     <h3>HR Assign Objectives</h3>
+    <h4 class="superscript">you can create objectives for any available position</h4>
 
     <div class="new-border3 blue-top">
         <div style="margin-bottom:10px;">
-            <button class="btn btn-primary" @onclick="openModal"><span class="oi oi-plus" aria-hidden="true"></span>Add New Record</button>
+            <button class="btn btn-primary" @onclick="() => openModal(true)"><span class="oi oi-plus" aria-hidden="true"></span>Add New Record</button>
         </div>
 
         <br />
@@ -137,7 +138,12 @@
                     {
                         <tr>
                             <td>@item.Position.ShortDesc</td>
-                            <td>@item.Department.Name</td>
+                            <td>
+                                @if (item.Department != null)
+                                {
+                                    @item.Department.Name
+                                }
+                            </td>
                             <td>@item.Name</td>
                             <td>@item.Weight</td>
                             <td>
@@ -249,11 +255,19 @@ else
 
     protected void Process()
     {
-        closeModal();
         //get template
         int positionId = keyPerformanceIndicator.PositionId;
         var pos = positionRepo.Get(positionId);
         float total = 0;
+
+        //check for 0 weight on objective
+        if (keyPerformanceIndicator.Weight <= 0)
+        {
+            toastService.ShowWarning($"Objective Weight can not be zero or less, please review the Objective weight for ({keyPerformanceIndicator.Name})", "System Information");
+            return;
+        }
+
+        closeModal();
 
         //check total weight is less than 100
         foreach (var kpi in keyPerformanceIndicators.Where(t => t.PositionId == positionId).ToList())
@@ -267,8 +281,8 @@ else
             toastService.ShowWarning($"Objective Weights for position, Should Not exceed 100, please review the Objective weights for position ({pos.ShortDesc})", "System Information");
             return;
         }
-
-        //check settings for numner of kpis
+        
+        //check settings for number of kpis
         if (settings != null)
         {
             //get number of kpis for position
@@ -329,6 +343,8 @@ else
 
     protected void DeletetKPI(int id)
     {
+        //TODO check if it has some activities before deleting
+
         showModal = false;
         keyPerformanceIndicator = Service.Get(id);
         Service.Remove(keyPerformanceIndicator);
@@ -339,13 +355,17 @@ else
         toastService.ShowWarning("Objective has been Deleted", "System Information");
     }
 
-    void openModal()
+    void openModal(bool newRec = false)
     {
-        keyPerformanceIndicator = new KeyPerformanceIndicator();
-        keyPerformanceIndicator.BranchId = user.BranchId;
-        keyPerformanceIndicator.DepartmentId = user.DepartmentId;
-        keyPerformanceIndicator.SectionId = user.SectionId;
-        keyPerformanceIndicator.PositionId = user.PositionId;
+        if (newRec)
+        {
+            keyPerformanceIndicator = new KeyPerformanceIndicator();
+            // keyPerformanceIndicator.BranchId = user.BranchId;
+            // keyPerformanceIndicator.DepartmentId = user.DepartmentId;
+            // keyPerformanceIndicator.SectionId = user.SectionId;
+            // keyPerformanceIndicator.PositionId = user.PositionId;
+        }
+
         popup = true;
     }
 
