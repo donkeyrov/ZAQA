@@ -9,7 +9,6 @@
 @inject SectionRepository sectionRepo;
 @inject SectionCommentRepository commentRepo;
 @inject PositionRepository positionRepo;
-@inject KeyPerformanceAreaRepository kpiAreaRepo;
 @inject SettingsRepository settingsRepo;
 @inject AppraisalRepository appraisalRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
@@ -183,9 +182,6 @@ else
                                             <div class="gray" style="min-height: 40px; padding: 10px 10px 10px 10px;">
                                                 <p style="font-size: large; font-weight: bold; padding-bottom: 10px;">
                                                     Objective @counter: @kpi.Name
-                                                </p>
-                                                <p class="superscript" style="font-size: large;">
-                                                    @kpi.Description
                                                 </p>
                                             </div>
 
@@ -565,8 +561,7 @@ else
     private IEnumerable<ZAQA.SHARED.Rating> ratings { get; set; } = new List<ZAQA.SHARED.Rating>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.SectionComments> SectionComments { get; set; } = new List<ZAQA.SHARED.SectionComments>();
-    private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
-
+    
     private ZAQA.SHARED.Template template = new SHARED.Template();
     private ZAQA.SHARED.TemplateDetail templateDetail = new SHARED.TemplateDetail();
     private ZAQA.SHARED.TemplateCategory templateCategory = new SHARED.TemplateCategory();
@@ -615,7 +610,6 @@ else
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
         positions = positionRepo.GetAllComplete();
-        keyPerformanceAreas = kpiAreaRepo.GetAll();
         ratings = ratingRepo.GetAll();
     }
 

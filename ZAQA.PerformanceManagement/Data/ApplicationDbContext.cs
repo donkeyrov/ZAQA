@@ -47,8 +47,6 @@ namespace ZAQA.PerformanceManagement.Data
         public DbSet<GradingScheme> GradingSchemes { get; set; }
         public DbSet<JobGrade> JobGrades { get; set; }
         public DbSet<JobTitle> JobTitles { get; set; }
-        public DbSet<KeyPerformanceArea> KeyPerformanceAreas { get; set; }
-        public DbSet<KeyPerformanceArea_Arch> KeyPerformanceAreaArches { get; set; }
         public DbSet<KeyPerformanceIndicator> KeyPerformanceIndicators { get; set; }
         public DbSet<KeyPerformanceIndicator_Arch> KeyPerformanceIndicatorArches { get; set; }
         public DbSet<KeyPerformanceIndicatorActivities> KeyPerformanceIndicatorActivities { get; set; }

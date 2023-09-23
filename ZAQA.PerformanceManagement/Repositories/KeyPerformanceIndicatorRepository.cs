@@ -25,7 +25,6 @@ namespace ZAQA.PerformanceManagement.Repositories
                 .Include(d => d.Department)
                 .Include(s => s.Section)
                 .Include(p => p.Position)
-                .Include(k => k.KeyPerformanceArea)
                 .ToList();
         }
     }

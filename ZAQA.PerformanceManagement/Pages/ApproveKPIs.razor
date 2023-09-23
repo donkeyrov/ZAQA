@@ -7,7 +7,6 @@
 @inject DepartmentRepository deptRepo
 @inject SectionRepository sectionRepo;
 @inject PositionRepository positionRepo;
-@inject KeyPerformanceAreaRepository kpiAreaRepo;
 @inject SettingsRepository settingsRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject UserKpiRepository userKpiRepo;
@@ -20,7 +19,6 @@
 @inject TemplateDetailRepository templateDetailsRepo;
 @inject AppraisalPeriodRepository appraisalPeriodRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
-@inject NavigationManager UriHelper
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
 <h3>Approve Planned Activities</h3>
@@ -118,9 +116,7 @@
                                 <div>
                                     <h3>@kpi.Name | Weight: @kpi.Weight</h3>
                                 </div>
-                                <div class="superscript space-md">
-                                    @kpi.Description
-                                </div>
+                                
                             </div>
                         </button>
                     </h2>
@@ -217,7 +213,7 @@
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
-    private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
+    
 
     private bool showModal = false;
     private string title = "Default Title";
@@ -246,8 +242,6 @@
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
         positions = positionRepo.GetAllComplete();
-        keyPerformanceAreas = kpiAreaRepo.GetAll();
-        //keyPerformanceIndicators = kpiRepo.GetAllComplete();
         KeyPerformanceIndicatorActivities = Service.GetAllComplete()
             .Where(a => a.User.SupervisorId == user.UserId && a.Status == 1).ToList();
 

@@ -7,7 +7,6 @@
 @inject DepartmentRepository deptRepo
 @inject SectionRepository sectionRepo;
 @inject PositionRepository positionRepo;
-@inject KeyPerformanceAreaRepository kpiAreaRepo;
 @inject SettingsRepository settingsRepo;
 @inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
@@ -79,7 +78,7 @@
                                             </div>
                                             
                                             <div class="col-lg-12 col-md-12 row space-md">
-                                                <div class="col-lg-6 col-md-6">
+                                                <div class="col-lg-12 col-md-12">
                                                     <label for="position">Position</label>
                                             <InputSelectNumber @bind-Value="keyPerformanceIndicator.PositionId" placeholder="Position" id="position" name="position" class="form-control" required>
                                                         <option value="0"> -- select -- </option>
@@ -99,36 +98,20 @@
                                                         }
                                                     </InputSelectNumber>
                                                 </div>
-                                                <div class="col-lg-6 col-md-6">
-                                                    <label for="kpiarea">Key Performance Area</label>
-                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.KeyPerformanceAreaId" placeholder="PKI Area" id="kpiarea" name="kpiarea" class="form-control" required>
-                                                        <option value="0"> -- select -- </option>
-                                                        @foreach (var kpiArea in keyPerformanceAreas)
-                                                        {
-                                                            <option value="@kpiArea.KeyPerformanceAreaId">@kpiArea.Name</option>
-                                                            <option class="superscript" disabled>@kpiArea.Description</option>
-                                                        }
-                                                    </InputSelectNumber>
-                                                </div>
+                                                
 
                                             </div>
                                             <div class="space-md">
                                                 <label for="name">Objective Name</label>
                                                 <InputText @bind-Value="keyPerformanceIndicator.Name" placeholder="Objective Name" id="name" name="name" class="form-control"  required />
                                             </div>
-                                            @* <div class="space-md">
-                                                <label for="description">KPI Description</label>
-                                                <InputText @bind-Value="keyPerformanceIndicator.Description" placeholder="KPI Description" id="description" name="description" class="form-control"  required />
-                                            </div> *@
+                                            
                                             <div class="col-lg-12 col-md-12 row space-md">
                                                 <div class="col-lg-6 col-md-6">
                                                     <label for="weight">Objective Weight</label>
                                                     <InputNumber @bind-Value="keyPerformanceIndicator.Weight" placeholder="Objective Weight" id="weight" name="weight" class="form-control"  required />
                                                 </div>
-                                                <div class="col-lg-6 col-md-6" style="vertical-align: bottom; ">
-                                                    <label for="generic">KPI Is Generic</label>
-                                                    <InputCheckbox @bind-Value="keyPerformanceIndicator.IsGeneric"  id="generic" name="generic" />
-                                                </div>
+                                                
                                             </div>
                                             
 
@@ -205,7 +188,7 @@ else
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
-    private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
+    
 
     private bool showModal = false;
     private string title = "Default Title";
@@ -282,8 +265,7 @@ else
         }
         
         positions = positionRepo.GetAllComplete().Where(p => p.ReportsToPosition == user.PositionId || p.PositionId == user.PositionId).ToList();
-        keyPerformanceAreas = kpiAreaRepo.GetAll();
-        keyPerformanceIndicators = Service.GetAllComplete().OrderBy(k=> k.Position.ShortDesc).ToList();
+        keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId).OrderBy(k=> k.Position.ShortDesc).ToList();
 
         loading = false;
         StateHasChanged();
@@ -310,7 +292,7 @@ else
 
         if (total > 100)
         {
-            toastService.ShowWarning($"KPI Weights for position, Should Not exceed 100, please review the KPI weights for position ({pos.ShortDesc})", "System Information");
+            toastService.ShowWarning($"Objective Weights for position, Should Not exceed 100, please review the Objective weights for position ({pos.ShortDesc})", "System Information");
             return;
         }
 
@@ -328,7 +310,7 @@ else
 
             if (settings.MinKPIs > num || num > settings.MaxKPIs)
             {
-                toastService.ShowWarning($"Number of KPIs Should be between {settings.MinKPIs} and {settings.MaxKPIs}", "System Information");
+                toastService.ShowWarning($"Number of Objectives Should be between {settings.MinKPIs} and {settings.MaxKPIs}", "System Information");
                 return;
             }
         }
@@ -340,28 +322,27 @@ else
             keyPerformanceIndicator.Department = null;
             keyPerformanceIndicator.Section = null;
             keyPerformanceIndicator.Position = null;
-            keyPerformanceIndicator.KeyPerformanceArea = null;
-            keyPerformanceIndicator.Description = "";
             keyPerformanceIndicator.CreatedBy = "user";
             keyPerformanceIndicator.DateCreated = DateTime.Now;
 
             if (Service.Add(keyPerformanceIndicator))
             {
-                toastService.ShowSuccess("KPI has been created", "System Information");
+                toastService.ShowSuccess("Objective has been created", "System Information");
             }
             else
             {
-                toastService.ShowError("ERROR! KPI has NOT been created", "System Information");
+                toastService.ShowError("ERROR! Objective has NOT been created", "System Information");
             }
         }
         else
         {
             Service.Update(keyPerformanceIndicator);
-            toastService.ShowInfo("KPI has been updated!", "System Information");
+            toastService.ShowInfo("Objective has been updated!", "System Information");
         }
 
         keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
-        keyPerformanceIndicators = Service.GetAllComplete();
+        //TODO check if it will be okay to only load objectives for logged in user
+        keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId);
 
     }
 
@@ -388,13 +369,18 @@ else
         Service.Remove(keyPerformanceIndicator);
 
         keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
-        keyPerformanceIndicators = Service.GetAllComplete();
+        keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId);
 
-        toastService.ShowWarning("KPI has been Deleted", "System Information");
+        toastService.ShowWarning("Objective has been Deleted", "System Information");
     }
 
     void openModal()
     {
+        keyPerformanceIndicator = new KeyPerformanceIndicator();
+        keyPerformanceIndicator.BranchId = user.BranchId;
+        keyPerformanceIndicator.DepartmentId = user.DepartmentId;
+        keyPerformanceIndicator.SectionId = user.SectionId;
+        keyPerformanceIndicator.PositionId = user.PositionId;
         popup = true;
     }
 

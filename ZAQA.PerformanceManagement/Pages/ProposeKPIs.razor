@@ -7,7 +7,6 @@
 @inject DepartmentRepository deptRepo
 @inject SectionRepository sectionRepo;
 @inject PositionRepository positionRepo;
-@inject KeyPerformanceAreaRepository kpiAreaRepo;
 @inject SettingsRepository settingsRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
@@ -91,9 +90,6 @@
                             <div style="display: flex; flex-direction: column; padding-left: 20px;">
                                 <div>
                                     <h3>@kpi.Name | Weight: @kpi.Weight</h3>
-                                </div>
-                                <div class="superscript space-md">
-                                    @kpi.Description
                                 </div>
                             </div>
                         </button>
@@ -201,8 +197,7 @@
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
-    private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
-
+    
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -228,8 +223,7 @@
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
         positions = positionRepo.GetAllComplete();
-        keyPerformanceAreas = kpiAreaRepo.GetAll();
-
+        
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

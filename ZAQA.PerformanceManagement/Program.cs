@@ -55,8 +55,6 @@ builder.Services.AddTransient<StatusRepository>();
 builder.Services.AddTransient<RatingRepository>();
 builder.Services.AddTransient<AppraisalPeriodRepository>();
 builder.Services.AddTransient<AppraisalPeriod_ArchRepository>();
-builder.Services.AddTransient<KeyPerformanceAreaRepository>();
-builder.Services.AddTransient<KeyPerformanceArea_ArchRepository>();
 builder.Services.AddTransient<TemplateRepository>();
 builder.Services.AddTransient<Template_ArchRepository>();
 builder.Services.AddTransient<TemplateCategoryRepository>();

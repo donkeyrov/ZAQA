@@ -74,9 +74,9 @@ namespace ZAQA.PerformanceManagement.Repositories
                     //cmd.ExecuteNonQuery();
 
                     //KeyPerformanceIndicatorArches
-                    cmd.CommandText = "insert into KeyPerformanceIndicatorArches([KeyPerformanceIndicatorId],[Name],[Description],[Weight],[KeyPerformanceAreaId],[IsGeneric],[BranchId]"+
+                    cmd.CommandText = "insert into KeyPerformanceIndicatorArches([KeyPerformanceIndicatorId],[Name],[Weight],[KeyPerformanceAreaId],[BranchId]"+
                         " ,[DepartmentId],[SectionId],[PositionId],[CreatedBy],[DateCreated])"+
-                        " select [KeyPerformanceIndicatorId],[Name],[Description],[Weight],[KeyPerformanceAreaId],[IsGeneric],[BranchId]"+ 
+                        " select [KeyPerformanceIndicatorId],[Name],[Weight],[KeyPerformanceAreaId],[BranchId]"+ 
                         " ,[DepartmentId],[SectionId],[PositionId],[CreatedBy],[DateCreated] from KeyPerformanceIndicators";
                     cmd.ExecuteNonQuery();
 
