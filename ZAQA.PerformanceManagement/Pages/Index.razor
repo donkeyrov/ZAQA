@@ -16,7 +16,7 @@
                 <img src="images/zaqa logo.png" alt="ZAQA Logo" />
             </div>
             <div class="main-header">
-                <p>Zambia Qualification Authority</p>
+                <p>Zambia Qualifications Authority</p>
             </div>
             <div class="sub-header">
                 <p>Performance Management System</p>
@@ -29,6 +29,9 @@
                 <DataAnnotationsValidator />
                 <ValidationSummary/>
                 
+                <div style="padding-top:10px;padding-bottom:10px;">
+                    <p>Please enter your username and password to log in</p>
+                </div>
                 <div class="form-group">
                     <label for="username">Username</label>
                     <InputText @bind-Value="currentUser.Username" placeholder="Username" class="form-control"></InputText>
@@ -37,15 +40,22 @@
                     <label for="password">Password</label>
                     <InputText type="password" @bind-Value="currentUser.Password" placeholder="Password" class="form-control"></InputText>
                 </div>
+                
                 <div class="form-group space">
                     <button type="submit" class="btn btn-info btn-primary form-control" style="background-color:dodgerblue;">Login</button>
                 </div>
-                @if (logginIn)
-                {
-                    <div class="space-sm text-center">
-                        <img src="images/loadingimage.gif" width="150px" height="150px" />
-                    </div>
-                }
+
+                <div class="space-sm" style="min-height:160px;padding-top:10px;position:fixed;">
+                    
+                    @if (logginIn)
+                    {
+                        <div class="text-center col-md-12 col-lg-12" style="left:55%,top:0%;transform:translate(55%,-5%);">
+                            <img src="images/loadingimage.gif" width="150px" height="150px"/>
+                            <p>logging in, please wait...</p>
+                        </div>
+                    }
+                </div>
+
 
             </EditForm>
 
@@ -68,7 +78,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-
+        //TODO change back ground colors, swap left and right sides
+        //TODO add loading gif on all processes
+        //TODO check refresh of pages
+        //TODO add reports to system
     }
 
     private async Task Login()

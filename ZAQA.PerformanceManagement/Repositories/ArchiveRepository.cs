@@ -59,8 +59,8 @@ namespace ZAQA.PerformanceManagement.Repositories
                         " select [KeyPerformanceAreaId],[Name],[Description],[AppraisalPeriodId],[UserId],[Status],[CreatedBy],[CreatedDate] from KeyPerformanceAreas";
                     cmd.ExecuteNonQuery();
 
-                    cmd.CommandText = "delete from KeyPerformanceAreas";
-                    cmd.ExecuteNonQuery();
+                    //cmd.CommandText = "delete from KeyPerformanceAreas";
+                    //cmd.ExecuteNonQuery();
 
                     //KeyPerformanceIndicatorActivities_Arches
                     cmd.CommandText = "insert into KeyPerformanceIndicatorActivities_Arches([KeyPerformanceIndicatorActivitiesId],[UserId],[KeyPerformanceIndicatorId],[PlannedActivity],[Description],[ExpectedOutcome]"+
@@ -70,8 +70,8 @@ namespace ZAQA.PerformanceManagement.Repositories
                         " from KeyPerformanceIndicatorActivities";
                     cmd.ExecuteNonQuery();
 
-                    cmd.CommandText = "delete from KeyPerformanceIndicatorActivities";
-                    cmd.ExecuteNonQuery();
+                    //cmd.CommandText = "delete from KeyPerformanceIndicatorActivities";
+                    //cmd.ExecuteNonQuery();
 
                     //KeyPerformanceIndicatorArches
                     cmd.CommandText = "insert into KeyPerformanceIndicatorArches([KeyPerformanceIndicatorId],[Name],[Description],[Weight],[KeyPerformanceAreaId],[IsGeneric],[BranchId]"+
@@ -80,8 +80,8 @@ namespace ZAQA.PerformanceManagement.Repositories
                         " ,[DepartmentId],[SectionId],[PositionId],[CreatedBy],[DateCreated] from KeyPerformanceIndicators";
                     cmd.ExecuteNonQuery();
 
-                    cmd.CommandText = "delete from KeyPerformanceIndicators";
-                    cmd.ExecuteNonQuery();
+                    //cmd.CommandText = "delete from KeyPerformanceIndicators";
+                    //cmd.ExecuteNonQuery();
 
                     //TemplateArches
                     //TemplateCategoryArches

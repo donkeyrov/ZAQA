@@ -259,6 +259,7 @@
     {
         //check for open appraisal period
         appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+        //appraisalPeriod = appraisalPeriodRepo.GetAll().FirstOrDefault();
 
         if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
         {

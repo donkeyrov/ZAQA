@@ -10,7 +10,6 @@
 @inject KeyPerformanceAreaRepository kpiAreaRepo;
 @inject SettingsRepository settingsRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
-@inject NavigationManager UriHelper
 @inject FluentEmail.Core.IFluentEmail Email;
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
@@ -40,28 +39,28 @@
 
                                 <div class="space">
                                     <label for="Activity">Planned Activity</label>
-                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PlannedActivity" placeholder="Planned Activitye" id="Activity" name="Activity" class="form-control" />
+                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PlannedActivity" placeholder="Planned Activitye" id="Activity" name="Activity" class="form-control" required />
                                 </div>
                                 <div class="space-md">
                                     <label for="Description">Activity Description</label>
-                                    <InputTextArea @bind-Value="keyPerformanceIndicatorActivity.Description" placeholder="Activity Description" id="Description" name="Description" class="form-control" />
+                                    <InputTextArea @bind-Value="keyPerformanceIndicatorActivity.Description" placeholder="Activity Description" id="Description" name="Description" class="form-control" required />
                                 </div>
                                 <div class="space-md">
                                     <label for="Outcome">Expected Outcome</label>
-                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.ExpectedOutcome" placeholder="Expected Outcome" id="Outcome" name="Outcome" class="form-control" />
+                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.ExpectedOutcome" placeholder="Expected Outcome" id="Outcome" name="Outcome" class="form-control" required />
                                 </div>
                                 <div class="space-md">
                                     <label for="Indicator">Performance Indicator</label>
-                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PerformanceIndicator" placeholder="Performance Indicator" id="Indicator" name="Indicator" class="form-control" />
+                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PerformanceIndicator" placeholder="Performance Indicator" id="Indicator" name="Indicator" class="form-control" required />
                                 </div>
                                 <div class="row col-md-12 col-lg-12 space-md">
                                     <div class="col-lg-6 col-md-6">
                                         <label for="weight">Weight</label>
-                                        <InputNumber @bind-Value="keyPerformanceIndicatorActivity.Weight" placeholder="Activity Weight" id="weight" name="weight" class="form-control" />
+                                        <InputNumber @bind-Value="keyPerformanceIndicatorActivity.Weight" placeholder="Activity Weight" id="weight" name="weight" class="form-control" required />
                                     </div>
                                     <div class="col-lg-6 col-md-6">
                                         <label for="details">Planned Delivery Date</label>
-                                        <InputDate @bind-Value="keyPerformanceIndicatorActivity.PlannedDeliveryDate"  id="details" name="details" class="form-control" />
+                                        <InputDate @bind-Value="keyPerformanceIndicatorActivity.PlannedDeliveryDate" id="details" name="details" class="form-control" required />
                                     </div>
                                 </div>
 
@@ -118,7 +117,11 @@
                                         <th>Performance Indicator</th>
                                         <th>Planned delivery date</th>
                                         <th>Weight</th>
-                                        <th>Actions</th>
+                                        @if (activityStatus == 0)
+                                        {
+                                            <th>Actions</th>
+                                        }
+
                                         </thead>
                                         <tbody>
                                         @foreach (var kkpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == @kpi.KeyPerformanceIndicatorId).OrderBy(t => t.CreatedDate).ToList())
@@ -129,19 +132,21 @@
                                                 <td>@kkpiActivity.PerformanceIndicator</td>
                                                 <td>@kkpiActivity.PlannedDeliveryDate</td>
                                                 <td>@kkpiActivity.Weight</td>
-                                                <td>
-                                                    @if (activityStatus == 0)
-                                                    {
+                                                
+                                                @if (activityStatus == 0)
+                                                {
+                                                    <td>
                                                         <button type="button" @onclick="() => Edit(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" title="Edit" class="btn btn-sm btn-info"><span class="oi oi-pencil" aria-hidden="true"></span></button>
                                                         
                                                         <button type="button" @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" titale="Delete" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
-                                                    }
-                                                    else
-                                                    {
-                                                        <button type="button" disabled @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
-                                                    }
+                                                    </td>
+                                                }
+                                                @* else
+                                                {
+                                                    <button type="button" disabled @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
+                                                } *@
                                                     
-                                                </td>
+                                                
                                             </tr>
                                         }
                                         </tbody>
@@ -286,13 +291,23 @@
         {
             total += kpiActivity.Weight;
         }
-        total += keyPerformanceIndicatorActivity.Weight;
+
+        if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
+        {
+            total += keyPerformanceIndicatorActivity.Weight;
+        }
 
         if (total > objectTotal)
         {
             toastService.ShowWarning($"Planned activity weights for objective, should Not exceed {objectTotal}, please review the acticity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
             return;
         }
+
+        // if (total < objectTotal)
+        // {
+        //     toastService.ShowWarning($"Planned activity weights for objective, should Not be less than {objectTotal}, please review the acticity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
+        //     return;
+        // }
 
         if (string.IsNullOrEmpty(keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId.ToString()) 
             || keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
@@ -328,6 +343,27 @@
     protected void Submit()
     {
         closeModal();
+        float total = 0;
+
+        foreach (var kpi in keyPerformanceIndicators)
+        {
+            foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpi.KeyPerformanceIndicatorId ).ToList())
+            {
+                total += kpiActivity.Weight;
+            }
+        }
+
+        if (total > 100)
+        {
+            toastService.ShowWarning($"Planned activity weights for objective, should Not exceed 100, please review the activity weights", "System Information");
+            return;
+        }
+
+        if (total < 100)
+        {
+            toastService.ShowWarning($"Planned activity weights for objective, should Not be less than 100, please review the activity weights", "System Information");
+            return;
+        }
 
         //update status on all activities
         foreach (var kpiActivity in KeyPerformanceIndicatorActivities)

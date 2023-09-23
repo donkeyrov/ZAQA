@@ -329,11 +329,21 @@
         {
             total += kpiActivity.Weight;
         }
-        total += keyPerformanceIndicatorActivity.Weight;
+
+        if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
+        {
+            total += keyPerformanceIndicatorActivity.Weight;
+        }
 
         if (total > 100)
         {
-            toastService.ShowWarning($"Planned activity weights for objective, should Not exceed 100, please review the acticity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
+            toastService.ShowWarning($"Planned activity weights for objective, should Not exceed 100, please review the activity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
+            return;
+        }
+
+        if (total < 100)
+        {
+            toastService.ShowWarning($"Planned activity weights for objective, should Not be less than 100, please review the activity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
             return;
         }
 
@@ -374,12 +384,18 @@
 
         //check for open appraisal period
         appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+        //appraisalPeriod = appraisalPeriodRepo.GetAll().FirstOrDefault();
 
         if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
         {
             toastService.ShowWarning("Warning! Can Not Approve Activities, No Appraisal Period is Open", "System Information");
             return;
         }
+
+        KeyPerformanceIndicatorActivities = Service.GetAllComplete()
+            .Where(a => a.UserId == selectedUser.UserId && a.Status == 1).ToList();
+
+
         //check for template and template details
         if (KeyPerformanceIndicatorActivities.Any())
         {
@@ -400,7 +416,7 @@
 
         if (templateDetails == null || templateDetails.Count == 0)
         {
-            toastService.ShowWarning("Warning! Can Not Approve Activities, No Appraisal Details Found", "System Information");
+            toastService.ShowWarning("Warning! Can Not Approve Activities, No Appraisal Template Details Found", "System Information");
             return;
         }
 

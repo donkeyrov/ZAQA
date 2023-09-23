@@ -75,7 +75,7 @@
                     </tr>
                     <tr>
                         <td colspan="1" class="text-left col-md-3">
-                            <b>Are you? (tick)</b>
+                            <b>Nominee Role</b>
                         </td>
                         <td colspan="1" class="text-center col-md-3">
                             @if (feedbackForm.UserCategory.ToUpper() == "SENIOR")
@@ -171,7 +171,7 @@
                                                     <b>Score: </b>
                                                 </td>
                                                 <td colspan="10">
-                                                    <InputSelectNumber @bind-Value="detail.Score" class="form-control">
+                                                    <InputSelectNumber @bind-Value="detail.Score" class="form-control" required>
                                                         <option value="0"> -- select -- </option>
                                                         @foreach (var item in ratings)
                                                         {
@@ -322,11 +322,38 @@
 
     protected void Process()
     {
+        loading = true;
+        StateHasChanged();
+
+        @foreach (var item in TemplateCategories)
+        {
+            foreach (ZAQA.SHARED.FeedbackForm detail in FeedbackForms)
+            {
+                if (item.TemplateCategoryId == detail.TemplateDetail.TemplateCategoryId
+                    && (
+                        (detail.UserCategory.ToUpper().Contains("SUPERVISOR") && item.Supervisor) ||
+                        (detail.UserCategory.ToUpper().Contains("SENIOR") && item.Senior) ||
+                        (detail.UserCategory.ToUpper().Contains("PEER") && item.Peer) ||
+                        (detail.UserCategory.ToUpper().Contains("JUNIOR") && item.Junior)
+                        )
+                    )
+                {
+                    if (string.IsNullOrEmpty(detail.Comment) || detail.Score == 0)
+                    {
+                        //feedbackForm.UserCategory.
+                        toastService.ShowWarning("Please ensure all fields are completed", "System Information");
+                        return;
+                    }
+                }
+            }
+        }
+        
+        //TODO Make sure only one form is submitted at a time
+
         foreach (ZAQA.SHARED.FeedbackForm feedbackForm in FeedbackForms)
         {
             if (string.IsNullOrEmpty(feedbackForm.FeedbackFormId.ToString()) || feedbackForm.FeedbackFormId == 0)
             {
-
                 feedbackForm.Status = 1;
                 feedbackForm.FeedbackDate = DateTime.Now;
                 feedbackFormRepo.Add(feedbackForm);
@@ -341,12 +368,15 @@
             }
         }
         
+        loading = false;
         toastService.ShowSuccess("360 Degree Feedback has been Submitted", "System Information");
         StateHasChanged();
     }
 
     public void Select(int userId)
     {
+        //TODO only load forms for selected user
+
         var myUser = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         FeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.UserId == userId).ToList();
 
@@ -355,7 +385,7 @@
         feedbackForm = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.UserId == myUser.UserId).FirstOrDefault();
 
 
-        if (supervisor == null)
+        if(supervisor == null)
             supervisor = user;
 
         StateHasChanged();

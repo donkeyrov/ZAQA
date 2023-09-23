@@ -10,7 +10,6 @@
 @inject UserKpiRepository userKpiRepo;
 @inject TemplateRepository templateRepo;
 @inject FinalAppraisalRepository finalAppraisalRepo;
-@inject TemplateRepository templateRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inject TemplateDetailRepository tempDetailRepo;
@@ -238,7 +237,6 @@
             {
                 // UriHelper.NavigateTo("/home");
             }
-
         }
         catch
         {
@@ -273,13 +271,14 @@
     {
         //check for open appraisal period
         appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+        //appraisalPeriod = appraisalPeriodRepo.GetAll().FirstOrDefault();
 
         if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
         {
             toastService.ShowWarning("Warning! Can Not Proceed with Nominations, No Appraisal Period is Open", "System Information");
             return;
         }
-        //get apprisal
+        //get appraisal
         appraisal = appraisalRepo.GetAll().Where(u => u.UserId == feedbackRequest.User.UserId).FirstOrDefault();
         if (appraisal == null)
         {
