@@ -31,7 +31,7 @@
                             <div>
                                 <div class="space">
                                     <label for="desc">Appraisal Description</label>
-                                    <InputText @bind-Value="appraisalPeriod.Description" placeholder="Appraisal Descripton" id="desc" name="desc" class="form-control" />
+                                    <InputText @bind-Value="appraisalPeriod.Description" placeholder="Appraisal Descripton" id="desc" name="desc" class="form-control" required />
                                 </div>
                                 <div class="row col-lg-12 col-md-12">
                                     <div class="col-lg-6 col-md-6 space-md">
@@ -217,7 +217,7 @@ else
     protected void EditRecord(int id)
     {
         appraisalPeriod = Service.Get(id);
-        openModal();
+        popup = true;
     }
 
     protected void DeletetRecord(int id)
@@ -234,6 +234,11 @@ else
 
     void openModal()
     {
+        if (appraisalPeriod.AppriasalPeriodId == 0)
+        {
+            appraisalPeriod.Start = DateTime.Now;
+            appraisalPeriod.End = DateTime.Now.AddYears(1);
+        }
         popup = true;
     }
 

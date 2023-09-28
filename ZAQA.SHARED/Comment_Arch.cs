@@ -1,0 +1,27 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+
+namespace ZAQA.SHARED
+{
+    [Keyless]
+    public class Comment_Arch
+    {
+        public int CommentId { get; set; }
+        public int AppraisalId { get; set; }
+        public string Module { get; set; }
+        public int UserId { get; set; }
+        public int EmployeeKPIId { get; set; }
+        public int FeedbackId { get; set; }
+        public string Commet { get; set; }
+        public bool EmployeeCreated { get; set; }
+        public bool SupervisorCreated { get; set; }
+        public bool EmployeeRead { get; set; }
+        public bool SupervisorRead { get; set; }
+        public DateTime DateCreated { get; set; }
+        public string CreatedBy { get; set; }
+    }
+}

@@ -8,11 +8,15 @@
 @inject SectionRepository sectionRepo;
 @inject PositionRepository positionRepo;
 @inject SettingsRepository settingsRepo;
+@inject CommentRepository commentRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
+@using Syncfusion.XlsIO.Implementation.PivotAnalysis
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
 <h3>Propose KPI Planned Activities</h3>
+<h4 class="superscript">create activities for all your objectives</h4>
+
 <div class="new-border3 blue-top">
     
     @if (popup)
@@ -38,7 +42,7 @@
 
                                 <div class="space">
                                     <label for="Activity">Planned Activity</label>
-                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PlannedActivity" placeholder="Planned Activitye" id="Activity" name="Activity" class="form-control" required />
+                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PlannedActivity" placeholder="Planned Activity" id="Activity" name="Activity" class="form-control" required />
                                 </div>
                                 <div class="space-md">
                                     <label for="Description">Activity Description</label>
@@ -75,6 +79,58 @@
         </div>
     }
     
+    @if (Comments.Any())
+    {
+        <h3>Supervisor Comments</h3>
+        <hr/>
+        int count = 0;
+        <div>
+            @foreach (var comment in Comments)
+            {
+                count++;
+                if (comment.EmployeeRead == false)
+                {
+                    <div class="row">
+                        <div class="col-lg-1 col-md-1">
+                            @count -
+                        </div>
+                        <div class="col-lg-11 col-md-11">
+                            <div class="row">
+                                <div class="col-lg-12 col-md-12">
+                                    <h5>@comment.Commet</h5>
+                                </div>
+                                <div class="col-lg-12 col-md-12 superscript">
+                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-lg-1 col-md-1">
+                            @count -
+                        </div>
+                        <div class="col-lg-11 col-md-11">
+                            <div class="row">
+                                <div class="col-lg-12 col-md-12">
+                                    @comment.Commet
+                                </div>
+                                <div class="col-lg-12 col-md-12 superscript">
+                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+        <br/>
+        <hr/>
+        <br/>
+    }
+
     @if (keyPerformanceIndicators.Any())
     {
         <div class="accordion" id="accordionTemplpate">
@@ -104,7 +160,7 @@
                             </div>
                             <br/>
                             <div>
-                                @if (KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == @kpi.KeyPerformanceIndicatorId).ToList().Any() )
+                                @if (KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == @kpi.KeyPerformanceIndicatorId).ToList().Any())
                                 {
                                     <table class="table table-responsive">
                                         <thead>
@@ -128,21 +184,19 @@
                                                 <td>@kkpiActivity.PerformanceIndicator</td>
                                                 <td>@kkpiActivity.PlannedDeliveryDate</td>
                                                 <td>@kkpiActivity.Weight</td>
-                                                
+
                                                 @if (activityStatus == 0)
                                                 {
                                                     <td>
                                                         <button type="button" @onclick="() => Edit(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" title="Edit" class="btn btn-sm btn-info"><span class="oi oi-pencil" aria-hidden="true"></span></button>
-                                                        
+
                                                         <button type="button" @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" titale="Delete" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
                                                     </td>
                                                 }
-                                                @* else
-                                                {
-                                                    <button type="button" disabled @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
-                                                } *@
-                                                    
-                                                
+                                        @* else
+                                        {
+                                            <button type="button" disabled @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
+                                        } *@
                                             </tr>
                                         }
                                         </tbody>
@@ -161,7 +215,18 @@
         <div class="space-lg" style="margin-bottom: 10px;">
             @if (activityStatus == 0)
             {
-                <button class="btn btn-success btn-lg" @onclick="Submit"><span class="oi oi-play-circle" aria-hidden="true"></span> Submit</button>
+                <h4 class="superscript">when submitted, activities will be sent to your supervisor for approval</h4>
+                <div class="row col-lg-12 col-md-12">
+                    <div class="col-md-12 col-lg-12">
+                        <button class="btn btn-success btn-lg" @onclick="Submit"><span class="oi oi-play-circle" aria-hidden="true"></span> Submit</button>
+                    </div>
+                    @if (loading)
+                    {
+                        <div class="col-md-11 col-lg-11">
+                            <img src="/images/loadingimage.gif" width="100px" height="100px" style="top:-15px;"/>
+                        </div>
+                    }
+                </div>
             }
             else if (activityStatus == 1)
             {
@@ -197,6 +262,7 @@
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
+    private IEnumerable<ZAQA.SHARED.Comment> Comments { get; set; } = new List<ZAQA.SHARED.Comment>();
     
     private bool showModal = false;
     private string title = "Default Title";
@@ -215,14 +281,6 @@
 
     protected override async void OnInitialized()
     {
-        loading = true;
-        StateHasChanged();
-
-        settings = settingsRepo.GetAll().FirstOrDefault();
-        sections = sectionRepo.GetallSectionsWithDepartments();
-        departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
-        branches = branchRepo.GetALlWithTowns();
-        positions = positionRepo.GetAllComplete();
         
     }
 
@@ -230,14 +288,31 @@
     {
         if (firstRender)
         {
+            settings = settingsRepo.GetAll().FirstOrDefault();
+            sections = sectionRepo.GetallSectionsWithDepartments();
+            departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
+            branches = branchRepo.GetALlWithTowns();
+            positions = positionRepo.GetAllComplete();
+
             userId = await sessionStorage.GetItemAsync<int>("userId");
             email = await sessionStorage.GetItemAsync<string>("email");
             username = await sessionStorage.GetItemAsync<string>("username");
             firstname = await sessionStorage.GetItemAsync<string>("firstname");
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
-            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();            
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
+            if (KeyPerformanceIndicatorActivities.Any())
+                activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
+
+            if (user.Position != null)
+                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc).ToList();
+
+            Comments = commentRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "ProposeKPIs").OrderBy(c => c.EmployeeRead);
         }
+
+        
 
         #region Security check
         try
@@ -262,15 +337,10 @@
         {
             UriHelper.NavigateTo("/");
         }
-
-        KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
-        if (KeyPerformanceIndicatorActivities.Any())
-            activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
-
-        if (user.Position != null)
-            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc).ToList();
+        
         StateHasChanged();
     }
+
     protected void Process()
     {
         closeModal();
@@ -296,12 +366,6 @@
             toastService.ShowWarning($"Planned activity weights for objective, should Not exceed {objectTotal}, please review the acticity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
             return;
         }
-
-        // if (total < objectTotal)
-        // {
-        //     toastService.ShowWarning($"Planned activity weights for objective, should Not be less than {objectTotal}, please review the acticity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
-        //     return;
-        // }
 
         if (string.IsNullOrEmpty(keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId.ToString()) 
             || keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
@@ -337,6 +401,9 @@
     protected void Submit()
     {
         closeModal();
+        loading = true;
+        StateHasChanged();
+
         float total = 0;
 
         foreach (var kpi in keyPerformanceIndicators)
@@ -349,12 +416,14 @@
 
         if (total > 100)
         {
+            loading = false;
             toastService.ShowWarning($"Planned activity weights for objective, should Not exceed 100, please review the activity weights", "System Information");
             return;
         }
 
         if (total < 100)
         {
+            loading = false;
             toastService.ShowWarning($"Planned activity weights for objective, should Not be less than 100, please review the activity weights", "System Information");
             return;
         }
@@ -368,6 +437,15 @@
 
         if (Service.UpdateRange(KeyPerformanceIndicatorActivities))
         {
+            if (Comments.Any())
+            {
+                foreach (var comment in Comments)
+                {
+                    comment.EmployeeRead = true;
+                }
+                commentRepo.UpdateRange(Comments);
+            }
+
             SHARED.User sup = userRepo.Get((int)user.SupervisorId);
              
             string template = $"Dear {sup.Firstname} {sup.Surname} <br/><br/>";
@@ -397,6 +475,9 @@
         keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
         KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
         activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
+        
+        loading = false;
+        StateHasChanged();
     }
 
     private void ShowDelete(int id)

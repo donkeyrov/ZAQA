@@ -22,6 +22,9 @@ body .back-link {
   text-decoration: none;
   font-weight: bold;
 }
+body .bold {
+  font-weight: bold;
+}
 body div .login-header h1 {
   color: #000000 !important;
   display: none;

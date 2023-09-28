@@ -51,17 +51,6 @@
     {
         loading = true;
         StateHasChanged();
-
-        int userId = await sessionStorage.GetItemAsync<int>("userId");
-        user = userRepo.Get(userId);
-
-        if (userId == 0)
-        {
-            UriHelper.NavigateTo("/");
-        }
-
-        loggedInUser = 10;
-
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

@@ -8,6 +8,7 @@
 @inject SectionRepository sectionRepo;
 @inject PositionRepository positionRepo;
 @inject SettingsRepository settingsRepo;
+@inject KeyPerformanceIndicatorActivitiesRepository kpiActivityRepo;
 @inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
 @if (loggedInUser > 0)
@@ -209,15 +210,7 @@ else
     {
         loading = true;
         StateHasChanged();
-
-        int userId = await sessionStorage.GetItemAsync<int>("userId");
-        user = userRepo.Get(userId);
         
-        if (userId == 0)
-        {
-            UriHelper.NavigateTo("/");
-        }
-
         loggedInUser = 10;
         settings = settingsRepo.GetAll().FirstOrDefault();
         sections = sectionRepo.GetallSectionsWithDepartments();
@@ -237,7 +230,20 @@ else
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            loggedInUser = userId;
+            if (userId == 0)
+            {
+                UriHelper.NavigateTo("/");
+                return;
+            }
+
+            positions = positionRepo.GetAllComplete().Where(p => p.ReportsToPosition == user.PositionId || p.PositionId == user.PositionId).ToList();
+            keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId).OrderBy(k=> k.Position.ShortDesc).ToList();
+
         }
+
+        
 
     #region Security check
         try
@@ -264,10 +270,8 @@ else
             UriHelper.NavigateTo("/");
             return;
         }
-        
-        positions = positionRepo.GetAllComplete().Where(p => p.ReportsToPosition == user.PositionId || p.PositionId == user.PositionId).ToList();
-        keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId).OrderBy(k=> k.Position.ShortDesc).ToList();
 
+        
         loading = false;
         StateHasChanged();
     }
@@ -330,7 +334,15 @@ else
 
             if (Service.Add(keyPerformanceIndicator))
             {
-                toastService.ShowSuccess("Objective has been created", "System Information");
+                if (total == 100)
+                {
+                    toastService.ShowSuccess("Objectives completed, redirecting to activities", "System Information");
+                    UriHelper.NavigateTo("/proposekpis");
+                }
+                else
+                {
+                    toastService.ShowSuccess("Objective has been created", "System Information");
+                }
             }
             else
             {
@@ -369,12 +381,27 @@ else
     {
         showModal = false;
         keyPerformanceIndicator = Service.Get(id);
-        Service.Remove(keyPerformanceIndicator);
 
-        keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
-        keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId);
+        //check if activities are defined for objective
+        if (kpiActivityRepo.GetAll()
+            .Where(k => k.KeyPerformanceIndicatorId == keyPerformanceIndicator.KeyPerformanceIndicatorId)
+            .Any())
+        {
+            toastService.ShowWarning("Objective can not be deleted, activities have already been defined. Remove the activities to delete this objective", "System Information");
+            return;
+        }
 
-        toastService.ShowWarning("Objective has been Deleted", "System Information");
+        if (Service.Remove(keyPerformanceIndicator))
+        {
+            keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
+            keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId);
+
+            toastService.ShowWarning("Objective has been Deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowError("Objective could not be deleted", "System Information");
+        }
     }
 
     void openModal(bool newRec = false)

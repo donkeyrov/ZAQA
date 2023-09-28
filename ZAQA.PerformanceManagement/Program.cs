@@ -79,6 +79,7 @@ builder.Services.AddTransient<FeedbackRequestRepository>();
 builder.Services.AddTransient<FeedbackRequest_ArchRepository>();
 builder.Services.AddTransient<RoleRepository>();
 builder.Services.AddTransient<ArchiveRepository>();
+builder.Services.AddTransient<CommentRepository>();
 
 
 var app = builder.Build();

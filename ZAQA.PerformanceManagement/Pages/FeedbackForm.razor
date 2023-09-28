@@ -33,11 +33,12 @@
             @foreach (var item in SubmittedUsers)
             {
                 <div style="margin-bottom: 10px; border-bottom: 1px solid #808080; padding-top: 5px; padding-left: 6px; padding-right: 6px; padding-bottom: 10px;">
-                    <a class="btn btn-outline-secondary" @onclick="() => Select(item.UserId)">
+                    <a class="btn btn-outline-secondary" @onclick="() => Select(item.USerID, item.FeedbackRequestID)">
                         <h5>@item.Firstname @item.Surname</h5>
-                        <div class="superscript">Position: @item.Position.ShortDesc</div>
+                        <div class="superscript">Position: @item.POsition</div>
                     </a>
                 </div>
+                
             }
         }
         else
@@ -144,8 +145,8 @@
 
                     foreach (ZAQA.SHARED.FeedbackForm detail in FeedbackForms)
                     {
-                        if (item.TemplateCategoryId == detail.TemplateDetail.TemplateCategoryId
-                        && (
+                        if (item.TemplateCategoryId == detail.TemplateDetail.TemplateCategoryId && detail.FeedbackRequestId == selectedUser.FeedbackRequestID
+                        && ( 
                             (detail.UserCategory.ToUpper().Contains("SUPERVISOR") && item.Supervisor) || 
                             (detail.UserCategory.ToUpper().Contains("SENIOR") && item.Senior) ||
                             (detail.UserCategory.ToUpper().Contains("PEER") && item.Peer) ||
@@ -222,13 +223,16 @@
     private IEnumerable<ZAQA.SHARED.FeedbackRequest> FeedbackRequests { get; set; } = new List<ZAQA.SHARED.FeedbackRequest>();
     private IEnumerable<ZAQA.SHARED.FeedbackForm> FeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
     private IEnumerable<ZAQA.SHARED.User> Users { get; set; } = new List<ZAQA.SHARED.User>();
-    private List<ZAQA.SHARED.User> SubmittedUsers { get; set; } = new List<ZAQA.SHARED.User>();
+    private List<ZAQA.SHARED.User> tempUsers { get; set; } = new List<ZAQA.SHARED.User>();
+    private List<ZAQA.SHARED.SubmittedUser> SubmittedUsers { get; set; } = new List<ZAQA.SHARED.SubmittedUser>();
     private List<ZAQA.SHARED.TemplateCategory> TemplateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
     private IEnumerable<ZAQA.SHARED.TemplateDetail> TemplateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
     private IEnumerable<ZAQA.SHARED.Rating> ratings { get; set; } = new List<ZAQA.SHARED.Rating>();
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
     private ZAQA.SHARED.Appraisal appraisal = new SHARED.Appraisal();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.SubmittedUser selectedUser = new SHARED.SubmittedUser();
+    private ZAQA.SHARED.User selectUser = new SHARED.User();
     private ZAQA.SHARED.User supervisor = new SHARED.User();
     private bool showModal = false;
     private string title = "Default Title";
@@ -295,22 +299,39 @@
 
         //supervisor = userRepo.GetAllComplete().Where(u => u.UserId == feedbackForm.User.SupervisorId).FirstOrDefault();
         //get feedback nominations
-        FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 2).ToList();
-        FeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId ).ToList();
+        FeedbackRequests = Service.GetAllComplate()
+            .Where(u => (u.SupervisorId == user.UserId 
+                         || u.SeniorNomineeId == user.UserId 
+                         || u.PeerNomineeId == user.UserId 
+                         || u.JuniorNomineeId == user.UserId) 
+                        && u.Status == 2)
+            .ToList();
+        FeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.Status == 0 ).ToList();
 
         if (feedbackForm == null)
             feedbackForm = new SHARED.FeedbackForm();
 
         //if (supervisor == null)
         //    supervisor = user;
+        SubmittedUsers.Clear();
+        tempUsers.Clear();
 
         foreach (var item in FeedbackForms)
         {
-            if (!SubmittedUsers.Contains(item.User))
-                SubmittedUsers.Add(item.User);
+            if (!tempUsers.Contains(item.User))
+            {
+                tempUsers.Add(item.User);
 
-            if (!TemplateCategories.Contains(item.TemplateDetail.TemplateCategory))
-                TemplateCategories.Add(item.TemplateDetail.TemplateCategory);
+                var sUser = new ZAQA.SHARED.SubmittedUser()
+                {
+                    USerID = item.User.UserId,
+                    Firstname = item.User.Firstname,
+                    Surname = item.User.Surname,
+                    POsition = item.User.Position.ShortDesc,
+                    FeedbackRequestID = item.FeedbackRequestId
+                };
+                SubmittedUsers.Add(sUser);
+            }
         }
 
         if (firstRender)
@@ -329,7 +350,7 @@
         {
             foreach (ZAQA.SHARED.FeedbackForm detail in FeedbackForms)
             {
-                if (item.TemplateCategoryId == detail.TemplateDetail.TemplateCategoryId
+                if (item.TemplateCategoryId == detail.TemplateDetail.TemplateCategoryId && detail.FeedbackRequestId == selectedUser.FeedbackRequestID
                     && (
                         (detail.UserCategory.ToUpper().Contains("SUPERVISOR") && item.Supervisor) ||
                         (detail.UserCategory.ToUpper().Contains("SENIOR") && item.Senior) ||
@@ -350,7 +371,10 @@
         
         //TODO Make sure only one form is submitted at a time
 
-        foreach (ZAQA.SHARED.FeedbackForm feedbackForm in FeedbackForms)
+        foreach (ZAQA.SHARED.FeedbackForm feedbackForm in FeedbackForms.Where(f => f.UserFeedbackId == user.UserId 
+                                                                                   && f.UserId == selectUser.UserId
+                                                                                   && f.FeedbackRequestId == selectedUser.FeedbackRequestID && f.Status == 0)
+            .ToList())
         {
             if (string.IsNullOrEmpty(feedbackForm.FeedbackFormId.ToString()) || feedbackForm.FeedbackFormId == 0)
             {
@@ -368,26 +392,82 @@
             }
         }
         
+
+        FeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.Status == 0 ).ToList();
+
+        if (feedbackForm == null)
+            feedbackForm = new SHARED.FeedbackForm();
+
+        SubmittedUsers.Clear();
+        tempUsers.Clear();
+
+        foreach (var item in FeedbackForms)
+        {
+            if (!tempUsers.Contains(item.User))
+            {
+                tempUsers.Add(item.User);
+
+                var sUser = new ZAQA.SHARED.SubmittedUser()
+                    {
+                        USerID = item.User.UserId,
+                        Firstname = item.User.Firstname,
+                        Surname = item.User.Surname,
+                        POsition = item.User.Position.ShortDesc,
+                        FeedbackRequestID = item.FeedbackRequestId
+                    };
+                SubmittedUsers.Add(sUser);
+            }
+        }
+
         loading = false;
         toastService.ShowSuccess("360 Degree Feedback has been Submitted", "System Information");
         StateHasChanged();
     }
 
-    public void Select(int userId)
+    public void Select(int sUserId, int requestFormId = 0)
     {
         //TODO only load forms for selected user
 
-        var myUser = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
-        FeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.UserId == userId).ToList();
+        selectUser = userRepo.Get(sUserId);
+        selectedUser = new SubmittedUser()
+        {
+            USerID = sUserId,
+            POsition = selectUser.Position.ShortDesc,
+            Firstname = selectUser.Firstname,
+            Surname = selectUser.Surname,
+            FeedbackRequestID = requestFormId,
+        };
 
-        supervisor = userRepo.GetAllComplete().Where(u => u.UserId == myUser.SupervisorId).FirstOrDefault();
+        var myUser = userRepo.GetAllComplete().Where(u => u.UserId == selectUser.UserId).FirstOrDefault();
+        FeedbackForms = feedbackFormRepo.GetAllComplete()
+            .Where(f => f.UserFeedbackId == user.UserId 
+                        && f.UserId == selectUser.UserId
+                        && f.FeedbackRequestId == requestFormId && f.Status == 0)
+            .ToList();
 
-        feedbackForm = feedbackFormRepo.GetAllComplete().Where(f => f.UserFeedbackId == user.UserId && f.UserId == myUser.UserId).FirstOrDefault();
+        supervisor = userRepo.GetAllComplete().Where(u => u.UserId == selectUser.SupervisorId).FirstOrDefault();
 
+        feedbackForm = feedbackFormRepo.GetAllComplete()
+            .Where(f => f.UserFeedbackId == user.UserId 
+                        && f.UserId == selectUser.UserId 
+                        && f.FeedbackRequestId == requestFormId && f.Status == 0)
+            .FirstOrDefault();
+
+        TemplateCategories = new List<SHARED.TemplateCategory>();
+
+        foreach (var item in FeedbackForms)
+        {
+            // if (!SubmittedUsers.Contains(item.User))
+            //     SubmittedUsers.Add(item.User);
+
+            if (!TemplateCategories.Contains(item.TemplateDetail.TemplateCategory))
+                TemplateCategories.Add(item.TemplateDetail.TemplateCategory);
+        }
 
         if(supervisor == null)
             supervisor = user;
 
         StateHasChanged();
     }
+    
 }

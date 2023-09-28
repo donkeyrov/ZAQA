@@ -80,5 +80,10 @@ namespace ZAQA.PerformanceManagement.Data
         public DbSet<FinalAppraisal> FinalAppraisals { get; set; }
         public DbSet<SectionComments> SectionComments { get; set; }
         public DbSet<TrainingAndDevelopment> TrainingAndDevelopments { get; set; }
+        public DbSet<FeedbackForms_Arch> FeedbackFormsArches { get; set; }
+        public DbSet<Comment_Arch> CommentArches { get; set; }
+        public DbSet<SectionComments_Arch> SectionCommentsArches { get; set; }
+        public DbSet<TrainingAndDevelopment_Arch> TrainingAndDevelopmentArches { get; set; }
+        public DbSet<FinalAppraisal_Arch> FinalAppraisalArches { get; set; }
     }
 }
