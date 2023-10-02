@@ -8,6 +8,7 @@
 @inject SectionRepository sectionRepo;
 @inject PositionRepository positionRepo;
 @inject SettingsRepository settingsRepo;
+@inject KeyPerformanceIndicatorActivitiesRepository kpiActivityRepo;
 @inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
 @if (loggedInUser > 0)
@@ -168,7 +169,7 @@ else
 }
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetKPI(kpiId))">
+        OnClickCallback="@(()=> DeletetKPI(kpiId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -347,6 +348,17 @@ else
 
         showModal = false;
         keyPerformanceIndicator = Service.Get(id);
+
+        //check if activities are defined for objective
+        if (kpiActivityRepo.GetAll()
+            .Where(k => k.KeyPerformanceIndicatorId == keyPerformanceIndicator.KeyPerformanceIndicatorId)
+            .Any())
+        {
+            toastService.ShowWarning("Objective can not be deleted, activities have already been defined. Remove the activities to delete this objective", "System Information");
+            return;
+        }
+
+
         Service.Remove(keyPerformanceIndicator);
 
         keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();

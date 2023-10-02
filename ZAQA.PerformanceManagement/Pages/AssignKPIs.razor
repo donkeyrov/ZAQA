@@ -80,7 +80,7 @@
 </div>
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetSection(sectionId))">
+        OnClickCallback="@(()=> DeletetSection(sectionId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 

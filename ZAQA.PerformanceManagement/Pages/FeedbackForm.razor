@@ -369,8 +369,6 @@
             }
         }
         
-        //TODO Make sure only one form is submitted at a time
-
         foreach (ZAQA.SHARED.FeedbackForm feedbackForm in FeedbackForms.Where(f => f.UserFeedbackId == user.UserId 
                                                                                    && f.UserId == selectUser.UserId
                                                                                    && f.FeedbackRequestId == selectedUser.FeedbackRequestID && f.Status == 0)
@@ -426,8 +424,6 @@
 
     public void Select(int sUserId, int requestFormId = 0)
     {
-        //TODO only load forms for selected user
-
         selectUser = userRepo.Get(sUserId);
         selectedUser = new SubmittedUser()
         {

@@ -165,7 +165,7 @@
 </div>
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> Process())">
+        OnClickCallback="@(()=> Process())" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 

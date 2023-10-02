@@ -104,7 +104,7 @@ else
 
 }
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetRecord(appraisalPeriodId))">
+        OnClickCallback="@(()=> DeletetRecord(appraisalPeriodId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 

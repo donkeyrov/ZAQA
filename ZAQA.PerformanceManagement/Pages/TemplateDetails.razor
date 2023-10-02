@@ -198,7 +198,7 @@ else
 
 }
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetRecord(templateDetailId))">
+        OnClickCallback="@(()=> DeletetRecord(templateDetailId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 

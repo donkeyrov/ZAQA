@@ -105,7 +105,7 @@
                                 <li>Managers </li>
                                 <li>Specialists</li>
                             </ol>
-                            <InputSelectNumber @bind-Value="feedbackRequest.SeniorNomineeId" placeholder="Senior Nominee" id="senior" name="senior" class="form-control">
+                            <InputSelectNumber @bind-Value="seniorNominee" placeholder="Senior Nominee" id="senior" name="senior" class="form-control">
                                 <option value="0"> -- select -- </option>
                                 @foreach (var item in Users)
                                 {
@@ -120,7 +120,7 @@
                                 <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
                                 <li>Short term workers, such as secondment staff, temporary employees and interns</li>
                             </ol>
-                            <InputSelectNumber @bind-Value="feedbackRequest.PeerNomineeId" placeholder="Peer Nominee" id="peer" name="peer" class="form-control">
+                            <InputSelectNumber @bind-Value="peerNominee" placeholder="Peer Nominee" id="peer" name="peer" class="form-control">
                                 <option value="0"> -- select -- </option>
                                 @foreach (var item in Users)
                                 {
@@ -133,7 +133,7 @@
                             <ol>
                                 <li>Any Employee that one is supervising or lower in rank to employee</li>
                             </ol>
-                            <InputSelectNumber @bind-Value="feedbackRequest.JuniorNomineeId" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
+                            <InputSelectNumber @bind-Value="juniorNominee" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
                                 <option value="0"> -- select -- </option>
                                 @foreach (var item in Users)
                                 {
@@ -179,7 +179,7 @@
 </div>
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> Process())">
+        OnClickCallback="@(()=> Process())" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -206,6 +206,9 @@
     private string firstname;
     private string lastname;
     bool loading = false;
+    private int seniorNominee = 0;
+    private int peerNominee = 0;
+    private int juniorNominee = 0;
 
     protected override async void OnInitialized()
     {
@@ -279,6 +282,14 @@
             toastService.ShowWarning("Warning! Can Not Proceed with Nominations, No Appraisal Period is Open", "System Information");
             return;
         }
+
+
+        if (seniorNominee == juniorNominee || seniorNominee == peerNominee)
+        {
+            toastService.ShowWarning("Warning! You can not select a nominee more than once", "System Information");
+            return;
+        }
+
         //get appraisal
         appraisal = appraisalRepo.GetAll().Where(u => u.UserId == feedbackRequest.User.UserId).FirstOrDefault();
         if (appraisal == null)
@@ -298,6 +309,9 @@
         else
         {
             feedbackRequest.Status = 3;
+            feedbackRequest.SeniorNomineeId = seniorNominee;
+            feedbackRequest.PeerNomineeId = peerNominee;
+            feedbackRequest.JuniorNomineeId = juniorNominee;
 
             Service.Update(feedbackRequest);
 
@@ -430,6 +444,9 @@
     private void Select(int id)
     {
         feedbackRequest = Service.GetAllComplate().Where(u=> u.FeedbackRequestId == id).FirstOrDefault();
+        seniorNominee = feedbackRequest.SeniorNomineeId;
+        peerNominee = feedbackRequest.PeerNomineeId;
+        juniorNominee = feedbackRequest.JuniorNomineeId;
         StateHasChanged();
     }
 }

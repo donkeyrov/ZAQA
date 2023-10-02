@@ -93,7 +93,7 @@ else
     </div>
 }
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetRecord(jobGradeId))">
+        OnClickCallback="@(()=> DeletetRecord(jobGradeId))" OnClickCancel="@(()=> showModal = false)" >
     @childContent
 </Dialog>
 

@@ -158,7 +158,7 @@
 
 }
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetRecord(positionId))">
+        OnClickCallback="@(()=> DeletetRecord(positionId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 

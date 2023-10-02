@@ -24,15 +24,15 @@ namespace ZAQA.PerformanceManagement.Repositories
                     SqlCommand cmd = conn.CreateCommand();
 
                     //Final Appraisal Arches
-                    cmd.CommandText = "insert into AppraisalArches([AppraisalId],[UserId],[Description],[StartDate],[EndDate],[Status], " +
-                                      " [FinalScoreSelf],[FinalScoreSupervisor],[ConFinalScoreSelft],[ConFinalScoreSupervisor],[MidYearScoreSelf], " +
-                                      " [MidYearScoreSupervisor],[ConMidYearScoreSelf],[ConMidYearScoreSupervisor]) " +
-                                      " select [AppraisalId],[UserId],[Description],[StartDate],[EndDate],[Status],[FinalScoreSelf],[FinalScoreSupervisor], " +
-                                      " [ConFinalScoreSelft],[ConFinalScoreSupervisor],[MidYearScoreSelf],[MidYearScoreSupervisor]," +
-                                      " [ConMidYearScoreSelf],[ConMidYearScoreSupervisor] from Appraisals";
+                    cmd.CommandText = "INSERT INTO [FinalAppraisalArches]([FinalAppraisalId],[AppraisalId],[UserId],[SupervisorId],[TemplateCategoryId],[Question],[SubQuestion],[OrderNo],[Type] "+
+                        ",[AnswerSelf],[AnswerSupervisor],[RatingSelf],[RatingSupervisor],[Color],[Weight],[Status],[Link1],[Link2],[CreatedBy]"+
+                        ",[CreatedDate],[TemplateDetailId])"+
+                        " SELECT [FinalAppraisalId],[AppraisalId],[UserId],[SupervisorId],[TemplateCategoryId],[Question],[SubQuestion],[OrderNo],[Type] "+
+                        ",[AnswerSelf],[AnswerSupervisor],[RatingSelf],[RatingSupervisor],[Color],[Weight],[Status],[Link1],[Link2],[CreatedBy] "+
+                        ",[CreatedDate],[TemplateDetailId] FROM [FinalAppraisals]";
                     cmd.ExecuteNonQuery();
 
-                    cmd.CommandText = "delete from Appraisals";
+                    cmd.CommandText = "delete from FinalAppraisals";
                     cmd.ExecuteNonQuery();
 
                     //AppraisalArches

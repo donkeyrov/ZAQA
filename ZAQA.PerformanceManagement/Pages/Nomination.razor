@@ -145,7 +145,7 @@
     
 </div>
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> Process())">
+        OnClickCallback="@(()=> Process())" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -220,7 +220,7 @@
             return;
         }
         
-        Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList(); 
+        Users = userRepo.GetAllComplete().Where(u => u.UserId != userId && u.UserId != user.SupervisorId).ToList(); 
 
        // supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
         supervisor = userRepo.Get(int.Parse(user.SupervisorId.ToString()));
@@ -245,6 +245,13 @@
             toastService.ShowWarning("Warning! Can Not Proceed with Nominations, No Appraisal Period is Open", "System Information");
             return;
         }
+
+        if (seniorNominee == juniorNominee || seniorNominee == peerNominee)
+        {
+            toastService.ShowWarning("Warning! You can not select a nominee more than once", "System Information");
+            return;
+        }
+
         //get appraisal
         appraisal = appraisalRepo.GetAll().Where(u => u.UserId == user.UserId).FirstOrDefault();
         if (appraisal == null)

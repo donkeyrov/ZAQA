@@ -130,6 +130,19 @@ else
             }
         </ol>
     }
+    @* else if (feedbackUsers.Count == 0 && appraisee.UserId > 0)
+    {
+        <div class="text-center">
+            <h3>
+                Feedback Nominees Not Submitted!!
+            </h3>
+            <p>Process can not continue until 360 feedback nominees are submitted and approved..</p>
+        </div>
+
+        <br />
+        <hr />
+        <br />
+    } *@
     else
     {
         @if (templates.Any())
@@ -346,7 +359,7 @@ else
                                                         <td colspan="2">
                                                             @foreach (var comment in FeedbackForms)
                                                             {
-                                                                if (comment.TemplateDetailId == det.TemplateDetailId)
+                                                                if (comment.TemplateDetailId == det.TemplateDetailId && !string.IsNullOrEmpty(comment.Comment))
                                                                 {
                                                                     <div>
                                                                         <b> @comment.UserFeedback.Firstname @comment.UserFeedback.Surname</b> comment :-<br/> @comment.Comment
@@ -373,6 +386,7 @@ else
                                                 <th class="col-md-2 text-center">SUPERVISEE SCORES</th>
                                                 <th class="col-md-2 text-center">WEIGHTED SCORES</th>
                                             </tr>
+                                            
                                             @foreach (FinalAppraisal det in FinalAppraisals)
                                             {
                                                 if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
@@ -385,7 +399,7 @@ else
                                                         <td>
                                                             @det.SubQuestion
                                                         </td>
-                                                        <td>
+                                                        <td class="text-center">
                                                             @det.RatingSelf
                                                         </td>
                                                         <td class="col-md-2 text-center">
@@ -394,36 +408,41 @@ else
                                                                 sectionAPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
 
                                                                 det.RatingSupervisor = sectionATotal;
+                                                                sectionATotalSef = det.RatingSelf;
                                                             }
                                                             else if (det.OrderNo == 2)
                                                             {
                                                                 sectionBPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
 
                                                                 det.RatingSupervisor = sectionBTotal;
+                                                                sectionBTotalSelf = det.RatingSelf;
                                                             }
                                                             else if (det.OrderNo == 3)
                                                             {
                                                                 sectionCPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
 
                                                                 det.RatingSupervisor = sectionCTotal;
+                                                                sectionCTotalSelf = det.RatingSelf;
                                                             }
                                                             else if (det.OrderNo == 4)
                                                             {
                                                                 sectionDPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
 
                                                                 det.RatingSupervisor = sectionDTotal;
+                                                                sectionDTotalSelf = det.RatingSelf;
                                                             }
 
                                                             <EditForm Model="det" OnValidSubmit="@Process">
-                                                                <InputNumber @bind-Value="det.RatingSupervisor" class="form-control" placeholder="0"/>
+                                                                <InputNumber @bind-Value="det.RatingSupervisor" class="form-control text-center" placeholder="0" disabled />
                                                             </EditForm>
                                                         </td>
                                                     </tr>
                                                 }
                                             }
                                             <tr>
-                                                <th colspan="3" text-center"></th>
-                                                <th class="col-md-2 text-center">@sectionTotal</th>
+                                                                <th colspan="3" ><b>OVERALL TOTAL</b></th>
+                                                                <th class="col-md-2 text-center">@(sectionATotalSef + sectionBTotalSelf + sectionCTotalSelf + sectionDTotalSelf )</th>
+                                                                <th class="col-md-2 text-center">@sectionTotal</th>
                                             </tr>
                                         </table>
                                     }
@@ -439,7 +458,7 @@ else
                                                 <th class="col-md-3">Weakness</th>
                                                 <th>Proposed corrective action</th>
                                                 <th class="col-md-2">Proposed review date</th>
-                                                <th class="col-md-2">Acitions</th>
+                                                <th class="col-md-2">Actions</th>
                                             </tr>
                                             @foreach (var item in trainingAndDevelopments)
                                             {
@@ -535,11 +554,13 @@ else
 
 }
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeleteTraining(TrainingId))">
+        OnClickCallback="@(()=> DeleteTraining(TrainingId))"
+        OnClickCancel="@(()=> showModal = false)" >
     @childContent
 </Dialog>
 <Dialog Title="@title" showModal="@showModal2" modalType="@modalType"
-        OnClickCallback="@(()=> Submit())">
+        OnClickCallback="@(()=> Submit())" 
+        OnClickCancel="@(()=> showModal2 = false)" >
     @childContent
 </Dialog>
 @code
@@ -598,6 +619,11 @@ else
     private string firstname;
     private string lastname;
     bool loading = false;
+    private float sectionATotalSef = 0;
+    private float sectionBTotalSelf = 0;
+    private float sectionCTotalSelf = 0;
+    private float sectionDTotalSelf = 0;
+
 
     protected override async void OnInitialized()
     {
@@ -704,6 +730,49 @@ else
     protected void Submit()
     {
         showModal2 = false;
+
+        foreach (var item in UserKpis)
+        {            
+            if (string.IsNullOrEmpty(item.CommentSupervisor))
+            {
+                toastService.ShowWarning($"Please provide a comment for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
+                return;
+            }
+            if (item.WeightedScoreSupervisor == 0)
+            {
+                toastService.ShowWarning($"Please provide a score for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
+                return;
+            }
+            if (item.WeightedScoreSupervisor > item.KeyPerformanceIndicatorActivities.Weight)
+            {
+                item.WeightedScoreSupervisor = 0;
+                toastService.ShowWarning($"Score for item ({item.KeyPerformanceIndicatorActivities.PlannedActivity}) can not exceed the weight of {item.KeyPerformanceIndicatorActivities.Weight}", "System Information");
+                return;
+            }
+        }
+
+        foreach (var item in FinalAppraisals)
+        {
+            if (string.IsNullOrEmpty(item.AnswerSupervisor) && item.Type < 5)
+            {
+                toastService.ShowWarning($"Please provide a comment for appraisal item ({item.Question})", "System Information");
+                return;
+            }
+            if (item.RatingSupervisor == 0 && item.Type < 6)
+            {
+                toastService.ShowWarning($"Please select a rating for appraisal item ({item.Question})", "System Information");
+                return;
+            }
+        }
+
+        foreach (var item in SectionComments)
+        {
+            if (string.IsNullOrEmpty(item.CommentSupervisor))
+            {
+                toastService.ShowWarning($"Please add comments to all required sections", "System Information");
+                return;
+            }
+        }
 
         foreach (var item in FinalAppraisals)
         {
@@ -830,37 +899,42 @@ else
             sectionATotal = sectionATotal + item.WeightedScoreSupervisor;
         }
 
-        sectionATotal = (sectionATotal * 70)/100;
+        if (sectionATotal > 0)
+        {
+            sectionATotal = (sectionATotal / 100) * sectionAPercentage;
+        }
 
         foreach (var item in FinalAppraisals)
         {
             if (item.Type == 2)
             {
                 sectionBTotal = sectionBTotal + int.Parse(item.RatingSupervisor.ToString());
+                secBTotal += 5;
             }
             else if (item.Type == 3)
             {
                 sectionCTotal = sectionCTotal + int.Parse(item.RatingSupervisor.ToString());
+                SecCTotal += 5;
             }
             else if (item.Type == 4)
             {
                 sectionDTotal = sectionDTotal + int.Parse(item.RatingSupervisor.ToString());
+                secDTotal += 5;
             }
         }
 
-        sectionBTotal = (sectionBTotal * 10)/100;
-        sectionCTotal = (sectionCTotal * 10)/100;
-        sectionDTotal = (sectionDTotal * 10)/100;
+        sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString());
+        sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString());
+        sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString());
 
-        sectionTotal = sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal;
+        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal, 1).ToString());
 
         StateHasChanged();
     }
 
     private void Select(int id)
     {
-        //TODO Only show filled in sections for nominees on feedback forms
-
+        
         var user = userRepo.GetAllComplete().Where(u => u.UserId == id).FirstOrDefault();
         appraisee = user;
 

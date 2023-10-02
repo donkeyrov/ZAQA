@@ -133,9 +133,12 @@
 
     @if (keyPerformanceIndicators.Any())
     {
+        int count = 0;
+
         <div class="accordion" id="accordionTemplpate">
             @foreach (var kpi in keyPerformanceIndicators)
             {
+                count++;
                 string id = $"#collapse{@kpi.KeyPerformanceIndicatorId}";
                 string id2 = $"collapse{@kpi.KeyPerformanceIndicatorId}";
                 string id3 = $"headingOne{@kpi.KeyPerformanceIndicatorId}";
@@ -145,7 +148,7 @@
                         <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
                             <div style="display: flex; flex-direction: column; padding-left: 20px;">
                                 <div>
-                                    <h3>@kpi.Name | Weight: @kpi.Weight</h3>
+                                    <h3>@count  - @kpi.Name | Weight: @kpi.Weight</h3>
                                 </div>
                             </div>
                         </button>
@@ -230,11 +233,11 @@
             }
             else if (activityStatus == 1)
             {
-                <h5>Planned Activities have been Submitted for Approval!!</h5>
+                <h5>Planned Objectives and Activities have been Submitted for Approval!!</h5>
             }
             else
             {
-                <h5>Planned Activities have been Approved..</h5>
+                <h5>Planned Objectives and Activities have been Approved..</h5>
             }
         </div>
     }
@@ -247,7 +250,7 @@
 </div>
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetActivity(kpiId))">
+        OnClickCallback="@(()=> DeletetActivity(kpiId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -353,17 +356,21 @@
         //check total weight is less than 100
         foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpiID && t.KeyPerformanceIndicatorActivitiesId != keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId).ToList())
         {
-            total += kpiActivity.Weight;
+            if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId != kpiActivity.KeyPerformanceIndicatorActivitiesId)
+            {
+                total += kpiActivity.Weight;
+            }
         }
 
-        if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
-        {
-            total += keyPerformanceIndicatorActivity.Weight;
-        }
+        total += keyPerformanceIndicatorActivity.Weight;
+        // if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
+        // {
+        //     total += keyPerformanceIndicatorActivity.Weight;
+        // }
 
         if (total > objectTotal)
         {
-            toastService.ShowWarning($"Planned activity weights for objective, should Not exceed {objectTotal}, please review the acticity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
+            toastService.ShowWarning($"Planned activity weights for objective, should Not exceed {objectTotal}, please review the activity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
             return;
         }
 

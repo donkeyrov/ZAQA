@@ -177,7 +177,7 @@ else
 }
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetKPI(kpiId))">
+        OnClickCallback="@(()=> DeletetKPI(kpiId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -356,7 +356,6 @@ else
         }
 
         keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
-        //TODO check if it will be okay to only load objectives for logged in user
         keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId);
 
     }

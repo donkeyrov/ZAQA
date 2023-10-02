@@ -31,7 +31,7 @@
         <div class="space">
             <label for="user">Select Employee</label>
             <select @onchange="ChangeUser" placeholder="select user" id="user" name="user" class="form-control">
-                <option value="0"> -- select -- </option>
+                <option value="0" selected> -- select -- </option>
                 @foreach (var item in users)
                 {
                     <option value="@item.UserId">@item.ManNumber = @item.Firstname @item.Surname</option>
@@ -134,9 +134,11 @@
 
     @if (keyPerformanceIndicators.Any())
     {
+        int count = 0;
         <div class="accordion" id="accordionTemplpate">
             @foreach (var kpi in keyPerformanceIndicators)
             {
+                count++;
                 string id = $"#collapse{@kpi.KeyPerformanceIndicatorId}";
                 string id2 = $"collapse{@kpi.KeyPerformanceIndicatorId}";
                 string id3 = $"headingOne{@kpi.KeyPerformanceIndicatorId}";
@@ -146,7 +148,7 @@
                         <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
                             <div style="display: flex; flex-direction: column; padding-left: 20px;">
                                 <div>
-                                    <h3>@kpi.Name | Weight: @kpi.Weight</h3>
+                                    <h3>@count - @kpi.Name | Weight: @kpi.Weight</h3>
                                 </div>
                                 
                             </div>
@@ -230,7 +232,7 @@
 </div>
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetActivity(kpiId))">
+        OnClickCallback="@(()=> DeletetActivity(kpiId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -420,16 +422,16 @@
         int kpiID = keyPerformanceIndicator.KeyPerformanceIndicatorId;
         float total = 0;
 
-        //check total weight is less than 100
-        foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpiID && t.UserId == selectedUserId).ToList())
+    //check total weight is less than 100
+        foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpiID && t.KeyPerformanceIndicatorActivitiesId != keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId).ToList())
         {
-            total += kpiActivity.Weight;
+            if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId != kpiActivity.KeyPerformanceIndicatorActivitiesId)
+            {
+                total += kpiActivity.Weight;
+            }
         }
 
-        if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
-        {
-            total += keyPerformanceIndicatorActivity.Weight;
-        }
+        total += keyPerformanceIndicatorActivity.Weight;
 
         if (total > 100)
         {
@@ -491,7 +493,7 @@
         KeyPerformanceIndicatorActivities = Service.GetAllComplete()
             .Where(a => a.UserId == selectedUser.UserId && a.Status == 1).ToList();
 
-
+        templateDetails = new List<TemplateDetail>();
         //check for template and template details
         if (KeyPerformanceIndicatorActivities.Any())
         {
@@ -644,6 +646,7 @@
         }
 
         selectedUserId = 0;
+        selectedUser = new SHARED.User();
         keyPerformanceIndicators = new List<KeyPerformanceIndicator>();
         keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
         KeyPerformanceIndicatorActivities = Service.GetAllComplete()
@@ -655,6 +658,21 @@
             if (!users.Contains(item.User))
             {
                 users.Add(item.User);
+            }
+        }
+
+        if (users.Any())
+        {
+            selectedUserId = users[0].UserId;
+            selectedUser = userRepo.GetAllComplete().Where(u => u.UserId == selectedUserId).FirstOrDefault();
+
+            if (selectedUser != null)
+            {
+                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == selectedUser.Position.ShortDesc).ToList();
+            }
+            else
+            {
+                keyPerformanceIndicators = new List<KeyPerformanceIndicator>();
             }
         }
 

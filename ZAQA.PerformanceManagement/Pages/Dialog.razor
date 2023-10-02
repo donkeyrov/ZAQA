@@ -9,7 +9,7 @@
                 <!-- Modal Header -->
                 <div class="modal-header">
                     <h4 class="modal-title">@Title</h4>
-                    <button type="button" class="close" @onclick="@ModalCancel">&times;</button>
+                    <button type="button" class="close" @onclick="OnClickCancel">&times;</button>
                 </div>
 
                 <!-- Modal body -->
@@ -23,7 +23,7 @@
                     {
                         <button type="button" class="btn btn-primary" @onclick="OnClickCallback">Submit</button>
                     }
-                    <button type="button" class="btn" @onclick="@ModalCancel">Cancel</button>
+                    <button type="button" class="btn" @onclick="OnClickCancel">Cancel</button>
                     @if (modalType == Component.ModalTypes.Delete)
                     {
                         <button type="button" class="btn btn-danger" @onclick="OnClickCallback">Delete</button>
@@ -53,10 +53,23 @@
     [Parameter]
     public EventCallback<MouseEventArgs> OnClickCallback { get; set; }
 
-    void ModalShow() => showModal = true;
-    void ModalCancel() => showModal = false;
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnClickCancel { get; set; }
+
+    void ModalShow()
+    {
+        showModal = true;
+    }
+
+    void ModalCancel()
+    {
+        showModal = false;
+        StateHasChanged();
+    }
+
     void ModalOk()
     {
         showModal = false;
+        StateHasChanged();
     }
 }

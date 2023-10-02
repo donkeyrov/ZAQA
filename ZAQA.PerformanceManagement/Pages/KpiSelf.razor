@@ -326,39 +326,55 @@ else
                                                                 <td class="col-md-2 text-center">
                                                                     @if (det.OrderNo == 1)
                                                                     {
+                                                                        if(sectionATotal == 0 && det.RatingSelf > 0)
+                                                                        sectionATotal = det.RatingSelf;
+
                                                                         sectionAPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
 
-                                                                        det.RatingSelf = sectionATotal;                                                                        
+                                                                        det.RatingSelf = float.Parse(Math.Round(sectionATotal,2).ToString());
+                                                                        //sectionTotal = sectionTotal + det.RatingSelf;
                                                                     }
                                                                     else if (det.OrderNo == 2)
                                                                     {
+                                                                        if (sectionBTotal == 0 && det.RatingSelf > 0)
+                                                                        sectionBTotal = det.RatingSelf;
+
                                                                         sectionBPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
 
-                                                                        det.RatingSelf = sectionBTotal;                                                                        
+                                                                        det.RatingSelf = float.Parse(Math.Round(sectionBTotal, 2).ToString());
+                                                                        //sectionTotal = sectionTotal + det.RatingSelf;
                                                                     }
                                                                     else if (det.OrderNo == 3)
                                                                     {
+                                                                        if (sectionCTotal == 0 && det.RatingSelf > 0)
+                                                                        sectionCTotal = det.RatingSelf;
+
                                                                         sectionCPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
 
-                                                                        det.RatingSelf = sectionCTotal;                                                                        
+                                                                        det.RatingSelf = float.Parse(Math.Round(sectionCTotal, 2).ToString());
+                                                                        // = sectionTotal + det.RatingSelf;
                                                                     }
                                                                     else if (det.OrderNo == 4)
                                                                     {
+                                                                        if (sectionDTotal == 0 && det.RatingSelf > 0)
+                                                                        sectionDTotal = det.RatingSelf;
+
                                                                         sectionDPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
 
-                                                                        det.RatingSelf = sectionDTotal;                                                                        
+                                                                        det.RatingSelf = float.Parse(Math.Round(sectionDTotal, 2).ToString());
+                                                                        //sectionTotal = sectionTotal + det.RatingSelf;
                                                                     }
 
                                                                     <EditForm Model="det" OnValidSubmit="@Process">
-                                                                        <InputNumber @bind-Value="det.RatingSelf" class="form-control" placeholder="0" />
+                                                                        <InputNumber @bind-Value="det.RatingSelf" class="form-control  text-center" placeholder="0" disabled />
                                                                     </EditForm>
                                                                 </td>
                                                             </tr>
                                                         }
                                                     }
                                                     <tr>
-                                                        <th colspan="3" text-center"></th>                                                        
-                                                        <th class="col-md-2 text-center">@sectionTotal</th>
+                                                        <th colspan="3" ><b>OVERALL TOTAL</b></th>                                                        
+                                                        <th class="col-md-2 text-center">@( sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal )</th>
                                                     </tr>
                                                 </table>
                                             }
@@ -374,7 +390,7 @@ else
                                                         <th class="col-md-3">Weakness</th>
                                                         <th>Proposed corrective action</th>
                                                         <th class="col-md-2">Proposed review date</th>
-                                                        <th class="col-md-2">Acitions</th>
+                                                        <th class="col-md-2">Actions</th>
                                                     </tr>
                                                     @foreach (var item in trainingAndDevelopments)
                                                     {
@@ -445,6 +461,7 @@ else
                 @if (activityStatus == 1)
                 {
                     <button type="button" @onclick="() => ShowSubmit()" class="btn btn-lg btn-success">Submit Appraisal</button>
+                    <button type="button" @onclick="() => Save()" class="btn btn-lg btn-info">Save Appraisal</button>
                 }
                 else if (activityStatus == 2)
                 {
@@ -465,11 +482,13 @@ else
     }
 }
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeleteTraining(TrainingId))">
+        OnClickCallback="@(()=> DeleteTraining(TrainingId))"
+        OnClickCancel="@(()=> showModal = false)" >
     @childContent
 </Dialog>
 <Dialog Title="@title" showModal="@showModal2" modalType="@modalType"
-        OnClickCallback="@(()=> Submit())">
+        OnClickCallback="@(()=> Submit())" 
+        OnClickCancel="@(()=> showModal2 = false)" >
     @childContent
 </Dialog>
 @code
@@ -552,6 +571,30 @@ else
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            loggedInUser = userId;
+            if (userId == 0)
+            {
+                UriHelper.NavigateTo("/");
+                return;
+            }
+            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.UserId == user.UserId).ToList();
+            FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+            KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(a => a.UserId == user.UserId).ToList();
+    
+            if (user.Position != null)
+                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.PositionId == user.Position.PositionId).ToList();
+
+
+            templates = templateRepo.GetAll().ToList().Where(t => t.Supervisor == user.IsSupervisor).ToList();
+            templateCategories = tempCategoryRepo.GetAllComplate();
+            templateDetails = Service.GetAll();
+            trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+            template = templates.FirstOrDefault();
+            SectionComments = commentRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+
+            if (FinalAppraisals.Any())
+                activityStatus = FinalAppraisals.FirstOrDefault().Status;
         }
 
         #region Security check
@@ -579,34 +622,8 @@ else
             UriHelper.NavigateTo("/");
             return;
         }
-        UserKpis = userKpiRepo.GetAllComplate().Where(u => u.UserId == user.UserId).ToList();
-        FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
-        KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(a => a.UserId == user.UserId).ToList();
-        //activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
-
-        if (user.Position != null)
-            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.PositionId == user.Position.PositionId).ToList();
-
-
-        templates = templateRepo.GetAll().ToList().Where(t => t.Supervisor == user.IsSupervisor).ToList();
-        templateCategories = tempCategoryRepo.GetAllComplate();
-        templateDetails = Service.GetAll();
-        trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
-        template = templates.FirstOrDefault();
-        SectionComments = commentRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
-
-        if (FinalAppraisals.Any())
-            activityStatus = FinalAppraisals.FirstOrDefault().Status;
-
-        //IncompleteFeedbackForms = feedbackFormRepo.GetAllComplete().Where(f => f.UserId == user.UserId && f.Status == 0).ToList();
-
-        //Users.Clear();
-        //foreach (var form in IncompleteFeedbackForms)
-        //{
-        //    if (!Users.Contains(form.UserFeedback))
-        //        Users.Add(form.UserFeedback);
-        //}
-
+        
+        
         loading = false;
         StateHasChanged();
     }
@@ -651,6 +668,48 @@ else
     protected void Submit()
     {
         showModal2 = false;
+
+        foreach (var item in UserKpis)
+        {            
+            if (string.IsNullOrEmpty(item.CommentSelf))
+            {
+                toastService.ShowWarning($"Please provide a comment for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
+                return;
+            }
+            if (item.WeightedScoreSelf == 0)
+            {
+                toastService.ShowWarning($"Please provide a score for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
+                return;
+            }
+            if (item.WeightedScoreSelf > item.KeyPerformanceIndicatorActivities.Weight)
+            {
+                item.WeightedScoreSelf = 0;
+                toastService.ShowWarning($"Score for item ({item.KeyPerformanceIndicatorActivities.PlannedActivity}) can not exceed the weight of {item.KeyPerformanceIndicatorActivities.Weight}", "System Information");
+                return;
+            }
+        }
+
+        foreach (var item in FinalAppraisals)
+        {
+            if (string.IsNullOrEmpty(item.AnswerSelf) && item.Type < 5)
+            {
+                toastService.ShowWarning($"Please provide a comment for appraisal item ({item.Question})", "System Information");
+                return;
+            }
+            if (item.RatingSelf == 0  && item.Type < 6)
+            {
+                toastService.ShowWarning($"Please select a rating for appraisal item ({item.Question})", "System Information");
+                return;
+            }
+        }
+        foreach (var item in SectionComments)
+        {
+            if (string.IsNullOrEmpty(item.CommentSelf))
+            {
+                toastService.ShowWarning($"Please add comments to all required sections", "System Information");
+                return;
+            }
+        }
 
         foreach (var item in FinalAppraisals)
         {
@@ -699,10 +758,27 @@ else
 
         }
 
-        toastService.ShowWarning("Appraisal has been Submitted to Your Supervisor", "System Information");
+        toastService.ShowSuccess("Appraisal has been Submitted to Your Supervisor", "System Information");
         activityStatus = 2;
         StateHasChanged();
     }
+
+    protected void Save()
+    {
+        
+        finalAppraisalRepo.UpdateRange(FinalAppraisals);
+        
+        userKpiRepo.UpdateRange(UserKpis);
+        
+        commentRepo.UpdateRange(SectionComments);
+        
+        trainingRepo.UpdateRange(trainingAndDevelopments);
+        
+        toastService.ShowWarning("Appraisal has been saved, you can continue at a later time", "System Information");
+        
+        StateHasChanged();
+    }
+
 
     private void ShowSubmit()
     {
@@ -838,8 +914,11 @@ else
         {
             sectionATotal = sectionATotal + item.WeightedScoreSelf;
         }
-
-        sectionATotal = (sectionATotal * sectionAPercentage)/100;
+        if (sectionATotal > 0)
+        {
+            sectionATotal = (sectionATotal / 100) * sectionAPercentage;
+        }
+        
 
         foreach (var item in FinalAppraisals)
         {
