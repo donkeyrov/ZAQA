@@ -179,10 +179,11 @@
         }
         @if (expandSubNav && clickedMenu == 3)
         {
-                @if (userRoles.Contains("Sub1 reports"))
-            {
-                <NavLink class="nav-link nav-link sub-menu" href="">
-                    <span class="oi oi-minus" aria-hidden="true"></span> Sub1 reports
+                @if (userRoles.Contains("Appraisal Report"))
+                {
+                    string link = $"/kpiselfreport/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu" target="_blank" href=@link >
+                    <span class="oi oi-minus" aria-hidden="true"></span> Appraisal Report
                 </NavLink>
             }
             @if (userRoles.Contains("Sub2"))
@@ -369,6 +370,7 @@
 </div>
 
 @code {
+    int userId = 0;
     private bool collapseNavMenu = true;
     private bool expandSubNav = true;
     private bool expandSubMenu = true;
@@ -385,7 +387,7 @@
         try
         {
 
-            int userId = await sessionStorage.GetItemAsync<int>("userId");
+            userId = await sessionStorage.GetItemAsync<int>("userId");
 
             //get logged in users
 
