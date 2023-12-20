@@ -16,9 +16,7 @@ namespace ZAQA.SHARED
         public int KeyPerformanceIndicatorId { get; set; }
 
         public string Name { get; set; }
-
         public float Weight { get; set; }
-
         public int BranchId { get; set; }
         public int? DepartmentId { get; set; }
         public int? SectionId { get; set; }

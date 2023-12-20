@@ -64,7 +64,7 @@
                                     <label for="formula">Formula</label>
                                     <InputText @bind-Value="templateDetail.Formula" placeholder="Formula" id="formula" name="formula" class="form-control" />
                                 </div>
-                                <div class="space">
+                                @* <div class="space">
                                     <label for="weakness">Weakness</label>
                                     <InputText @bind-Value="templateDetail.Weakness" placeholder="Weakness" id="weakness" name="weakness" class="form-control" />
                                 </div>
@@ -83,7 +83,7 @@
                                 <div class="space">
                                     <label for="supervisorcomment">Supervisor Comment</label>
                                     <InputTextArea @bind-Value="templateDetail.SupervisorComment" placeholder="Supervisor Comment" id="supervisorcomment" name="supervisorcomment" class="form-control" />
-                                </div>
+                                </div> *@
                             </div>
                         </div>
                         <div class="modal-footer">
@@ -132,7 +132,7 @@
                                                     @tmpCategory.Name
                                                 </div>
                                                 <div class="superscript space-md">
-                                                    [Order No = @tmpCategory.OrderNo, Weight = @tmpCategory.Weight]
+                                                    [Seq No = @tmpCategory.OrderNo, Weight = @tmpCategory.Weight]
                                                 </div>
                                             </div>
                                         </h5>
@@ -154,7 +154,7 @@
                                             if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId && det.Question != "")
                                             {
                                                 <div style="font-size: large;">
-                                                    @det.Question <b>[Weight = @det.OrderNo ]</b>
+                                                    @det.Question <b>[Seq No = @det.OrderNo ]</b>
                                                     <div class="pull-right">
                                                         <button type="button" @onclick="()=>EditRecord(det.TemplateDetailId)" title="Edit this Detail" class="btn btn-warning btn-sm"><i class="fa fa-trash fa-2x" aria-hidden="true"></i> Edit</button>
                                                         <button type="button" @onclick="()=>ShowDelete(det.TemplateDetailId)" title="Delete this Detail" class="btn btn-danger btn-sm"><i class="fa fa-trash fa-2x" aria-hidden="true"></i> Delete</button>
@@ -304,7 +304,7 @@ else
         {
             //templateCategory.cate = null;
             templateDetail.CreatedDate = DateTime.Now;
-            templateDetail.CreatedBy = "USER";
+            templateDetail.CreatedBy = user.Username;
             
             Service.Add(templateDetail);
             toastService.ShowSuccess("Template Detail has been created", "System Information");

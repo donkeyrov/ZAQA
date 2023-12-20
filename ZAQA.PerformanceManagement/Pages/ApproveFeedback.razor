@@ -95,7 +95,15 @@
                     <tr>
                         <td class="text-center"><b>Senior Nominees</b></td>
                         <td class="text-center"><b>Peer Group</b></td>
-                        <td class="text-center"><b>Junior Nominees</b></td>
+                        @if (user.IsSupervisor)
+                        {
+                            <td class="text-center"><b>Junior Nominees</b></td>
+                        }
+                        else
+                        {
+                            <td class="text-center"><b>Peer Group</b></td>
+                        }
+                        
                     </tr>
                     <tr>
                         <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
@@ -130,9 +138,21 @@
                             </InputSelectNumber>
                         </td>
                         <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
-                            <ol>
-                                <li>Any Employee that one is supervising or lower in rank to employee</li>
-                            </ol>
+                            @if (user.IsSupervisor)
+                            {
+                                <ol>
+                                    <li>Any Employee that one is supervising or lower in rank to employee</li>
+                                </ol>
+                            }
+                            else
+                            {
+                                <ol style="padding-left: 5px; padding-right: 5px;">
+                                    <li>Co-workers doing similar work with employee, at the same location in the organization.</li>
+                                    <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
+                                    <li>Short term workers, such as secondment staff, temporary employees and interns</li>
+                                </ol>
+                            }
+                            
                             <InputSelectNumber @bind-Value="juniorNominee" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
                                 <option value="0"> -- select -- </option>
                                 @foreach (var item in Users)

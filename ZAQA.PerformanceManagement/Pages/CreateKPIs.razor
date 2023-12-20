@@ -239,7 +239,7 @@ else
             }
 
             positions = positionRepo.GetAllComplete().Where(p => p.ReportsToPosition == user.PositionId || p.PositionId == user.PositionId).ToList();
-            keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId).OrderBy(k=> k.Position.ShortDesc).ToList();
+            keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId && k.CreatedBy == user.Username).OrderBy(k=> k.Position.ShortDesc).ToList();
 
         }
 
@@ -293,7 +293,7 @@ else
         closeModal();
 
         //check total weight is less than 100
-        foreach (var kpi in keyPerformanceIndicators.Where(t => t.PositionId == positionId).ToList())
+        foreach (var kpi in keyPerformanceIndicators.Where(t => t.PositionId == positionId && t.CreatedBy == user.Username).ToList())
         {
             total += kpi.Weight;
         }
@@ -309,11 +309,33 @@ else
             return;
         }
 
+        //check for activities total not being more than objective total
+        if (kpiActivityRepo.GetAll()
+            .Where(k => k.KeyPerformanceIndicatorId == keyPerformanceIndicator.KeyPerformanceIndicatorId && k.UserId == user.UserId)
+            .Any())
+        {
+            float activityTotal = 0;
+            foreach (var act in kpiActivityRepo.GetAll()
+                .Where(k => k.KeyPerformanceIndicatorId == keyPerformanceIndicator.KeyPerformanceIndicatorId && k.UserId == user.UserId)
+                .ToList()
+                )
+            {
+                activityTotal = activityTotal + act.Weight;
+            }
+
+            if (keyPerformanceIndicator.Weight < activityTotal)
+            {
+                toastService.ShowWarning($"Objective weight {keyPerformanceIndicator.Weight} can not be less the existing activities weight {activityTotal}, can not edit objective.", "System Information");
+                UriHelper.NavigateTo(UriHelper.Uri, true);
+                return;
+            }
+        }
+
         //check settings for number of kpis
         if (settings != null)
         {
             //get number of kpis for position
-            int num = keyPerformanceIndicators.Where(t => t.PositionId == positionId).ToList().Count;
+            int num = keyPerformanceIndicators.Where(t => t.PositionId == positionId && t.CreatedBy == user.Username).ToList().Count;
 
             if (settings.MinKPIs > num || num > settings.MaxKPIs)
             {
@@ -329,7 +351,7 @@ else
             keyPerformanceIndicator.Department = null;
             keyPerformanceIndicator.Section = null;
             keyPerformanceIndicator.Position = null;
-            keyPerformanceIndicator.CreatedBy = "user";
+            keyPerformanceIndicator.CreatedBy = user.Username;
             keyPerformanceIndicator.DateCreated = DateTime.Now;
 
             if (Service.Add(keyPerformanceIndicator))
@@ -356,7 +378,7 @@ else
         }
 
         keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
-        keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId);
+        keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId && k.CreatedBy == user.Username);
 
     }
 
@@ -393,7 +415,7 @@ else
         if (Service.Remove(keyPerformanceIndicator))
         {
             keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
-            keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId);
+            keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId && k.CreatedBy == user.Username);
 
             toastService.ShowWarning("Objective has been Deleted", "System Information");
         }

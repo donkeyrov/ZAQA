@@ -668,7 +668,7 @@
 
             if (selectedUser != null)
             {
-                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == selectedUser.Position.ShortDesc).ToList();
+                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == selectedUser.Position.ShortDesc && k.CreatedBy == selectedUser.Username).ToList();
             }
             else
             {
@@ -686,7 +686,7 @@
 
         if (selectedUser != null)
         {
-            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == selectedUser.Position.ShortDesc).ToList();
+            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == selectedUser.Position.ShortDesc && k.CreatedBy == selectedUser.Username).ToList();
         }
         else
         {

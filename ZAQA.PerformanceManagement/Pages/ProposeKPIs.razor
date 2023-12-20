@@ -310,7 +310,7 @@
                 activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
 
             if (user.Position != null)
-                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc).ToList();
+                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc && k.CreatedBy == user.Username).ToList();
 
             Comments = commentRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "ProposeKPIs").OrderBy(c => c.EmployeeRead);
         }
@@ -352,6 +352,13 @@
         int kpiID = keyPerformanceIndicator.KeyPerformanceIndicatorId;
         float objectTotal = keyPerformanceIndicator.Weight;
         float total = 0;
+
+        //check for future date on activity
+        if (DateTime.Now >= keyPerformanceIndicatorActivity.PlannedDeliveryDate)
+        {
+            toastService.ShowWarning($"Planned delivery date has to be a future date, please review the activity planned delivery date.", "System Information");
+            return;
+        }
 
         //check total weight is less than 100
         foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpiID && t.KeyPerformanceIndicatorActivitiesId != keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId).ToList())

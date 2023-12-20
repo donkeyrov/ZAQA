@@ -48,8 +48,10 @@
                                 
                                 <div class="space-md">
                                     <label for="appliesto">Applies To</label>
-                                <InputText @bind-Value="appraisalPeriod.AppliesTo" placeholder="Applies To" id="appliesto" name="appliesto" class="form-control" />
-
+                                    @* <InputText @bind-Value="appraisalPeriod.AppliesTo" placeholder="Applies To" id="appliesto" name="appliesto" class="form-control" /> *@
+                                    <SfMultiSelect TItem="ZAQA.SHARED.User" TValue="string[]" Placeholder="Selected Employees" Mode="VisualMode.CheckBox" DataSource="@users" class="form-control">
+                                        <MultiSelectFieldSettings Value="UserId" Text="Username"></MultiSelectFieldSettings>
+                                    </SfMultiSelect>
                                 </div>
 
                             </div>
@@ -112,6 +114,7 @@ else
 
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private List<ZAQA.SHARED.User> users = new List<SHARED.User>();
     private IEnumerable<ZAQA.SHARED.AppraisalPeriod> appraisalPeriods = new List<ZAQA.SHARED.AppraisalPeriod>();
 
     private bool showModal = false;
@@ -126,6 +129,7 @@ else
     private string email;
     private string firstname;
     private string lastname;
+    private string[] tValues;
     bool loading = false;
 
     protected override async void OnInitialized()
@@ -134,6 +138,7 @@ else
         StateHasChanged();
 
         appraisalPeriods = Service.GetAll();
+        users = userRepo.GetAll().ToList();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
