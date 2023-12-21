@@ -130,23 +130,18 @@ else
                     }
                 </ol>
             }
-            @* else if (feedbackUsers.Count == 0 && appraisee.UserId > 0)
-        {
-        <div class="text-center">
-        <h3>
-        Feedback Nominees Not Submitted!!
-        </h3>
-        <p>Process can not continue until 360 feedback nominees are submitted and approved..</p>
-        </div>
-
-        <br />
-        <hr />
-        <br />
-        } *@
+            
             else
             {
                 @if (templates.Any())
                 {
+                    @if (appraisee != null)
+                    {
+                        <div class="text-center">
+                            <h2>@appraisee.Firstname @appraisee.Surname</h2>
+                            <h4>@appraisee.Position.ShortDesc</h4>
+                        </div>
+                    }
                     <div class="accordion" id="accordionTemplpate">
                         @foreach (var template in templates)
                         {
@@ -747,7 +742,7 @@ else
     {
         showModal2 = false;
 
-        foreach (var item in UserKpis)
+        foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             if (string.IsNullOrEmpty(item.CommentSupervisor))
             {
@@ -767,7 +762,7 @@ else
             }
         }
 
-        foreach (var item in FinalAppraisals)
+        foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             if (string.IsNullOrEmpty(item.AnswerSupervisor) && item.Type < 5)
             {
@@ -781,7 +776,7 @@ else
             }
         }
 
-        foreach (var item in SectionComments)
+        foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             if (string.IsNullOrEmpty(item.CommentSupervisor))
             {
@@ -790,27 +785,27 @@ else
             }
         }
 
-        foreach (var item in FinalAppraisals)
+        foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 5;
 
         }
         finalAppraisalRepo.UpdateRange(FinalAppraisals);
 
-        foreach (var item in UserKpis)
+        foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 5;
 
         }
         userKpiRepo.UpdateRange(UserKpis);
 
-        foreach (var item in SectionComments)
+        foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 5;
         }
         commentRepo.UpdateRange(SectionComments);
 
-        foreach (var item in trainingAndDevelopments)
+        foreach (var item in trainingAndDevelopments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 5;
         }
@@ -834,6 +829,14 @@ else
         }
 
         toastService.ShowWarning("Appraisal has been Completed", "System Information");
+        UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 4).ToList();
+
+        Users = new List<SHARED.User>();
+        foreach (var item in UserKpis)
+        {
+            if (!Users.Contains(item.User))
+                Users.Add(item.User);
+        }
         activityStatus = 3;
         StateHasChanged();
     }

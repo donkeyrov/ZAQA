@@ -130,23 +130,17 @@ else
                     }
                 </ol>
             }
-            @* else if (feedbackUsers.Count == 0 && appraisee.UserId > 0)
-        {
-        <div class="text-center">
-        <h3>
-        Feedback Nominees Not Submitted!!
-        </h3>
-        <p>Process can not continue until 360 feedback nominees are submitted and approved..</p>
-        </div>
-
-        <br />
-        <hr />
-        <br />
-        } *@
             else
             {
                 @if (templates.Any())
                 {
+                    @if (appraisee != null)
+                    {
+                        <div class="text-center">
+                            <h2>@appraisee.Firstname @appraisee.Surname</h2>
+                            <h4>@appraisee.Position.ShortDesc</h4>
+                        </div>
+                    }
                     <div class="accordion" id="accordionTemplpate">
                         @foreach (var template in templates)
                         {
@@ -540,8 +534,16 @@ else
                         }
                         else if (activityStatus == 3)
                         {
-                            <h3>Appraisal Completed By Supervisor!!</h3>
+                            <h3>Appraisal Completed by Supervisor, sent for Confirmation!!</h3>
+                        }
+                        else if (activityStatus == 6)
+                        {
+                            <h3>Appraisal Confirmed By Appraisee!!</h3><br/>
                             <button type="button" @onclick="() => ShowSubmit()" class="btn btn-lg btn-success">Submit to CEO</button>
+                        }
+                        else if (activityStatus == 7)
+                        {
+                            <h3>Appraisal has been disputed!!</h3>
                         }
                         else if (activityStatus == 4)
                         {
@@ -598,7 +600,7 @@ else
     private IEnumerable<ZAQA.SHARED.Rating> ratings { get; set; } = new List<ZAQA.SHARED.Rating>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.SectionComments> SectionComments { get; set; } = new List<ZAQA.SHARED.SectionComments>();
-
+    private ZAQA.SHARED.Comment comment = new SHARED.Comment();
     private ZAQA.SHARED.Template template = new SHARED.Template();
     private ZAQA.SHARED.TemplateDetail templateDetail = new SHARED.TemplateDetail();
     private ZAQA.SHARED.TemplateCategory templateCategory = new SHARED.TemplateCategory();
@@ -635,6 +637,7 @@ else
     private string firstname;
     private string lastname;
     bool loading = false;
+    bool sendBack = false;
     private float sectionATotalSef = 0;
     private float sectionBTotalSelf = 0;
     private float sectionCTotalSelf = 0;
@@ -746,8 +749,8 @@ else
     protected void Submit()
     {
         showModal2 = false;
-
-        foreach (var item in UserKpis)
+        
+        foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             if (string.IsNullOrEmpty(item.CommentSupervisor))
             {
@@ -767,7 +770,7 @@ else
             }
         }
 
-        foreach (var item in FinalAppraisals)
+        foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             if (string.IsNullOrEmpty(item.AnswerSupervisor) && item.Type < 5)
             {
@@ -781,7 +784,7 @@ else
             }
         }
 
-        foreach (var item in SectionComments)
+        foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             if (string.IsNullOrEmpty(item.CommentSupervisor))
             {
@@ -790,27 +793,27 @@ else
             }
         }
 
-        foreach (var item in FinalAppraisals)
+        foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 4;
             
         }
         finalAppraisalRepo.UpdateRange(FinalAppraisals);
 
-        foreach (var item in UserKpis)
+        foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 4;
             
         }
         userKpiRepo.UpdateRange(UserKpis);
 
-        foreach (var item in SectionComments)
+        foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 4;
         }
         commentRepo.UpdateRange(SectionComments);
 
-        foreach (var item in trainingAndDevelopments)
+        foreach (var item in trainingAndDevelopments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 4;
         }
@@ -832,8 +835,9 @@ else
         {
 
         }
-
+        
         toastService.ShowWarning("Appraisal has been Completed", "System Information");
+        
         activityStatus = 3;
         StateHasChanged();
     }
@@ -943,7 +947,7 @@ else
 
         var user = userRepo.GetAllComplete().Where(u => u.UserId == id).FirstOrDefault();
         appraisee = user;
-
+        
         FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
         KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAllComplete().Where(a => a.UserId == user.UserId).ToList();
 

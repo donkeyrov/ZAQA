@@ -119,6 +119,12 @@
                             <span class="oi oi-minus"></span> HR Basket
                         </NavLink>
                     }
+                    @if (userRoles.Contains("Disputed Appraisals"))
+                    {
+                        <NavLink class="nav-link sub-menu" href="/disputed" @onclick="() => { clickedMenu = 37; }">
+                            <span class="oi oi-minus"></span> Disputed Appraisals
+                        </NavLink>
+                    }
                     @if (userRoles.Contains("CEO Basket"))
                     {
                         <NavLink class="nav-link sub-menu" href="/ceobasket" @onclick="() => { clickedMenu = 17; }">

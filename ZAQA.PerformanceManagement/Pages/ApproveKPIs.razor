@@ -131,6 +131,13 @@
         </div>
     }
 
+    @if (selectedUser != null)
+    {
+        <div class="text-center">
+            <h2>@selectedUser.Firstname @selectedUser.Surname</h2>
+            <h4>@selectedUser.Position.ShortDesc</h4>
+        </div>
+    }
 
     @if (keyPerformanceIndicators.Any())
     {
@@ -242,7 +249,7 @@
 
     private ZAQA.SHARED.Comment comment = new SHARED.Comment();
     private ZAQA.SHARED.User user = new SHARED.User();
-    private ZAQA.SHARED.User selectedUser = new SHARED.User();
+    private ZAQA.SHARED.User selectedUser = null;
     private ZAQA.SHARED.Settings settings = new SHARED.Settings();
     private ZAQA.SHARED.Template template = new SHARED.Template();
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
@@ -646,7 +653,7 @@
         }
 
         selectedUserId = 0;
-        selectedUser = new SHARED.User();
+        selectedUser = null;
         keyPerformanceIndicators = new List<KeyPerformanceIndicator>();
         keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
         KeyPerformanceIndicatorActivities = Service.GetAllComplete()

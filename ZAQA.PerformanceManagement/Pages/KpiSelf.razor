@@ -20,6 +20,7 @@
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inject TrainingAndDevelopmentRepository trainingRepo;
 @inject FeedbackFormRepository feedbackFormRepo;
+@inject CommentRepository commentsRepo;
 @inject FileUpload fileUpload;
 @inherits OwningComponentBase<TemplateDetailRepository>
 
@@ -77,6 +78,58 @@ else
                 </div>
             </div>
         </div>
+    }
+
+    @if (Comments.Any())
+    {
+        <h3>Supervisor Comments</h3>
+        <hr/>
+        int count = 0;
+        <div>
+            @foreach (var comment in Comments)
+            {
+                count++;
+                if (comment.EmployeeRead == false)
+                {
+                    <div class="row">
+                        <div class="col-lg-1 col-md-1">
+                            @count -
+                        </div>
+                        <div class="col-lg-11 col-md-11">
+                            <div class="row">
+                                <div class="col-lg-12 col-md-12">
+                                    <h5>@comment.Commet</h5>
+                                </div>
+                                <div class="col-lg-12 col-md-12 superscript">
+                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-lg-1 col-md-1">
+                            @count -
+                        </div>
+                        <div class="col-lg-11 col-md-11">
+                            <div class="row">
+                                <div class="col-lg-12 col-md-12">
+                                    @comment.Commet
+                                </div>
+                                <div class="col-lg-12 col-md-12 superscript">
+                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+        <br/>
+        <hr/>
+        <br/>
     }
 
     @if (Users.Any())
@@ -518,7 +571,7 @@ else
     private IEnumerable<ZAQA.SHARED.TemplateDetail> templateDetails { get; set; } = new List<ZAQA.SHARED.TemplateDetail>();
     private IEnumerable<ZAQA.SHARED.TemplateCategory> templateCategories { get; set; } = new List<ZAQA.SHARED.TemplateCategory>();
     private IEnumerable<ZAQA.SHARED.FeedbackForm> IncompleteFeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
-
+    private IEnumerable<ZAQA.SHARED.Comment> Comments { get; set; } = new List<ZAQA.SHARED.Comment>();
     private List<ZAQA.SHARED.User> Users { get; set; } = new List<ZAQA.SHARED.User>();
 
 
@@ -592,6 +645,7 @@ else
             trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
             template = templates.FirstOrDefault();
             SectionComments = commentRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+            Comments = commentsRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "SelfKPI").OrderBy(c => c.EmployeeRead);
 
             if (FinalAppraisals.Any())
                 activityStatus = FinalAppraisals.FirstOrDefault().Status;
