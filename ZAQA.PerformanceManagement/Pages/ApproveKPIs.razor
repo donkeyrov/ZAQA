@@ -429,7 +429,7 @@
         int kpiID = keyPerformanceIndicator.KeyPerformanceIndicatorId;
         float total = 0;
 
-    //check total weight is less than 100
+        //check total weight is less than 100
         foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpiID && t.KeyPerformanceIndicatorActivitiesId != keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId).ToList())
         {
             if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId != kpiActivity.KeyPerformanceIndicatorActivitiesId)
