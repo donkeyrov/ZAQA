@@ -178,7 +178,7 @@ else
                     <br>
                     @if (Comments.Any())
                     {
-                        <h3>Supervisor Comments</h3>
+                        <h3>Dispute Reason</h3>
                         <hr/>
                         int count = 0;
                         <div>
@@ -457,7 +457,6 @@ else
                                                                 <th class="col-md-1 text-center">S/N</th>
                                                                 <th class="col-md-4"></th>
                                                                 <th>FORMULA</th>
-                                                                <th class="col-md-2 text-center">SUPERVISEE SCORES</th>
                                                                 <th class="col-md-2 text-center">SUPERVISOR SCORES</th>
                                                             </tr>
 
@@ -472,9 +471,6 @@ else
                                                                         </td>
                                                                         <td>
                                                                             @det.SubQuestion
-                                                                        </td>
-                                                                        <td class=" text-center">
-                                                                            @det.RatingSelf
                                                                         </td>
                                                                         <td class="col-md-2 text-center">
                                                                             @if (det.OrderNo == 1)
@@ -525,7 +521,6 @@ else
                                                             }
                                                             <tr>
                                                                 <th colspan="3"><b>OVERALL TOTAL</b></th>
-                                                                <th class="col-md-2 text-center">@(sectionATotalSef + sectionBTotalSelf + sectionCTotalSelf + sectionDTotalSelf)</th>
                                                                 <th class="col-md-2 text-center">@(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal)</th>
                                                             </tr>
                                                         </table>
@@ -585,13 +580,13 @@ else
                                                             if (comment.CategoryId == tmpCategory.TemplateCategoryId)
                                                             {
                                                                 <div style="border: 1px solid #000000; padding: 10px 10px;">
-                                                                    <label for="commentself"><b>Overall Comments By Employee: -</b></label>
+                                                                    <label for="commentself"><b>Overall Comments By Employee: -</b>@appraisee.Firstname @appraisee.Surname </label>
                                                                     <EditForm Model="comment" OnValidSubmit="@Process">
                                                                         <InputTextArea @bind-Value="comment.CommentSelf" disabled id="commentself" name="commentself" class="form-control" />
                                                                     </EditForm>
                                                                 </div>
                                                                 <div style="border: 1px solid #000000; padding: 10px 10px;">
-                                                                    <label for="commentself"><b>Overall Comments By Supervisor: -</b></label>
+                                                                    <label for="commentself"><b>Overall Comments By Supervisor: -</b> @supervisor.Firstname @supervisor.Surname</label>
                                                                     <EditForm Model="comment" OnValidSubmit="@Process">
                                                                         <InputTextArea @bind-Value="comment.CommentSupervisor" disabled id="commentself" name="commentself" class="form-control" />
                                                                     </EditForm>
@@ -618,10 +613,10 @@ else
                         @if (activityStatus == 7)
                         {
                             <div class="row">
-                                <div class="col-lg-10 col-md-10">
+                                <div class="col-lg-8 col-md-8">
                                     <button class="btn btn-success btn-lg" @onclick="() => { sendBack = true;status=2;}"><span class="oi oi-play-circle" aria-hidden="true"></span> Send Back To Supervisor</button>
                                 </div>
-                                <div class="col-lg-2 col-md-2">
+                                <div class="col-lg-4 col-md-4">
                                     <button class="btn btn-warning btn-lg" @onclick="() => { sendBack = true;status=1;}"><span class="oi oi-play-circle" aria-hidden="true"></span> Send Back To Appraisee</button>
                                 </div>
                             </div>
@@ -629,14 +624,6 @@ else
                         }
 
                     </div>
-                    @* <div style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
-                        @if (activityStatus == 7)
-                        {
-                            <button type="button" @onclick="() => ShowSubmit(2)" class="btn btn-lg btn-success">Send Back To Supervisor</button>
-                            <button type="button" @onclick="() => ShowSubmit(1)" class="btn btn-lg btn-danger">Send Back To Appraisee</button>  
-                        }
-
-                    </div> *@
                 }
                 else
                 {
@@ -665,6 +652,7 @@ else
     private ZAQA.SHARED.KeyPerformanceIndicatorActivities keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
     private ZAQA.SHARED.User user = new SHARED.User();
     private ZAQA.SHARED.User appraisee = new SHARED.User();
+    private ZAQA.SHARED.User supervisor = new SHARED.User();
     private ZAQA.SHARED.Settings settings = new SHARED.Settings();
     private ZAQA.SHARED.TrainingAndDevelopment trainingAndDevelopment = new SHARED.TrainingAndDevelopment();
     private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicator> keyPerformanceIndicators { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicator>();
@@ -972,7 +960,7 @@ else
             if (!Users.Contains(item.User))
                 Users.Add(item.User);
         }
-        activityStatus = 3;
+        activityStatus = status;
         StateHasChanged();
     }
 
@@ -1082,6 +1070,7 @@ else
 
         var user = userRepo.GetAllComplete().Where(u => u.UserId == id).FirstOrDefault();
         appraisee = user;
+        supervisor = userRepo.GetAllComplete().Where(u => u.UserId == user.SupervisorId).FirstOrDefault();
 
         FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
         KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAllComplete().Where(a => a.UserId == user.UserId).ToList();

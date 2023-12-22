@@ -429,8 +429,7 @@ else
                                             <tr>
                                                 <th class="col-md-1 text-center">S/N</th>
                                                 <th class="col-md-4"></th>
-                                                <th>FORMULA</th>
-                                                <th class="col-md-2 text-center">SUPERVISEE SCORES</th>
+                                                <th>FORMULA</th>                                                
                                                 <th class="col-md-2 text-center">AGREED SCORES</th>
                                             </tr>
                                             
@@ -445,9 +444,6 @@ else
                                                         </td>
                                                         <td>
                                                             @det.SubQuestion
-                                                        </td>
-                                                        <td class="text-center">
-                                                            @det.RatingSelf
                                                         </td>
                                                         <td class="col-md-2 text-center">
                                                             @if (det.OrderNo == 1)
@@ -487,9 +483,8 @@ else
                                                 }
                                             }
                                             <tr>
-                                                                <th colspan="3" ><b>OVERALL TOTAL</b></th>
-                                                                <th class="col-md-2 text-center">@(sectionATotalSef + sectionBTotalSelf + sectionCTotalSelf + sectionDTotalSelf )</th>
-                                                                <th class="col-md-2 text-center">@sectionTotal</th>
+                                                <th colspan="3" ><b>OVERALL TOTAL</b></th>
+                                                <th class="col-md-2 text-center">@sectionTotal</th>
                                             </tr>
                                         </table>
                                     }
@@ -836,7 +831,7 @@ else
             // {               
             //     item.Status = 2;
             //     item.SupervisorId = int.Parse(user.SupervisorId.ToString());
-            // }
+            // }!
 
         }
         finalAppraisalRepo.UpdateRange(FinalAppraisals);
