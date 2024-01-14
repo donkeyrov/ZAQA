@@ -82,12 +82,6 @@
                                 <span class="oi oi-ellipses"></span> Approve Nominations
                             </NavLink>
                         }
-                    @* @if (userRoles.Contains("Director Nominations"))
-                    {
-                        <NavLink class="nav-link nav-link sub-menu2" href="/approvefeedbackdirector">
-                            <span class="oi oi-ellipses"></span>Director Nominations
-                        </NavLink>
-                    } *@
                         @if (userRoles.Contains("Feedback Form"))
                         {
                             <NavLink class="nav-link nav-link sub-menu2" href="/feedbackform">
@@ -183,26 +177,125 @@
             </div>
         }
     <div class="nav-item px-2">
-            @if (userRoles.Contains("Reports"))
+        @if (userRoles.Contains("Reports"))
         {
-                <NavLink class="nav-link nav-link bold" @onclick="() => { clickedMenu = 3; }">
+            <NavLink class="nav-link nav-link bold" @onclick="() => { clickedMenu = 3; }">
                 <span class="oi oi-list-rich" aria-hidden="true"></span> Reports
             </NavLink>
         }
         @if (expandSubNav && clickedMenu == 3)
         {
-                @if (userRoles.Contains("Appraisal Report"))
-                {
-                    string link = $"/kpiselfreport/{@userId}";
-                    <NavLink class="nav-link nav-link sub-menu" target="_blank" href=@link >
+            @if (userRoles.Contains("Appraisal Report"))
+            {
+                string link = $"/kpiselfreport/{@userId}";
+                <NavLink class="nav-link nav-link sub-menu" target="_blank" href=@link >
                     <span class="oi oi-minus" aria-hidden="true"></span> Appraisal Report
                 </NavLink>
             }
             @if (userRoles.Contains("Sub2"))
             {
-                <NavLink class="nav-link nav-link sub-menu" href="">
+                    <NavLink class="nav-link nav-link sub-menu" target="_blank" href="">
                     <span class="oi oi-minus" aria-hidden="true"></span> Sub2
                 </NavLink>
+            }
+            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 80; }">
+                <span class="oi oi-minus"></span> Performance Ind. Reports
+            </NavLink>
+            @if (expandSubMenu && clickedSubMenu == 80)
+            {
+                @if (userRoles.Contains("Nominations"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
+                        <span class="oi oi-ellipses"></span> Nominations
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Approve Nominations"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
+                        <span class="oi oi-ellipses"></span> Approve Nominations
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Feedback Form"))
+                {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                        <span class="oi oi-ellipses"></span> Feedback Form
+                    </NavLink>
+                }
+            }
+
+            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 90; }">
+                <span class="oi oi-minus"></span> Performance Mgt Reports
+            </NavLink>
+            @if (expandSubMenu && clickedSubMenu == 90)
+            {
+                @if (userRoles.Contains("Nominations"))
+                {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
+                        <span class="oi oi-ellipses"></span> Nominations
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Approve Nominations"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
+                        <span class="oi oi-ellipses"></span> Approve Nominations
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Feedback Form"))
+                {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                        <span class="oi oi-ellipses"></span> Feedback Form
+                    </NavLink>
+                }
+            }
+
+            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 100; }">
+                <span class="oi oi-minus"></span> User Mgt Reports
+            </NavLink>
+            @if (expandSubMenu && clickedSubMenu == 100)
+                {
+                    @if (userRoles.Contains("Nominations"))
+                    {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
+                            <span class="oi oi-ellipses"></span> Nominations
+                        </NavLink>
+                    }
+                    @if (userRoles.Contains("Approve Nominations"))
+                    {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
+                            <span class="oi oi-ellipses"></span> Approve Nominations
+                        </NavLink>
+                    }
+                    @if (userRoles.Contains("Feedback Form"))
+                    {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                            <span class="oi oi-ellipses"></span> Feedback Form
+                        </NavLink>
+                    }
+                }
+
+            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 110; }">
+                <span class="oi oi-minus"></span> General Reports
+            </NavLink>
+            @if (expandSubMenu && clickedSubMenu == 110)
+            {
+                @if (userRoles.Contains("Nominations"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
+                        <span class="oi oi-ellipses"></span> Nominations
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Approve Nominations"))
+                {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
+                        <span class="oi oi-ellipses"></span> Approve Nominations
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Feedback Form"))
+                {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                        <span class="oi oi-ellipses"></span> Feedback Form
+                    </NavLink>
+                }
             }
         }
     </div>
