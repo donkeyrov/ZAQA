@@ -75,9 +75,7 @@
             </div>
         </div>
     }
-
-
-
+    
     <div class="col-lg-12 control-section">
         <div class="content-wrapper">
             <div class="row">
@@ -110,7 +108,7 @@
     </div>
 </div>
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetRecord(branch))">
+        OnClickCallback="@(()=> DeletetRecord(branch))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 

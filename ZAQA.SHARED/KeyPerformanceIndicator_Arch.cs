@@ -13,15 +13,8 @@ namespace ZAQA.SHARED
         public int KeyPerformanceIndicatorId { get; set; }
 
         public string Name { get; set; }
-
-        public string Description { get; set; }
-
+        
         public float Weight { get; set; }
-
-        public int KeyPerformanceAreaId { get; set; }
-
-        public bool IsGeneric { get; set; }
-
         public int BranchId { get; set; }
 
         public int? DepartmentId { get; set; }

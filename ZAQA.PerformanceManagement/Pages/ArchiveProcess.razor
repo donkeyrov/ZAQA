@@ -7,8 +7,6 @@
 @inject AppraisalPeriod_ArchRepository appraisal_ArchRepo
 @inject FeedbackRequestRepository feedbackRepo
 @inject FeedbackRequest_ArchRepository feedback_ArchRepo
-@inject KeyPerformanceAreaRepository kpiAreaRepo
-@inject KeyPerformanceArea_ArchRepository kpiArea_ArchRepo
 @inject KeyPerformanceIndicatorActivitiesRepository kpiActivitesRepo;
 @inject KeyPerformanceIndicatorActivities_ArchRepository kpiActivites_ArchRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
@@ -21,7 +19,7 @@
 
 <h3>Archive Process</h3>
 <div>
-    <p>Archiving process wil lcomplete clear all the appraisals done so far and reset the system for clean start</p>
+    <p>Archiving process will complete clear all the appraisals done so far and reset the system for clean start</p>
 </div>
 
 @if (loading)
@@ -53,17 +51,6 @@
     {
         loading = true;
         StateHasChanged();
-
-        int userId = await sessionStorage.GetItemAsync<int>("userId");
-        user = userRepo.Get(userId);
-
-        if (userId == 0)
-        {
-            UriHelper.NavigateTo("/");
-        }
-
-        loggedInUser = 10;
-
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

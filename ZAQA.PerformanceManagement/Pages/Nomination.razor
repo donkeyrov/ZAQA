@@ -65,7 +65,15 @@
             <tr>
                 <td class="text-center"><b>Senior Nominees</b></td>
                 <td class="text-center"><b>Peer Group</b></td>
+                @if (user.IsSupervisor)
+                {
                 <td class="text-center"><b>Junior Nominees</b></td>
+                }
+                else
+                {
+                <td class="text-center"><b>Peer Nominees</b></td>
+                }
+                
             </tr>
             <tr>
                 <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
@@ -92,26 +100,10 @@
                             <li>Co-workers doing similar work with employee, at the same location in the organization.</li>
                             <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
                             <li>Short term workers, such as secondment staff, temporary employees and interns</li>
-                            <li>
-                                <select @onchange="(ChangeEventArgs e) => Select(e, 2)" placeholder="Peer Nominee" id="peer" name="peer" style="z-index: 1;" class="form-control">
-                                    <option value="0"> -- select -- </option>
-                                    @foreach (var item in Users)
-                                    {
-                                        <option value="@item.UserId">@item.Firstname @item.Surname</option>
-                                        <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
-                                    }
-                                </select>
-                            </li>
+                            
                         </ol>
 
-                    </div>
-                </td>
-                <td class="col-md-4">
-                    <div style="padding-left: 5px; padding-right: 5px;">
-                        <ol>
-                            <li>Any Employee that one is supervising or lower in rank to employee</li>
-                        </ol>
-                        <select @onchange="(ChangeEventArgs e) => Select(e, 3)" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
+                        <select @onchange="(ChangeEventArgs e) => Select(e, 2)" placeholder="Peer Nominee" id="peer" name="peer" style="z-index: 1;" class="form-control">
                             <option value="0"> -- select -- </option>
                             @foreach (var item in Users)
                             {
@@ -119,9 +111,52 @@
                                 <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
                             }
                         </select>
+                        <br/>
                     </div>
-
                 </td>
+                @if (user.IsSupervisor)
+                {
+                    <td class="col-md-4">
+                        <div style="padding-left: 5px; padding-right: 5px;">
+                            <ol>
+                                <li>Any Employee that one is supervising or lower in rank to employee</li>
+                            </ol>
+                            <select @onchange="(ChangeEventArgs e) => Select(e, 3)" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
+                                <option value="0"> -- select -- </option>
+                                @foreach (var item in Users)
+                                {
+                                    <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
+                                }
+                            </select>
+                        </div>
+
+                    </td>
+                }
+                else
+                {
+                    <td class="col-md-4">
+                        <div style="padding-left: 10px; padding-right: 5px;">
+                            <ol>
+                                <li>Co-workers doing similar work with employee, at the same location in the organization.</li>
+                                <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
+                                <li>Short term workers, such as secondment staff, temporary employees and interns</li>
+                            
+                            </ol>
+
+                            <select @onchange="(ChangeEventArgs e) => Select(e, 3)" placeholder="Peer Nominee" id="peer" name="peer" style="z-index: 1;" class="form-control">
+                                <option value="0"> -- select -- </option>
+                                @foreach (var item in Users)
+                                {
+                                    <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
+                                }
+                            </select>
+                            <br/>
+                        </div>
+                    </td>   
+                }
+                
             </tr>
         </table>
         <div style="margin-bottom: 20px;">
@@ -145,7 +180,7 @@
     
 </div>
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> Process())">
+        OnClickCallback="@(()=> Process())" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -220,9 +255,10 @@
             return;
         }
         
-        Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList(); 
+        Users = userRepo.GetAllComplete().Where(u => u.UserId != userId && u.UserId != user.SupervisorId).ToList(); 
 
-        supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
+       // supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
+        supervisor = userRepo.Get(int.Parse(user.SupervisorId.ToString()));
         //get feedback nominations
         feedbackRequest = Service.GetAll().Where(u => u.UserId == user.UserId).FirstOrDefault();
 
@@ -237,13 +273,21 @@
     {
         //check for open appraisal period
         appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+        //appraisalPeriod = appraisalPeriodRepo.GetAll().FirstOrDefault();
 
         if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
         {
             toastService.ShowWarning("Warning! Can Not Proceed with Nominations, No Appraisal Period is Open", "System Information");
             return;
         }
-        //get apprisal
+
+        if (seniorNominee == juniorNominee || seniorNominee == peerNominee)
+        {
+            toastService.ShowWarning("Warning! You can not select a nominee more than once", "System Information");
+            return;
+        }
+
+        //get appraisal
         appraisal = appraisalRepo.GetAll().Where(u => u.UserId == user.UserId).FirstOrDefault();
         if (appraisal == null)
         {

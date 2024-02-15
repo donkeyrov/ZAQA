@@ -7,7 +7,6 @@
 @inject DepartmentRepository deptRepo
 @inject SectionRepository sectionRepo;
 @inject PositionRepository positionRepo;
-@inject KeyPerformanceAreaRepository kpiAreaRepo;
 @inject SettingsRepository settingsRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject UserKpiRepository userKpiRepo;
@@ -19,19 +18,20 @@
 @inject TemplateCategoryRepository templateCategoryRepo;
 @inject TemplateDetailRepository templateDetailsRepo;
 @inject AppraisalPeriodRepository appraisalPeriodRepo;
+@inject CommentRepository sendCommentRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
-@inject NavigationManager UriHelper
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
 <h3>Approve Planned Activities</h3>
+<h4 class="superscript">Approve activities for employees that report to you</h4>
 <div class="new-border3 blue-top">
 
     <div class="">
         <p>only employees who report to you and have submitted their planned activities will be listed</p>
         <div class="space">
-            <label for="user">Employee</label>
+            <label for="user">Select Employee</label>
             <select @onchange="ChangeUser" placeholder="select user" id="user" name="user" class="form-control">
-                <option value="0"> -- select -- </option>
+                <option value="0" selected> -- select -- </option>
                 @foreach (var item in users)
                 {
                     <option value="@item.UserId">@item.ManNumber = @item.Firstname @item.Surname</option>
@@ -101,12 +101,51 @@
             </div>
         </div>
     }
+    
+    @if (sendBack)
+    {
+        <div class="modal modal2" tabindex="-1" style="display:block;">
+            <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add Send Back Comment</h5>
+                    </div>
+                    <EditForm Model="comment" OnValidSubmit="@SendBack">
+                        <div class="modal-body modal-body2">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary />
+                            <div>
+                                <div class="space">
+                                    <label for="Activity">Send Back Comment</label>
+                                    <InputTextArea @bind-Value="comment.Commet" placeholder="send back comment" id="comment" name="comment" class="form-control" required />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="() => { sendBack = false;}">Close</button>
+                            <button type="submit" class="btn btn-primary">Send Back</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (selectedUser != null)
+    {
+        <div class="text-center">
+            <h2>@selectedUser.Firstname @selectedUser.Surname</h2>
+            <h4>@selectedUser.Position.ShortDesc</h4>
+        </div>
+    }
 
     @if (keyPerformanceIndicators.Any())
     {
+        int count = 0;
         <div class="accordion" id="accordionTemplpate">
             @foreach (var kpi in keyPerformanceIndicators)
             {
+                count++;
                 string id = $"#collapse{@kpi.KeyPerformanceIndicatorId}";
                 string id2 = $"collapse{@kpi.KeyPerformanceIndicatorId}";
                 string id3 = $"headingOne{@kpi.KeyPerformanceIndicatorId}";
@@ -116,11 +155,9 @@
                         <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
                             <div style="display: flex; flex-direction: column; padding-left: 20px;">
                                 <div>
-                                    <h3>@kpi.Name | Weight: @kpi.Weight</h3>
+                                    <h3>@count - @kpi.Name | Weight: @kpi.Weight</h3>
                                 </div>
-                                <div class="superscript space-md">
-                                    @kpi.Description
-                                </div>
+                                
                             </div>
                         </button>
                     </h2>
@@ -159,11 +196,11 @@
                                                         {
                                                             <button type="button" @onclick="() => Edit(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" title="Edit" class="btn btn-sm btn-info"><span class="oi oi-pencil" aria-hidden="true"></span></button>
                                                         
-                                                            <button type="button" @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" titale="Delete" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
+                                                            @* <button type="button" @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" title="Delete" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button> *@
                                                         }
                                                         else
                                                         {
-                                                            <button type="button" disabled @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
+                                                            @* <button type="button" disabled @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button> *@
                                                         }
 
                                                     </td>
@@ -185,7 +222,15 @@
         <div class="space-lg" style="margin-bottom: 10px;">
             @if (activityStatus == 1)
             {
-                <button class="btn btn-success btn-lg" @onclick="Submit"><span class="oi oi-play-circle" aria-hidden="true"></span> Approve</button>
+                <div class="row">
+                    <div class="col-lg-10 col-md-10">
+                        <button class="btn btn-success btn-lg" @onclick="Submit"><span class="oi oi-play-circle" aria-hidden="true"></span> Approve</button>
+                    </div>
+                    <div class="col-lg-2 col-md-2">
+                        <button class="btn btn-warning btn-lg" @onclick="() => { sendBack = true;}"><span class="oi oi-play-circle" aria-hidden="true"></span> Send Back</button>
+                    </div>
+                </div>
+                
             }
 
         </div>
@@ -194,7 +239,7 @@
 </div>
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetActivity(kpiId))">
+        OnClickCallback="@(()=> DeletetActivity(kpiId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -202,8 +247,9 @@
     private ZAQA.SHARED.KeyPerformanceIndicator keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
     private ZAQA.SHARED.KeyPerformanceIndicatorActivities keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
 
+    private ZAQA.SHARED.Comment comment = new SHARED.Comment();
     private ZAQA.SHARED.User user = new SHARED.User();
-    private ZAQA.SHARED.User selectedUser = new SHARED.User();
+    private ZAQA.SHARED.User selectedUser = null;
     private ZAQA.SHARED.Settings settings = new SHARED.Settings();
     private ZAQA.SHARED.Template template = new SHARED.Template();
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
@@ -217,7 +263,7 @@
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
-    private IEnumerable<ZAQA.SHARED.KeyPerformanceArea> keyPerformanceAreas { get; set; } = new List<ZAQA.SHARED.KeyPerformanceArea>();
+    
 
     private bool showModal = false;
     private string title = "Default Title";
@@ -234,6 +280,7 @@
     private string firstname;
     private string lastname;
     bool loading = false;
+    bool sendBack = false;
 
     protected override async void OnInitialized()
     {
@@ -246,19 +293,7 @@
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
         positions = positionRepo.GetAllComplete();
-        keyPerformanceAreas = kpiAreaRepo.GetAll();
-        //keyPerformanceIndicators = kpiRepo.GetAllComplete();
-        KeyPerformanceIndicatorActivities = Service.GetAllComplete()
-            .Where(a => a.User.SupervisorId == user.UserId && a.Status == 1).ToList();
-
-        foreach (var item in KeyPerformanceIndicatorActivities)
-        {
-            if (!users.Contains(item.User))
-            {
-                users.Add(item.User);
-            }
-        }
-
+        
         StateHasChanged();
     }
 
@@ -316,6 +351,76 @@
         StateHasChanged();
     }
 
+    protected void SendBack()
+    {
+        sendBack = false;
+        //check for open appraisal period
+        appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+
+        if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
+        {
+            toastService.ShowWarning("Warning! Can Not Send Back Activities, No Appraisal Period is Open", "System Information");
+            return;
+        }
+
+        if (KeyPerformanceIndicatorActivities.Any())
+        {
+            comment.AppraisalId = appraisalPeriod.AppriasalPeriodId;
+            comment.CreatedBy = user.Username;
+            comment.DateCreated = DateTime.Now;
+            comment.SupervisorCreated = true;
+            comment.UserId = selectedUser.UserId;
+            comment.Module = "ProposeKPIs";
+            comment.EmployeeKPIId = 0;
+            comment.EmployeeCreated = false;
+            comment.EmployeeRead = false;
+
+            if (sendCommentRepo.Add(comment))
+            {
+                foreach (var activity in KeyPerformanceIndicatorActivities)
+                {
+                    activity.Status = 0;
+                }
+                Service.UpdateRange(KeyPerformanceIndicatorActivities);
+             
+                string template = $"Dear {selectedUser.Firstname} {selectedUser.Surname} <br/><br/>";
+                //----------------------- Email Password ----------------------
+                try
+                {
+                    template = template + $"{user.Firstname} {user.Surname} your supervisor has sent back the activities you proposed, please review his/her recommendations before submitting again. <br/><br/> System Admin";
+
+                    Email.Body(template, true);
+                    Email.To(selectedUser.Email);
+                    Email.Subject("ZAQA PMS - Proposed Activities Sent Back");
+                    Email.Send();
+
+                }
+                catch (Exception ex)
+                {
+               
+                }
+
+                toastService.ShowSuccess("Proposed activities have been sent back to the proposer!","System Information");
+            }
+
+            keyPerformanceIndicators = new List<KeyPerformanceIndicator>();
+            keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+            KeyPerformanceIndicatorActivities = Service.GetAllComplete()
+                .Where(a => a.User.SupervisorId == user.UserId && a.Status == 1).ToList();
+
+            users.Clear();
+            foreach (var item in KeyPerformanceIndicatorActivities)
+            {
+                if (!users.Contains(item.User))
+                {
+                    users.Add(item.User);
+                }
+            }
+
+            StateHasChanged();
+        }
+    }
+
     protected void Process()
     {
         closeModal();
@@ -325,15 +430,25 @@
         float total = 0;
 
         //check total weight is less than 100
-        foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpiID && t.UserId == selectedUserId).ToList())
+        foreach (var kpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == kpiID && t.KeyPerformanceIndicatorActivitiesId != keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId).ToList())
         {
-            total += kpiActivity.Weight;
+            if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId != kpiActivity.KeyPerformanceIndicatorActivitiesId)
+            {
+                total += kpiActivity.Weight;
+            }
         }
+
         total += keyPerformanceIndicatorActivity.Weight;
 
         if (total > 100)
         {
-            toastService.ShowWarning($"Planned activity weights for objective, should Not exceed 100, please review the acticity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
+            toastService.ShowWarning($"Planned activity weights for objective, should Not exceed 100, please review the activity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
+            return;
+        }
+
+        if (total < 100)
+        {
+            toastService.ShowWarning($"Planned activity weights for objective, should Not be less than 100, please review the activity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
             return;
         }
 
@@ -374,12 +489,18 @@
 
         //check for open appraisal period
         appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+        //appraisalPeriod = appraisalPeriodRepo.GetAll().FirstOrDefault();
 
         if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
         {
             toastService.ShowWarning("Warning! Can Not Approve Activities, No Appraisal Period is Open", "System Information");
             return;
         }
+
+        KeyPerformanceIndicatorActivities = Service.GetAllComplete()
+            .Where(a => a.UserId == selectedUser.UserId && a.Status == 1).ToList();
+
+        templateDetails = new List<TemplateDetail>();
         //check for template and template details
         if (KeyPerformanceIndicatorActivities.Any())
         {
@@ -400,7 +521,7 @@
 
         if (templateDetails == null || templateDetails.Count == 0)
         {
-            toastService.ShowWarning("Warning! Can Not Approve Activities, No Appraisal Details Found", "System Information");
+            toastService.ShowWarning("Warning! Can Not Approve Activities, No Appraisal Template Details Found", "System Information");
             return;
         }
 
@@ -482,7 +603,7 @@
             finalAppraisalRepo.Add(finalAppraisal);
         }
 
-        //loan section comments
+        //load section comments
         foreach (var tempCategory in TemplateCategories)
         {
             if (tempCategory.Type == 1 || tempCategory.Type == 7)
@@ -511,7 +632,7 @@
             //----------------------- Email Password ----------------------
             try
             {
-                template = template + $"Your aupervisor has approved your proposed activities. <br/><br/> System Admin";
+                template = template + $"Your supervisor has approved your proposed activities. <br/><br/> System Admin";
 
                 Email.Body(template, true);
                 Email.To(sub.Email);
@@ -532,6 +653,7 @@
         }
 
         selectedUserId = 0;
+        selectedUser = null;
         keyPerformanceIndicators = new List<KeyPerformanceIndicator>();
         keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
         KeyPerformanceIndicatorActivities = Service.GetAllComplete()
@@ -546,6 +668,21 @@
             }
         }
 
+        if (users.Any())
+        {
+            selectedUserId = users[0].UserId;
+            selectedUser = userRepo.GetAllComplete().Where(u => u.UserId == selectedUserId).FirstOrDefault();
+
+            if (selectedUser != null)
+            {
+                keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == selectedUser.Position.ShortDesc && k.CreatedBy == selectedUser.Username).ToList();
+            }
+            else
+            {
+                keyPerformanceIndicators = new List<KeyPerformanceIndicator>();
+            }
+        }
+
         StateHasChanged();
     }
 
@@ -556,7 +693,7 @@
 
         if (selectedUser != null)
         {
-            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == selectedUser.Position.ShortDesc).ToList();
+            keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == selectedUser.Position.ShortDesc && k.CreatedBy == selectedUser.Username).ToList();
         }
         else
         {

@@ -22,8 +22,11 @@ body .back-link {
   text-decoration: none;
   font-weight: bold;
 }
+body .bold {
+  font-weight: bold;
+}
 body div .login-header h1 {
-  color: #FFFFFF !important;
+  color: #000000 !important;
   display: none;
 }
 @media (min-width: 840px) {
@@ -135,9 +138,9 @@ body .flex-container .flex-item-right {
   body .flex-container .flex-item-left {
     display: block;
     flex: 60%;
-    background-image: url("../images/BG.PNG");
+    /*background-image: url("../images/BG.PNG");
     background-repeat: repeat;
-    background-size: cover;
+    background-size: cover;*/
     border-right: 1px solid #000000;
     height: 100vh;
     padding: 20px 20px;
@@ -157,19 +160,22 @@ body .flex-container .flex-item-right {
   body .flex-container .flex-item-left .flex-container .main-header p {
     padding-top: 25px;
     margin: 0 auto !important;
-    color: #ffffff;
+    color: #000000;
     font-size: 50px;
     font-weight: bolder;
   }
   body .flex-container .flex-item-left .flex-container .sub-header p {
     padding-top: 25px;
     margin: 0 auto !important;
-    color: #ffffff;
+    color: #000000;
     font-size: 28px;
     font-weight: bold;
   }
   body .flex-container .flex-item-right {
     flex: 40%;
+    background-image: url("../images/BG.PNG");
+    background-repeat: repeat;
+    background-size: cover;
   }
   body .flex-container .flex-item-right .login-form {
     width: 70%;

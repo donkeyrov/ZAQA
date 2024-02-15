@@ -5,8 +5,50 @@
 @inject UserRepository userRepo
 @inherits OwningComponentBase<GenderRepository>
 
-   
 
+@*<br />
+<div class="row">
+    <div class="col-sm-3">
+        <div class="card text-white bg-primary mb-3" style="max-width: 18rem;">
+            <div class="card-header"><h5 class="card-title">Current Status</h5></div>
+            <div class="card-body">
+                <p class="card-text">the current status of your appraisal</p>
+                <h5 class="card-title">Primary card title</h5>                
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="card text-white bg-secondary mb-3" style="max-width: 18rem;">
+            <div class="card-header"><h5 class="card-title">Appraisals Received</h5></div>
+            <div class="card-body">
+                <p class="card-text"><small>Appraisals submitted to you for assessment.</small></p>
+                <h1 class="card-title text-center">5</h1>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="card text-white bg-success mb-3" style="max-width: 18rem;">
+            <div class="card-header"><h5 class="card-title">Activities Received</h5></div>
+            <div class="card-body">
+                <p class="card-text"><small>Activities submitted to you for approval.</small></p>
+                <h1 class="card-title text-center">3</h1>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="card text-white bg-warning mb-3" style="max-width: 18rem;">
+            <div class="card-header"><h5 class="card-title">Feedback Nominations</h5></div>
+            <div class="card-body">
+                <p class="card-text"><small>360 degrees feedback you need to submit.</small></p>
+                <h1 class="card-title text-center">2</h1>                
+            </div>
+        </div>
+    </div>
+</div>
+*@
+<div style="position: absolute;right: 10px;bottom: 10px;">
+    <img src="images/full zqaq logo.png" />
+</div>
 @code {
     
     private ZAQA.SHARED.User user = new SHARED.User();

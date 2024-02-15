@@ -31,7 +31,7 @@
                             <div>
                                 <div class="space">
                                     <label for="desc">Appraisal Description</label>
-                                    <InputText @bind-Value="appraisalPeriod.Description" placeholder="Appraisal Descripton" id="desc" name="desc" class="form-control" />
+                                    <InputText @bind-Value="appraisalPeriod.Description" placeholder="Appraisal Descripton" id="desc" name="desc" class="form-control" required />
                                 </div>
                                 <div class="row col-lg-12 col-md-12">
                                     <div class="col-lg-6 col-md-6 space-md">
@@ -48,8 +48,10 @@
                                 
                                 <div class="space-md">
                                     <label for="appliesto">Applies To</label>
-                                <InputText @bind-Value="appraisalPeriod.AppliesTo" placeholder="Applies To" id="appliesto" name="appliesto" class="form-control" />
-
+                                    @* <InputText @bind-Value="appraisalPeriod.AppliesTo" placeholder="Applies To" id="appliesto" name="appliesto" class="form-control" /> *@
+                                    <SfMultiSelect TItem="ZAQA.SHARED.User" TValue="string[]" @bind-Value="selectedEmployees"  Placeholder="Selected Employees" Mode="VisualMode.CheckBox" DataSource="@users" class="form-control">
+                                        <MultiSelectFieldSettings Value="UserId" Text="Username"></MultiSelectFieldSettings>
+                                    </SfMultiSelect>
                                 </div>
 
                             </div>
@@ -104,7 +106,7 @@ else
 
 }
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetRecord(appraisalPeriodId))">
+        OnClickCallback="@(()=> DeletetRecord(appraisalPeriodId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -112,8 +114,10 @@ else
 
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private List<ZAQA.SHARED.User> users = new List<SHARED.User>();
     private IEnumerable<ZAQA.SHARED.AppraisalPeriod> appraisalPeriods = new List<ZAQA.SHARED.AppraisalPeriod>();
 
+    private string[] selectedEmployees;
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -126,6 +130,7 @@ else
     private string email;
     private string firstname;
     private string lastname;
+    private string[] tValues;
     bool loading = false;
 
     protected override async void OnInitialized()
@@ -134,6 +139,7 @@ else
         StateHasChanged();
 
         appraisalPeriods = Service.GetAll();
+        users = userRepo.GetAll().ToList();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -182,14 +188,19 @@ else
     protected void Process()
     {
         closeModal();
+        string sValue = "";
+        foreach (var item in selectedEmployees)
+        {
+            sValue += $"{item},";
+        }
+        sValue = sValue.Substring(0, sValue.Length - 1);
+        
+        appraisalPeriod.AppliesTo = sValue;
 
         if (string.IsNullOrEmpty(appraisalPeriod.AppriasalPeriodId.ToString()) || appraisalPeriod.AppriasalPeriodId == 0)
         {
-            if(string.IsNullOrEmpty(appraisalPeriod.AppliesTo))
-            appraisalPeriod.AppliesTo = "";
-
             appraisalPeriod.Status = 1;
-            appraisalPeriod.CreatedBy = "user";
+            appraisalPeriod.CreatedBy = user.Username;
             appraisalPeriod.CreatedDate = DateTime.Now;
             Service.Add(appraisalPeriod);
             toastService.ShowSuccess("Appraisal Period has been created", "System Information");
@@ -199,7 +210,7 @@ else
             Service.Update(appraisalPeriod);
             toastService.ShowInfo("Appraisal Period has been updated!", "System Information");
         }
-
+        
         appraisalPeriod = new SHARED.AppraisalPeriod();
         appraisalPeriods = Service.GetAll();
     }
@@ -217,7 +228,8 @@ else
     protected void EditRecord(int id)
     {
         appraisalPeriod = Service.Get(id);
-        openModal();
+        selectedEmployees = appraisalPeriod.AppliesTo.Split(",");
+        popup = true;
     }
 
     protected void DeletetRecord(int id)
@@ -234,6 +246,11 @@ else
 
     void openModal()
     {
+        if (appraisalPeriod.AppriasalPeriodId == 0)
+        {
+            appraisalPeriod.Start = DateTime.Now;
+            appraisalPeriod.End = DateTime.Now.AddYears(1);
+        }
         popup = true;
     }
 

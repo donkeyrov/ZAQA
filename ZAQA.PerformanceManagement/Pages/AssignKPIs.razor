@@ -4,7 +4,6 @@
 @inject NavigationManager UriHelper
 @inject BranchRepository branchRepo
 @inject DepartmentRepository deptRepo
-@inject NavigationManager UriHelper
 @inject UserRepository userRepo
 @inherits OwningComponentBase<SectionRepository>
 
@@ -81,7 +80,7 @@
 </div>
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetSection(sectionId))">
+        OnClickCallback="@(()=> DeletetSection(sectionId))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 

@@ -121,7 +121,7 @@
     </div>
 </div>
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeletetRecord(department))">
+        OnClickCallback="@(()=> DeletetRecord(department))" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 

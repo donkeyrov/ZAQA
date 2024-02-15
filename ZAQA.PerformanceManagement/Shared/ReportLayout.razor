@@ -1,0 +1,73 @@
+﻿@inject Blazored.SessionStorage.ISessionStorageService sessionStorage
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inherits LayoutComponentBase
+
+<PageTitle>ZAQA.PerformanceManagement</PageTitle>
+
+<div class="page">
+    <main>
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+    <BlazoredToasts Position="ToastPosition.BottomRight"
+                    Timeout="5"
+                    RemoveToastsOnNavigation=true
+                    IconType="IconType.FontAwesome"                        
+                    InfoIcon="oi oi-info"                        
+                    WarningIcon="oi oi-warning"
+                    SuccessIcon="oi oi-thumb-up"
+                    ErrorIcon="oi oi-thumb-down"  />
+</div>
+
+@code
+{
+    private int userId;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+
+    protected override async void OnInitialized()
+    {
+        //userId = await sessionStorage.GetItemAsync<int>("userId");
+        //email = await sessionStorage.GetItemAsync<string>("email");
+        //username = await sessionStorage.GetItemAsync<string>("username");
+        //firstname = await sessionStorage.GetItemAsync<string>("firstname");
+        //lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+        //if (userId == 0)
+        //{
+        //    UriHelper.NavigateTo("/");
+        //}
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            // if (userId == 0)
+            // {
+            //     UriHelper.NavigateTo("/");
+            // }
+
+            StateHasChanged();
+        }
+    }
+
+    private async Task Logout()
+    {        
+        await sessionStorage.ClearAsync();
+            
+        //UriHelper.NavigateTo("/");
+        
+    }
+
+}

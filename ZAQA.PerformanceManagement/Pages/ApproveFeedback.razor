@@ -10,7 +10,6 @@
 @inject UserKpiRepository userKpiRepo;
 @inject TemplateRepository templateRepo;
 @inject FinalAppraisalRepository finalAppraisalRepo;
-@inject TemplateRepository templateRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inject TemplateDetailRepository tempDetailRepo;
@@ -40,7 +39,7 @@
     <div class="col-md-3 col-lg-3" style="border-right: 1px solid #808080; padding-right: 5px;">
         @if (FeedbackRequests.Any())
         {
-            <h4>list of sumitted nominations</h4>
+            <h4>list of submitted nominations</h4>
             <br />
             @foreach (var item in FeedbackRequests)
             {
@@ -96,7 +95,15 @@
                     <tr>
                         <td class="text-center"><b>Senior Nominees</b></td>
                         <td class="text-center"><b>Peer Group</b></td>
-                        <td class="text-center"><b>Junior Nominees</b></td>
+                        @if (user.IsSupervisor)
+                        {
+                            <td class="text-center"><b>Junior Nominees</b></td>
+                        }
+                        else
+                        {
+                            <td class="text-center"><b>Peer Group</b></td>
+                        }
+                        
                     </tr>
                     <tr>
                         <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
@@ -106,7 +113,7 @@
                                 <li>Managers </li>
                                 <li>Specialists</li>
                             </ol>
-                            <InputSelectNumber @bind-Value="feedbackRequest.SeniorNomineeId" placeholder="Senior Nominee" id="senior" name="senior" class="form-control">
+                            <InputSelectNumber @bind-Value="seniorNominee" placeholder="Senior Nominee" id="senior" name="senior" class="form-control">
                                 <option value="0"> -- select -- </option>
                                 @foreach (var item in Users)
                                 {
@@ -121,7 +128,7 @@
                                 <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
                                 <li>Short term workers, such as secondment staff, temporary employees and interns</li>
                             </ol>
-                            <InputSelectNumber @bind-Value="feedbackRequest.PeerNomineeId" placeholder="Peer Nominee" id="peer" name="peer" class="form-control">
+                            <InputSelectNumber @bind-Value="peerNominee" placeholder="Peer Nominee" id="peer" name="peer" class="form-control">
                                 <option value="0"> -- select -- </option>
                                 @foreach (var item in Users)
                                 {
@@ -131,10 +138,22 @@
                             </InputSelectNumber>
                         </td>
                         <td class="col-md-4" style="padding-left: 5px; padding-right: 5px;">
-                            <ol>
-                                <li>Any Employee that one is supervising or lower in rank to employee</li>
-                            </ol>
-                            <InputSelectNumber @bind-Value="feedbackRequest.JuniorNomineeId" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
+                            @if (user.IsSupervisor)
+                            {
+                                <ol>
+                                    <li>Any Employee that one is supervising or lower in rank to employee</li>
+                                </ol>
+                            }
+                            else
+                            {
+                                <ol style="padding-left: 5px; padding-right: 5px;">
+                                    <li>Co-workers doing similar work with employee, at the same location in the organization.</li>
+                                    <li>Other co-workers doing different work but stationed at the same location, with whom there is frequent interface and interaction</li>
+                                    <li>Short term workers, such as secondment staff, temporary employees and interns</li>
+                                </ol>
+                            }
+                            
+                            <InputSelectNumber @bind-Value="juniorNominee" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
                                 <option value="0"> -- select -- </option>
                                 @foreach (var item in Users)
                                 {
@@ -180,7 +199,7 @@
 </div>
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> Process())">
+        OnClickCallback="@(()=> Process())" OnClickCancel="@(()=> showModal = false)">
     @childContent
 </Dialog>
 
@@ -192,6 +211,7 @@
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
     private ZAQA.SHARED.Appraisal appraisal = new SHARED.Appraisal();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.User selectedUser = new SHARED.User();
     private ZAQA.SHARED.User supervisor = new SHARED.User();
     private bool showModal = false;
     private string title = "Default Title";
@@ -206,6 +226,9 @@
     private string firstname;
     private string lastname;
     bool loading = false;
+    private int seniorNominee = 0;
+    private int peerNominee = 0;
+    private int juniorNominee = 0;
 
     protected override async void OnInitialized()
     {
@@ -238,7 +261,6 @@
             {
                 // UriHelper.NavigateTo("/home");
             }
-
         }
         catch
         {
@@ -273,13 +295,22 @@
     {
         //check for open appraisal period
         appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+        //appraisalPeriod = appraisalPeriodRepo.GetAll().FirstOrDefault();
 
         if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
         {
             toastService.ShowWarning("Warning! Can Not Proceed with Nominations, No Appraisal Period is Open", "System Information");
             return;
         }
-        //get apprisal
+
+
+        if (seniorNominee == juniorNominee || seniorNominee == peerNominee)
+        {
+            toastService.ShowWarning("Warning! You can not select a nominee more than once", "System Information");
+            return;
+        }
+
+        //get appraisal
         appraisal = appraisalRepo.GetAll().Where(u => u.UserId == feedbackRequest.User.UserId).FirstOrDefault();
         if (appraisal == null)
         {
@@ -298,6 +329,9 @@
         else
         {
             feedbackRequest.Status = 3;
+            feedbackRequest.SeniorNomineeId = seniorNominee;
+            feedbackRequest.PeerNomineeId = peerNominee;
+            feedbackRequest.JuniorNomineeId = juniorNominee;
 
             Service.Update(feedbackRequest);
 
@@ -331,9 +365,10 @@
                     feedbackForm.TemplateDetailId = detail.TemplateDetailId;
                     feedbackForm.Comment = string.Empty;
                     feedbackForm.Score = 0;
+                    feedbackForm.FeedbackRequestId = feedbackRequest.FeedbackRequestId;
 
                     feedbackFormRepo.Add(feedbackForm);
-
+                    
                     if (!emailUsers.Contains(feedbackRequest.SeniorNomineeId))
                     {
                         emailUsers.Add(feedbackRequest.SeniorNomineeId);
@@ -429,6 +464,9 @@
     private void Select(int id)
     {
         feedbackRequest = Service.GetAllComplate().Where(u=> u.FeedbackRequestId == id).FirstOrDefault();
+        seniorNominee = feedbackRequest.SeniorNomineeId;
+        peerNominee = feedbackRequest.PeerNomineeId;
+        juniorNominee = feedbackRequest.JuniorNomineeId;
         StateHasChanged();
     }
 }

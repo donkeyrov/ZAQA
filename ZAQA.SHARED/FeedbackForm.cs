@@ -23,7 +23,7 @@ namespace ZAQA.SHARED
         public int TemplateDetailId { get; set; }
         public string Comment { get; set; }
         public int Score { get; set; }
-
+        public int FeedbackRequestId { get; set; }
         public User User { get; set; }
         public User UserFeedback { get; set; }
         public TemplateDetail TemplateDetail { get; set; }

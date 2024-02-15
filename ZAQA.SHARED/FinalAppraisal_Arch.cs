@@ -1,0 +1,35 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+
+namespace ZAQA.SHARED
+{
+    [Keyless]
+    public class FinalAppraisal_Arch
+    {
+        public int FinalAppraisalId { get; set; }
+        public int AppraisalId { get; set; }
+        public int UserId { get; set; }
+        public int SupervisorId { get; set; }
+        public int TemplateCategoryId { get; set; }
+        public int TemplateDetailId { get; set; }
+        public string? Question { get; set; }
+        public string? SubQuestion { get; set; }
+        public int OrderNo { get; set; }
+        public int Type { get; set; }
+        public string AnswerSelf { get; set; }
+        public string AnswerSupervisor { get; set; }
+        public float RatingSelf { get; set; }
+        public float RatingSupervisor { get; set; }
+        public string Color { get; set; }
+        public int Weight { get; set; }
+        public int Status { get; set; }
+        public string? Link1 { get; set; }
+        public string? Link2 { get; set; }
+        public string CreatedBy { get; set; }
+        public DateTime CreatedDate { get; set; }
+    }
+}
