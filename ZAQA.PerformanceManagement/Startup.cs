@@ -39,7 +39,7 @@ namespace ZAQA.PerformanceManagement
 
             services.AddServerSideBlazor();
             services.AddBlazoredSessionStorage();
-            services.AddSyncfusionBlazor(options => { options.IgnoreScriptIsolation = true; });
+            services.AddSyncfusionBlazor();
             services.AddTransient<UserRepository>();
             services.AddTransient<ModuleRepository>();
             services.AddTransient<UserRoleRepository>();

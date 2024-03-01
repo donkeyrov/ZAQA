@@ -33,7 +33,7 @@ builder.Services.AddFluentEmail(configuration.GetSection("MailSettings").GetValu
     );
 builder.Services.AddServerSideBlazor();
 builder.Services.AddBlazoredSessionStorage();
-builder.Services.AddSyncfusionBlazor(options => { options.IgnoreScriptIsolation = true; });
+builder.Services.AddSyncfusionBlazor();
 builder.Services.AddBlazoredToast();
 builder.Services.AddTransient<UserRepository>();
 builder.Services.AddTransient<ModuleRepository>();
