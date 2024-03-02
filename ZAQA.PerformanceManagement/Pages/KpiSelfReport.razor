@@ -24,6 +24,7 @@
 @inject TrainingAndDevelopmentRepository trainingRepo;
 @inject FeedbackFormRepository feedbackFormRepo;
 @inject FileUpload fileUpload;
+@inject ExportService exportService;
 @inherits OwningComponentBase<TemplateDetailRepository>
 
 <h3>Employee Self Assessment</h3>
@@ -457,7 +458,7 @@ else
         </div>
 
         <div style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
-            <button type="button" @onclick="() => PrintPage()" class="btn btn-lg btn-success">Print Report</button>
+            <button type="button" @onclick="() => ExportToPdf()" class="btn btn-lg btn-success">Print Report</button>
         </div>
     }
     else
@@ -577,30 +578,13 @@ else
         
     }
 
-    protected void PrintPage()
+    protected async Task ExportToPdf()
     {
-            /*//Initialize the HTML to PDF converter with the Blink rendering engine.
-            HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter();
-
-            BlinkConverterSettings blinkConverterSettings = new BlinkConverterSettings();
-            
-            blinkConverterSettings.ViewPortSize = new Syncfusion.Drawing.Size(1440, 0);
-
-            //Assign Blink converter settings to HTML converter.
-            htmlConverter.ConverterSettings = blinkConverterSettings;
-
-            string url = Microsoft.AspNetCore.Http.Extensions.UriHelper.GetEncodedUrl(HttpContext.Request);
-
-            //Convert existing current page URL to PDF.
-            PdfDocument document = htmlConverter.Convert(url);
-
-            //Saving the PDF to the MemoryStream.
-            MemoryStream stream = new MemoryStream();
-
-            document.Save(stream);
-
-            //Download the PDF document in the browser.
-            return File(stream.ToArray(), System.Net.Mime.MediaTypeNames.Application.Pdf, "Output.pdf");*/
+        //ExportService exportService = new ExportService();
+        using (MemoryStream excelStream = exportService.CreatePdf(UriHelper.Uri))
+        {
+            await JSRuntime.SaveAs("HTMLToPDF.pdf", excelStream.ToArray());
+        }
     }
 
     protected void LoadAppraisal()

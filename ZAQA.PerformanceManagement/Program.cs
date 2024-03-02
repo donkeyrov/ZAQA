@@ -80,12 +80,13 @@ builder.Services.AddTransient<FeedbackRequest_ArchRepository>();
 builder.Services.AddTransient<RoleRepository>();
 builder.Services.AddTransient<ArchiveRepository>();
 builder.Services.AddTransient<CommentRepository>();
+builder.Services.AddSingleton<ExportService>();
 
 
 var app = builder.Build();
 
 //Register Syncfusion license
-Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Mgo+DSMBMAY9C3t2VVhhQlFaclhJXGFWfVJpTGpQdk5xdV9DaVZUTWY/P1ZhSXxRdkNjWn5YdHdUT2FYUEw=;NjUwNjE4QDMyMzAyZTMxMmUzMEtINnBkUzUycms1OW93YWZsU3NrZEJRQXM5aXBqUG5SRnRRdjJLdHNkRzA9");
+Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("MzEzNzY5MEAzMjM0MmUzMDJlMzBLaEdRM0gyWHpHV2FIZUIyc05vYlB0YldTZkc5YWtHR3dwWFYyVjRYNkVRPQ==;Mgo+DSMBaFt7QHJqXU1hXk5Hd0BLVGpAblJ3T2ZQdVt5ZDU7a15RRnJfQV1hSX9Sc0FmUXhXcQ==;Mgo+DSMBPh8sVXJwS0R+VFpFdEBBXHxAd1p/VWJYdVt5flBPcDwsT3RfQFljSn5RdkRiXHtbeHxSRg==;ORg4AjUWIQA/Gnt2UVhiQllPd11dXmJWd1p/THNYflR1fV9DaUwxOX1dQl9nSX1TdEViWHpadX1UTmI=;Mgo+DSMBMAY9C3t2UVhiQllPd11dXmJWd1p/THNYflR1fV9DaUwxOX1dQl9nSX1TdEViWHpadX1WRWk=;MzEzNzY5NUAzMjM0MmUzMDJlMzBGanBlR3A3ZkhWaldnZWRuTTJJL2FXZUsyMStzNkRKNzIxdlJ4OE94YldrPQ==;MzEzNzY5NkAzMjM0MmUzMDJlMzBpYndZVUNYT0lDQUkwOUU5S3pYMlpDclBDbHlaV2FUbzdWRjkzc2RWazhNPQ==;MzEzNzY5N0AzMjM0MmUzMDJlMzBvZXdXUTBEZkNDK1NHdTVGblFDTXd5RXZUbWR5eDJ0SUVkWHpzYnh0NUtZPQ==");
 //Register Bold license
 Bold.Licensing.BoldLicenseProvider.RegisterLicense("EYMyDobfUIHK24dtm0sUuepcwGUPG4Xv/qxBuQwN/7s=");
 
