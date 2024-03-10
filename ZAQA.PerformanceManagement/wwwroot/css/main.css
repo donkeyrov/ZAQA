@@ -1,4 +1,17 @@
-﻿body {
+﻿@media print {
+  .no-print, .no-print * {
+    display: none !important;
+  }
+}
+.border {
+  border: 1px solid black;
+}
+
+.bold {
+  font-weight: bold;
+}
+
+body {
   margin: 0 !important;
   padding: 0 !important;
 }
@@ -47,6 +60,7 @@ body div .admin-link {
 }
 body div .gray {
   background-color: gainsboro;
+  print-color-adjust: exact;
 }
 body div .white {
   background-color: #ffffff;
@@ -73,10 +87,12 @@ body div .new-border3 {
 body div .orange-top {
   border-top: 3px solid #ff7500;
   border-top-color: #ff7500;
+  print-color-adjust: exact;
 }
 body div .blue-top {
   border-top: 3px solid #0094ff;
   border-top-color: #0094ff;
+  print-color-adjust: exact;
 }
 body div .space-sm {
   margin-top: 5px;

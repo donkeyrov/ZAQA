@@ -6,7 +6,7 @@
 @inject UserRepository userRepo
 @inherits OwningComponentBase<BranchRepository>
 
-<h3>Branches</h3>
+<h3>Stations</h3>
 
 
 <div class="new-border3 blue-top">
@@ -21,7 +21,7 @@
             <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title">Add New Branch</h5>
+                        <h5 class="modal-title">Add New Station</h5>
                     </div>
                     <EditForm Model="branch" OnValidSubmit="@Process">
                         <div class="modal-body modal-body2">
@@ -44,8 +44,8 @@
 
                                 <div class="row col-lg-12 col-md-12">
                                     <div class="space col-lg-6 col-md-6">
-                                        <label for="branchname">Branch Name</label>
-                                        <InputText @bind-Value="branch.Name" placeholder="Branch Name" id="branchname" name="branchname" class="form-control" />
+                                        <label for="branchname">Station Name</label>
+                                        <InputText @bind-Value="branch.Name" placeholder="Station Name" id="branchname" name="branchname" class="form-control" />
                                     </div>
                                     <div class="space col-lg-6 col-md-6">
                                         <label for="phone">Phone</label>
@@ -54,14 +54,14 @@
                                 </div>
                                 <div class="row col-lg-12 col-md-12">
                                     <div class="space">
-                                        <label for="branchaddress">Branch Address</label>
-                                        <InputText @bind-Value="branch.Address" placeholder="Branch Address" id="branchaddress" name="branchaddress" class="form-control" />
+                                        <label for="branchaddress">Station Address</label>
+                                        <InputText @bind-Value="branch.Address" placeholder="Station Address" id="branchaddress" name="branchaddress" class="form-control" />
                                     </div>
                                 </div>
                                 <div class="row col-lg-12 col-md-12">
                                     <div class="space">
-                                        <label for="details">Branch Details</label>
-                                        <InputTextArea @bind-Value="branch.Details" placeholder="Branch Details" id="branchdetails" name="branchdetails" class="form-control" />
+                                        <label for="details">Station Details</label>
+                                        <InputTextArea @bind-Value="branch.Details" placeholder="Station Details" id="branchdetails" name="branchdetails" class="form-control" />
                                     </div>
                                 </div>
                                 </div>
@@ -196,12 +196,12 @@
                 branch.CreatedBy = "USER";
 
                 Service.Add(branch);
-                toastService.ShowSuccess("Branch has been created", "System Information");
+            toastService.ShowSuccess("Station has been created", "System Information");
             }
             else
             {
                 Service.Update(branch);
-                toastService.ShowInfo("Branch has been updated!", "System Information");
+            toastService.ShowInfo("Station has been updated!", "System Information");
             }
 
             branch = new ZAQA.SHARED.Branch();
@@ -234,7 +234,7 @@
             branch = new ZAQA.SHARED.Branch();
             branches = Service.GetAll();
 
-            toastService.ShowWarning("Branch has been Deleted", "System Information");
+        toastService.ShowWarning("Station has been Deleted", "System Information");
         }
 
         void openModal(bool reset = false)

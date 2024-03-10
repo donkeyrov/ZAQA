@@ -31,6 +31,8 @@ namespace ZAQA.SHARED
         public int ReportsToPosition { get; set; }
 
         public int Hierarchy { get; set; }
+        public bool Hod { get; set; }
+        public bool Ceo { get; set; }
 
         public JobGrade JobGrade { get; set; }
         public JobTitle JobTitle { get; set; }

@@ -16,6 +16,17 @@ $tablet: 600px;
         @content;
     }
 }
+@media print {
+    .no-print, .no-print * {
+        display: none !important;
+    }
+}
+.border{
+    border: 1px solid black;
+}
+.bold{
+    font-weight:bold;
+}
 body {
     margin: 0 !important;
     padding: 0 !important;
@@ -44,8 +55,8 @@ body {
         font-weight: bold;
     }
 
-    .bold{
-        font-weight:bold;
+    .bold {
+        font-weight: bold;
     }
 
     div {
@@ -74,6 +85,7 @@ body {
 
         .gray {
             background-color: gainsboro;
+            print-color-adjust: exact;           
         }
 
         .white {
@@ -105,11 +117,13 @@ body {
         .orange-top {
             border-top: 3px solid #ff7500;
             border-top-color: #ff7500;
+            print-color-adjust: exact;
         }
 
         .blue-top {
             border-top: 3px solid #0094ff;
             border-top-color: #0094ff;
+            print-color-adjust: exact;
         }
 
         .space-sm {
@@ -150,7 +164,6 @@ body {
             }
         }
     }
-
 
     .flex-container {
         display: flex;

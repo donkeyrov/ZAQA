@@ -27,11 +27,11 @@
 @inject ExportService exportService;
 @inherits OwningComponentBase<TemplateDetailRepository>
 
-<h3>Employee Self Assessment</h3>
+@* <h3 class="no-print">Employee Self Assessment</h3>
 
 @if (!print)
 {
-    <div class="space-lg border-blue">
+    <div class="space-lg border-blue no-print">
         <div class="row col-lg-12 col-md-12">
             <div class="col-lg-8 col-md-8">
                 <EditForm Model="user" >
@@ -50,7 +50,7 @@
             </div>
         </div>
     </div>
-}
+} *@
 @if (loading)
 {
     <div class="space-lg text-center">
@@ -108,357 +108,515 @@ else
     
     @if (templates.Any())
     {
-        <div class="accordion" id="accordionTemplpate">
-            @foreach (var template in templates)
+        <div>
+            <div class="text-center"><h3><u>PERFORMANCE APPRAISAL GUIDELINES</u></h3></div>
+            <br/>
+            <p>Below is guidance on how the Performance Appraisal Form will be filled in.</p>
+            
+            <p>1.	The attached Performance Appraisal Form covers all employees. The form needs to be filled in by the individual employee (Appraisee), the immediate Supervisor (Appraiser), and the Assessor’s immediate Supervisor (where applicable).</p>
+            
+            <p>2.	The Performance Appraisal Format consists of eight parts, which are described below.</p>
+
+            <p><b><u>Part A: Key Role Objectives</u></b></p>
+
+            <p>This pertains to job activities set for the year linked to the Annual Work Plan and Budget and job description. These objectives need to be quantified as far as possible. Ratings in this section will have predominant weightage in the overall rating since this being the core of the business. It has therefore, been given a weighting of 70% of the total appraisal.</p>
+
+            <p><b><u>Part B: Individual Work Attributes</u></b></p>
+            <p>Part B assesses the attributes the employee exhibited in carrying out their duties in the period under review. The attributes assessed are: Quality of work, flexibility, Initiative, Dependability and Interpersonal relations. In order to assess how an individual faired, three hundred and sixty degrees (360˚) feedback will be used. This feedback will be gathered using Appendix I.</p>
+            <p>This part has been given a weighting of 10% of the total appraisal for Employees with a supervisory role, and 15% for the other employees.</p>
+
+            <p><b><u>Part C: ZAQA Core Values</u></b></p>
+            <p>Part C assesses how the employee exhibited ZAQA Values during the period under review. It is important for employees to be able to live the ZAQA Values if the Authority has to deliver on its objectives. In order to assess whether an individual exhibited ZAQA Values, three hundred and sixty degrees (360˚) feedback will be used. This feedback will be gathered using Appendix I.</p>
+            <p>This part has been given a weighting of 10% of the total appraisal for Employees with a supervisory role, and 15% for the other employees.</p>
+            <p><b><u>Part D: Leadership Competences</u></b></p>
+            <p>This part is completed by all employees with a supervisory role. It assesses how well they allocated tasks, managed their subordinates and used the available resources. The information will also be gathered using three hundred and sixty degrees (360˚) feedback. A weighting of 10% has been allocated to this section.</p>
+            <p><b><u>Part E: Consolidated Scores</u></b></p>
+            <p>This is the part where scores are consolidated from the four parts (A, B, C and D).  Guidance has been provided in the consolidation table on the weighting of scores. Based on the individuals final score, an overall rating will be allocated. The overall rating table indicates what actions, if any, will be taken after the appraisal.</p>
+            <p><b><u>Part F: Training and Development</u></b></p>
+
+            <p>In competing the appraisal, the Appraisee and Appraiser will notice areas that require improvement. This is the part where the training needs will be highlighted and how they will be addressed.</p>
+
+            <p><b><u>Part G: Recommendation</u></b></p>
+
+            <p>This part is used by both employee and supervisor to give a summary on the performance of the employee, challenges encountered and any support that will be required in future. The supervisor also uses this part to recommend to Management and Human Resources Department on the next course of action.</p>
+
+            <p><b><u>Part H:</u></b></p>
+
+            <p>This part is used by the employee to set objectives for the next performance appraisal period. The objectives should be in line with the annual work plan and budget and should also include areas of improvement as agreed with the supervisor. Employees with a supervisory role should include an objective on leadership. Objectives should be challenging enough but attainable.</p>
+            <br/>
+            <h3>3.	PERFOMANCE APPRAISAL SCORES</h3>
+            <br/>
+            <p>The scores will be allocated as indicated in the table below: -</p>
+            <div>
+                <table style="border:1px solid black;margin-bottom:50px;" class="col-lg-12 col-md-12 col-sm-12">
+                    <tbody>
+                        <tr style="border:1px solid black;">
+                            <td class="col-lg-1 col-md-1 col-sm-2 text-center gray" style="border:1px solid black;">1</td>
+                            <td class="col-lg-11 col-md-11 col-sm-10">Not achieved / Unsatisfactory/ Does not meet job requirements</td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="col-lg-1 col-md-1 col-sm-2 text-center gray" style="border:1px solid black;">2</td>
+                            <td class="col-lg-11 col-md-11 col-sm-10">Efforts made but partially achieved / Improvements needed</td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="col-lg-1 col-md-1 col-sm-2 text-center gray" style="border:1px solid black;">3</td>
+                            <td class="col-lg-11 col-md-11 col-sm-10">Average Performance / Effective / meets job requirements</td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="col-lg-1 col-md-1 col-sm-2 text-center gray" style="border:1px solid black;">4</td>
+                            <td class="col-lg-11 col-md-11 col-sm-10">Target achieved (Good) / Highly Effective / slightly exceed job requirements</td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="col-lg-1 col-md-1 col-sm-2 text-center gray" style="border:1px solid black;">5</td>
+                            <td class="col-lg-11 col-md-11 col-sm-10">Excellent / Exceptional / far exceeds job requirement (Employee has performed exemplary by showing innovation)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <br/>
+            <div class="text-center space-lg">
+                <img src="./images/Full zqaq logo.png" />
+                <h3>PERFORMANCE OBJECTIVE / APPRAISAL FORM</h3>
+            </div>
+            <div>
+                <table style="border:1px solid black;margin-bottom:10px;" class="col-lg-12 col-md-12 col-sm-12">
+                    <tbody>
+                        <tr style="border:1px solid black;">
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Name:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">@user.Firstname @user.Surname</td>
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Staff Number:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">@user.ManNumber</td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Job Title:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3">@user.Position.ShortDesc</td>
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Salary Scale:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;"></td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Division:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">@user.Department.Name</td>
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Department:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">@user.Section.Name</td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Date of first appointment and title:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;"></td>
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Date of appointment to current position:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;"></td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Date of appraisal:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;"></td>
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Period Covered (appraisal period):</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;"></td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;" >Line Supervisor’s Name </td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">@supervisor.Firstname @supervisor.Surname</td>
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Supervisor’s Title:</td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">@supervisor.Position.ShortDesc</td>
+                        </tr>
+                        <tr style="border:1px solid black;">
+                            <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Head of Department</td>
+                            <td colspan="3" style="border:1px solid black;"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+            </div>
+        </div>
+        
+        @foreach (var template in templates)
+        {
+            string id = $"#collapse{@template.TemplateId}";
+            string id2 = $"collapse{@template.TemplateId}";
+            string id3 = $"headingOne{@template.TemplateId}";
+                
+                    
+            @foreach (var tmpCategory in templateCategories.Where(t => t.TemplateId == @template.TemplateId).OrderBy(t => t.OrderNo).ToList())
             {
-                string id = $"#collapse{@template.TemplateId}";
-                string id2 = $"collapse{@template.TemplateId}";
-                string id3 = $"headingOne{@template.TemplateId}";
+                <div class="space-md" style="margin-top:50px;">
+                    <h5 >@tmpCategory.Name</h5>
+                    <p class="superscript">@tmpCategory.Details</p>
+                </div>
+                
+                <div>
+                    @if (tmpCategory.Type == 1)
+                    {
+                        int counter = 1;
 
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="@id3">
-                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
-                            <div style="display: flex; flex-direction: column; padding-left: 20px;">
-                                <div>
-                                    @template.Name
-                                </div>
-                                <div class="superscript space-md">
-                                    @template.Description
-                                </div>
-                            </div>
-                        </button>
-                    </h2>
-                    <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
-                        <div class="accordion-body">
+                        foreach (var kpi in keyPerformanceIndicators)
+                        {
+                            <table class="space-lg table table-bordered" style="border: 1px solid #000000;">
+                                <tr class="gray">
+                                    <th style="font-size: large; font-weight: bold;padding-left:10px;padding-bottom: 10px;" colspan="9">Work Plan Objective @counter: @kpi.Name</th>                                    
+                                </tr>
+                                <tr>
+                                    <th class="col-md-1 text-center">S/N</th>
+                                    <th>Expected Outcome</th>
+                                    <th>Planned Activity</th>
+                                    <th>Performance Indicator</th>
+                                    <th>Planned delivery date</th>
+                                    <th>Weighted Score</th>
+                                    <th>Date Delivered</th>
+                                    <th>Achieved Score</th>
+                                    <th>Comments / Observations</th>
+                                </tr>
+                                @{
+                                    int counter2 = 1;
+                                }
+                                @foreach (UserKpi activity in UserKpis)
+                                {
+                                    @if (activity.KeyPerformanceIndicatorId == kpi.KeyPerformanceIndicatorId)
+                                    {
+                                        if (activity.DateDelivered.Year < DateTime.Now.Year)
+                                        {
+                                            activity.DateDelivered = DateTime.Now;
+                                        }
 
-                            @foreach (var tmpCategory in templateCategories.Where(t => t.TemplateId == @template.TemplateId).OrderBy(t => t.OrderNo).ToList())
+                                        <tr>
+                                            <td class="col-md-1 text-center">@counter2</td>
+                                            <td>@activity.KeyPerformanceIndicatorActivities.ExpectedOutcome</td>
+                                            <td>@activity.KeyPerformanceIndicatorActivities.PlannedActivity</td>
+                                            <td>@activity.KeyPerformanceIndicatorActivities.PerformanceIndicator</td>
+                                            <td>
+                                                @activity.KeyPerformanceIndicatorActivities.PlannedDeliveryDate
+                                            </td>
+                                            <td>@activity.KeyPerformanceIndicatorActivities.Weight</td>
+                                            <td>
+                                                <EditForm Model="activity" OnValidSubmit="@Process">
+                                                    <InputDate @bind-Value="activity.DateDelivered" class="form-control" placeholder="Date Delivered" id="datedelivered" name="datedelivered" />
+                                                </EditForm>
+                                            </td>
+                                            <td>
+                                                <EditForm Model="activity" OnValidSubmit="@Process">
+                                                    <InputNumber @bind-Value="activity.WeightedScoreSupervisor" max="@activity.KeyPerformanceIndicatorActivities.Weight" class="form-control" placeholder="Achieved Score" id="score" name="score" />
+                                                </EditForm>
+                                            </td>
+                                            <td>
+                                                <EditForm Model="activity" OnValidSubmit="@Process">
+                                                    <InputText @bind-Value="activity.CommentSupervisor" class="form-control" placeholder="Comments" id="comment" name="comment" />
+                                                </EditForm>
+
+                                            </td>
+                                        </tr>
+                                        
+                                        counter2++;
+
+                                    }
+                                }
+                            </table>
+                            counter++;
+                        } //end foreach
+                        @*show section comments*@
+                        @foreach (var comment in SectionComments)
+                        {
+                            if (comment.CategoryId == tmpCategory.TemplateCategoryId)
                             {
-                                <div class="panel panel-default">
-                                    <div class="panel-heading" role="tab" id="headingOne">
-                                        <h5 class="panel-title">
-                                            <div style="display: flex; flex-direction: column; padding-left: 20px;">
-                                                <div>
-                                                    @tmpCategory.Name
-                                                </div>
-                                                <div class="superscript space-md">
-                                                    @tmpCategory.Details
-                                                </div>
-                                            </div>
-                                        </h5>
-                                    </div>
-                                    <div class="panel-body">
-                                        @if (tmpCategory.Type == 1)
-                                        {
-                                            int counter = 1;
-
-                                            foreach (var kpi in keyPerformanceIndicators)
-                                            {
-                                                <div class="gray" style="min-height: 40px; padding: 10px 10px 10px 10px;">
-                                                    <p style="font-size: large; font-weight: bold; padding-bottom: 10px;">
-                                                        Objective @counter: @kpi.Name
-                                                    </p>
-                                                </div>
-
-                                                <table class="space-lg table table-bordered" style="border: 1px solid #000000;">
-                                                    <tr>
-                                                        <th class="col-md-1 text-center">S/N</th>
-                                                        <th>Expected Outcome</th>
-                                                        <th>Planned Activity</th>
-                                                        <th>Performance Indicator</th>
-                                                        <th>Planned delivery date</th>
-                                                        <th>Weighted Score</th>
-                                                        <th>Date Delivered</th>
-                                                        <th>Achieved Score</th>
-                                                        <th>Comments / Observations</th>
-                                                    </tr>
-                                                    @{
-                                                        int counter2 = 1;
-                                                    }
-                                                    @foreach (UserKpi activity in UserKpis)
-                                                    {
-                                                        @if (activity.KeyPerformanceIndicatorId == kpi.KeyPerformanceIndicatorId)
-                                                        {
-                                                            if (activity.DateDelivered.Year < DateTime.Now.Year)
-                                                            {
-                                                                activity.DateDelivered = DateTime.Now;
-                                                            }
-
-                                                            <tr>
-                                                                <td class="col-md-1 text-center">@counter2</td>
-                                                                <td>@activity.KeyPerformanceIndicatorActivities.ExpectedOutcome</td>
-                                                                <td>@activity.KeyPerformanceIndicatorActivities.PlannedActivity</td>
-                                                                <td>@activity.KeyPerformanceIndicatorActivities.PerformanceIndicator</td>
-                                                                <td>
-                                                                    @activity.KeyPerformanceIndicatorActivities.PlannedDeliveryDate
-                                                                </td>
-                                                                <td>@activity.KeyPerformanceIndicatorActivities.Weight</td>
-                                                                <td>
-                                                                    <EditForm Model="activity" OnValidSubmit="@Process">
-                                                                        <InputDate @bind-Value="activity.DateDelivered" class="form-control" placeholder="Date Delivered" id="datedelivered" name="datedelivered" />
-                                                                    </EditForm>
-                                                                </td>
-                                                                <td>
-                                                                    <EditForm Model="activity" OnValidSubmit="@Process">
-                                                                        <InputNumber @bind-Value="activity.WeightedScoreSelf" max="@activity.KeyPerformanceIndicatorActivities.Weight" class="form-control" placeholder="Achieved Score" id="score" name="score" />
-                                                                    </EditForm>
-                                                                </td>
-                                                                <td>
-                                                                    <EditForm Model="activity" OnValidSubmit="@Process">
-                                                                        <InputText @bind-Value="activity.CommentSelf" class="form-control" placeholder="Comments" id="comment" name="comment" />
-                                                                    </EditForm>
-
-                                                                </td>
-                                                            </tr>
-                                                            <tr>
-                                                                <td colspan="9">
-                                                                    <SfUploader AllowedExtensions=".pdf, .doc, .docx" AutoUpload="false">
-                                                                        <UploaderEvents ValueChange="(UploadChangeEventArgs args) => OnChange(args, activity)"></UploaderEvents>
-                                                                    </SfUploader>
-                                                                </td>
-                                                            </tr>
-                                                            counter2++;
-
-                                                        }
-                                                    }
-                                                </table>
-                                                counter++;
-                                            } //end foreach
-                                            @*show section comments*@
-                                            @foreach (var comment in SectionComments)
-                                            {
-                                                if (comment.CategoryId == tmpCategory.TemplateCategoryId)
-                                                {
-                                                    <div>
-                                                        <label for="commentself"><b>Comment by Employee on Part A:</b></label>
-                                                        <EditForm Model="comment" OnValidSubmit="@Process">
-                                                            <InputTextArea @bind-Value="comment.CommentSelf" placeholder="Employee Comment" id="commentself" name="commentself" class="form-control" />
-                                                        </EditForm>
-                                                    </div>
-                                                }
-                                            }
-                                        }
-                                        else if (tmpCategory.Type == 2 || tmpCategory.Type == 3 || tmpCategory.Type == 4)
-                                        {
-                                            <table class="space-lg table table-bordered">
-                                                <tr>
-                                                    <th class="col-md-1 text-center">S/N</th>
-
-                                                    @if (tmpCategory.Type == 3)
-                                                    {
-                                                        <th>ZAQA Values</th>
-                                                    }
-                                                    else if (tmpCategory.Type == 4)
-                                                    {
-                                                        <th>Leadership Competences</th>
-                                                    }
-                                                    else
-                                                    {
-                                                        <th></th>
-                                                    }
-
-                                                    <th>Rating</th>
-                                                    <th>Comments</th>
-                                                </tr>
-                                                @foreach (FinalAppraisal det in FinalAppraisals)
-                                                {
-                                                    if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
-                                                    {
-                                                        <tr>
-                                                            <td class="col-md-1 text-center">@det.OrderNo </td>
-                                                            <td>
-                                                                <b>@det.Question</b>
-                                                                <p class="superscript">@det.SubQuestion</p>
-                                                            </td>
-                                                            <td class="col-md-3" style="max-width: 70px;">
-                                                                <EditForm Model="det" OnValidSubmit="@Process">
-                                                                    <InputSelectNumber @bind-Value="det.RatingSelf" placeholder="Rating Self" id="rating" name="rating" class="form-control">
-                                                                        <option value="0"> -- select -- </option>
-                                                                        @foreach (var item in ratings)
-                                                                        {
-                                                                            <option value="@item.Code">@item.Code - @item.Description</option>
-                                                                        }
-                                                                    </InputSelectNumber>
-                                                                </EditForm>
-                                                            </td>
-                                                            <td class="col-md-3">
-                                                                <EditForm Model="det" OnValidSubmit="@Process">
-                                                                    <InputText @bind-Value="det.AnswerSelf" class="form-control" placeholder="Comments" id="comment" name="comment" />
-                                                                </EditForm>
-
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="9">
-                                                                <SfUploader AllowedExtensions=".pdf, .doc, .docx" AutoUpload="false">
-                                                                    <UploaderEvents ValueChange="(UploadChangeEventArgs args) => OnChange(args, det)"></UploaderEvents>
-                                                                </SfUploader>
-                                                            </td>
-                                                        </tr>
-                                                    }
-                                                }
-                                            </table>
-                                        }
-                                        else if (tmpCategory.Type == 5)
-                                        {
-                                            //consolidated scores
-                                            <div class="text-left">
-                                                <button type="button" @onclick="() => UpdateScores()" class="btn btn-sm btn-info">Calculate Scores</button>
-                                            </div>
-                                            <table class="space-lg table table-bordered">
-                                                <tr>
-                                                    <th class="col-md-1 text-center">S/N</th>
-                                                    <th class="col-md-4"></th>
-                                                    <th>FORMULA</th>
-                                                    <th class="col-md-2 text-center">WEIGHTED SCORES</th>
-                                                </tr>
-                                                @foreach (FinalAppraisal det in FinalAppraisals)
-                                                {
-                                                    if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
-                                                    {
-                                                        <tr>
-                                                            <td class="col-md-1 text-center">@det.OrderNo </td>
-                                                            <td class="col-md-4">
-                                                                @det.Question
-                                                            </td>
-                                                            <td>
-                                                                @det.SubQuestion
-                                                            </td>
-                                                            <td class="col-md-2 text-center">
-                                                                @if (det.OrderNo == 1)
-                                                                {
-                                                                    if(sectionATotal == 0 && det.RatingSelf > 0)
-                                                                    sectionATotal = det.RatingSelf;
-
-                                                                    sectionAPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                    det.RatingSelf = float.Parse(Math.Round(sectionATotal,2).ToString());
-                                                                    //sectionTotal = sectionTotal + det.RatingSelf;
-                                                                }
-                                                                else if (det.OrderNo == 2)
-                                                                {
-                                                                    if (sectionBTotal == 0 && det.RatingSelf > 0)
-                                                                    sectionBTotal = det.RatingSelf;
-
-                                                                    sectionBPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                    det.RatingSelf = float.Parse(Math.Round(sectionBTotal, 2).ToString());
-                                                                    //sectionTotal = sectionTotal + det.RatingSelf;
-                                                                }
-                                                                else if (det.OrderNo == 3)
-                                                                {
-                                                                    if (sectionCTotal == 0 && det.RatingSelf > 0)
-                                                                    sectionCTotal = det.RatingSelf;
-
-                                                                    sectionCPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                    det.RatingSelf = float.Parse(Math.Round(sectionCTotal, 2).ToString());
-                                                                    // = sectionTotal + det.RatingSelf;
-                                                                }
-                                                                else if (det.OrderNo == 4)
-                                                                {
-                                                                    if (sectionDTotal == 0 && det.RatingSelf > 0)
-                                                                    sectionDTotal = det.RatingSelf;
-
-                                                                    sectionDPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                    det.RatingSelf = float.Parse(Math.Round(sectionDTotal, 2).ToString());
-                                                                    //sectionTotal = sectionTotal + det.RatingSelf;
-                                                                }
-
-                                                                <EditForm Model="det" OnValidSubmit="@Process">
-                                                                    <InputNumber @bind-Value="det.RatingSelf" class="form-control  text-center" placeholder="0" disabled />
-                                                                </EditForm>
-                                                            </td>
-                                                        </tr>
-                                                    }
-                                                }
-                                                <tr>
-                                                    <th colspan="3" ><b>OVERALL TOTAL</b></th>                                                        
-                                                    <th class="col-md-2 text-center">@( sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal )</th>
-                                                </tr>
-                                            </table>
-                                        }
-                                        else if (tmpCategory.Type == 6)
-                                        {
-                                            <div>
-                                                <button type="button" @onclick="() => Add(tmpCategory.TemplateCategoryId)" class="btn btn-outline-secondary btn-sm" title="Add New"><span class="oi oi-plus"></span></button>
-                                            </div>
-                                            //training and development
-                                            <table class="space-lg table table-bordered">
-                                                <tr>
-                                                    <th class="col-md-1 text-center">S/N</th>
-                                                    <th class="col-md-3">Weakness</th>
-                                                    <th>Proposed corrective action</th>
-                                                    <th class="col-md-2">Proposed review date</th>
-                                                    <th class="col-md-2">Actions</th>
-                                                </tr>
-                                                @foreach (var item in trainingAndDevelopments)
-                                                {
-                                                    if (item.CategoryId == @tmpCategory.TemplateCategoryId)
-                                                    {
-                                                        <tr>
-                                                            <td class="col-md-1 text-center">1 </td>
-                                                            <td class="col-md-3">
-                                                                @item.Weakness
-                                                            </td>
-                                                            <td>
-                                                                @item.CorrectiveAction
-                                                            </td>
-                                                            <td class="col-md-2 text-center">
-                                                                @item.ReviewDate
-                                                            </td>
-                                                            <td class="col-md-2">
-                                                                @if (activityStatus == 1)
-                                                                {
-                                                                    <button type="button" @onclick="() => Edit(item.TrainingAndDevelopmentId)" class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                                                    <button type="button" @onclick="() => ShowDelete(item.TrainingAndDevelopmentId)" class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
-                                                                }
-                                                                else
-                                                                {
-                                                                    <button type="button" disabled class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                                                    <button type="button" disabled class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
-                                                                }
-                                                            </td>
-                                                        </tr>
-                                                    }
-                                                }
-                                            </table>
-                                        }
-                                        else if (tmpCategory.Type == 7)
-                                        {
-                                            //recommendation
-                                            //@*show section comments*@
-                                            @foreach (var comment in SectionComments)
-                                            {
-                                                if (comment.CategoryId == tmpCategory.TemplateCategoryId)
-                                                {
-                                                    <div style="border: 1px solid #000000; padding: 10px 10px;">
-                                                        <label for="commentself"><b>Overall Comments By Employee: -</b></label>
-                                                        <EditForm Model="comment" OnValidSubmit="@Process">
-                                                            <InputTextArea @bind-Value="comment.CommentSelf" placeholder="Employee Overall Comment" id="commentself" name="commentself" class="form-control" />
-                                                        </EditForm>
-                                                    </div>
-                                                }
-                                            }
-                                        }
-
-                                    </div>
-
+                                <div>
+                                    <label for="commentself"><b>Comment by Employee on Part A:</b></label>
+                                    <EditForm Model="comment" OnValidSubmit="@Process">
+                                        <InputTextArea @bind-Value="comment.CommentSelf" placeholder="Employee Comment" id="commentself" name="commentself" class="form-control" />
+                                    </EditForm>
                                 </div>
-
+                                <div>
+                                    <label for="commentself"><b>Comment by Supervisor on Part A:</b></label>
+                                    <EditForm Model="comment" OnValidSubmit="@Process">
+                                        <InputTextArea @bind-Value="comment.CommentSupervisor" placeholder="Supervisor Comment" id="commentself" name="commentself" class="form-control" />
+                                    </EditForm>
+                                </div>
                             }
+                        }
+                    }
+                    else if (tmpCategory.Type == 2 || tmpCategory.Type == 3 || tmpCategory.Type == 4)
+                    {
+                        <table class="space-lg table table-bordered" style="border: 1px solid #000000;">
+                            <tr style="border: 1px solid #000000;">
+                                <th class="col-md-1 text-center">S/N</th>
 
-                        </div>
-                    </div>
+                                @if (tmpCategory.Type == 3)
+                                {
+                                    <th style="border: 1px solid #000000;">ZAQA Values</th>
+                                }
+                                else if (tmpCategory.Type == 4)
+                                {
+                                    <th style="border: 1px solid #000000;">Leadership Competences</th>
+                                }
+                                else
+                                {
+                                    <thstyle ="border: 1px solid #000000;"></thstyle>
+                                }
 
+                                <th style="border: 1px solid #000000;">Rating</th>
+                                <th style="border: 1px solid #000000;">Comments</th>
+                            </tr>
+                            @foreach (FinalAppraisal det in FinalAppraisals)
+                            {
+                                if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
+                                {
+                                    <tr style="border: 1px solid #000000;">
+                                        <td class="col-md-1 text-center" style="border: 1px solid #000000;">@det.OrderNo </td>
+                                        <td style="border: 1px solid #000000;">
+                                            <b>@det.Question</b>
+                                            <p class="superscript">@det.SubQuestion</p>
+                                        </td>
+                                        <td class="col-md-3" style="max-width: 70px;border: 1px solid #000000;">
+                                            <EditForm Model="det" OnValidSubmit="@Process">
+                                                <InputSelectNumber @bind-Value="det.RatingSupervisor" placeholder="Rating Self" id="rating" name="rating" class="form-control">
+                                                    <option value="0"> -- select -- </option>
+                                                    @foreach (var item in ratings)
+                                                    {
+                                                        <option value="@item.Code">@item.Code - @item.Description</option>
+                                                    }
+                                                </InputSelectNumber>
+                                            </EditForm>
+                                        </td>
+                                        <td class="col-md-3" style="border: 1px solid #000000;">
+                                            @det.AnswerSupervisor
+                                        </td>
+                                    </tr>
+                                    
+                                }
+                            }
+                        </table>
+                    }
+                    else if (tmpCategory.Type == 5)
+                    {
+                        //consolidated scores                        
+                        sectionATotal = 0;
+                        sectionBTotal = 0;
+                        sectionCTotal = 0;
+                        sectionDTotal = 0;
+                        
+                        
+
+                        <table class="space-lg table table-bordered" style="border: 1px solid #000000;">
+                            <tr style="border: 1px solid #000000;">
+                                <th class="col-md-1 text-center" style="border: 1px solid #000000;">S/N</th>
+                                <th class="col-md-4" style="border: 1px solid #000000;"></th>
+                                <th style="border: 1px solid #000000;">FORMULA</th>
+                                <th class="col-md-2 text-center" style="border: 1px solid #000000;">WEIGHTED SCORES</th>
+                            </tr>
+                            @foreach (FinalAppraisal det in FinalAppraisals)
+                            {
+                                if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
+                                {
+                                    <tr style="border: 1px solid #000000;">
+                                        <td class="col-md-1 text-center" style="border: 1px solid #000000;">@det.OrderNo </td>
+                                        <td class="col-md-4" style="border: 1px solid #000000;">
+                                            @det.Question
+                                        </td>
+                                        <td style="border: 1px solid #000000;">
+                                            @det.SubQuestion
+                                        </td>
+                                        <td class="col-md-2 text-center" style="border: 1px solid #000000;">
+                                            @if (det.OrderNo == 1)
+                                            {
+                                                if (sectionATotal == 0 && det.RatingSupervisor > 0)
+                                                    sectionATotal = det.RatingSupervisor;
+
+                                                sectionAPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                det.RatingSupervisor = float.Parse(Math.Round(sectionATotal,2).ToString());
+                                                //sectionTotal = sectionTotal + det.RatingSelf;
+                                            }
+                                            else if (det.OrderNo == 2)
+                                            {
+                                                if (sectionBTotal == 0 && det.RatingSupervisor > 0)
+                                                    sectionBTotal = det.RatingSupervisor;
+
+                                                sectionBPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                det.RatingSupervisor = float.Parse(Math.Round(sectionBTotal, 2).ToString());
+                                                //sectionTotal = sectionTotal + det.RatingSelf;
+                                            }
+                                            else if (det.OrderNo == 3)
+                                            {
+                                                if (sectionCTotal == 0 && det.RatingSupervisor > 0)
+                                                    sectionCTotal = det.RatingSupervisor;
+
+                                                sectionCPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                det.RatingSupervisor = float.Parse(Math.Round(sectionCTotal, 2).ToString());
+                                                // = sectionTotal + det.RatingSelf;
+                                            }
+                                            else if (det.OrderNo == 4)
+                                            {
+                                                if (sectionDTotal == 0 && det.RatingSupervisor > 0)
+                                                    sectionDTotal = det.RatingSupervisor;
+
+                                                sectionDPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                det.RatingSupervisor = float.Parse(Math.Round(sectionDTotal, 2).ToString());
+                                                //sectionTotal = sectionTotal + det.RatingSelf;
+                                            }
+
+                                            <EditForm Model="det" OnValidSubmit="@Process">
+                                                <InputNumber @bind-Value="det.RatingSupervisor" class="form-control  text-center" placeholder="0" disabled />
+                                            </EditForm>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            <tr style="border: 1px solid #000000;">
+                                <th colspan="3" style="border: 1px solid #000000;"><b>OVERALL TOTAL</b></th>
+                                <th class="col-md-2 text-center" style="border: 1px solid #000000;">@(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal)</th>
+                            </tr>
+                        </table>
+
+                        <table class="space-lg col-lg-12 col-md-12 col-sm-12" style="border: 1px solid #000000;">
+                            <tr style="border: 1px solid #000000;">
+                                <td colspan="2" style="border: 1px solid #000000;"><b>OVERALL RATING</b></td>
+                                <td class="col-lg-2 col-md-2 col-sm-2" style="border: 1px solid #000000;"><b>INDIVIDUAL SCORE</b></td>
+                                <td class="col-lg-2 col-md-2 col-sm-2" style="border: 1px solid #000000;"><b>PLEASE TICK APPLICABLE TO EMPLOYEE</b></td>
+                            </tr>
+                            <tr style="border: 1px solid #000000;">
+                                <td class="col-lg-1 col-md-1 col-sm-1 text-center" style="border: 1px solid #000000;">1</td>
+                                <td class="col-lg-7 col-md-7 col-sm-7" style="border: 1px solid #000000;">
+                                    <b>Unsatisfactory</b>
+                                    <p>The employee did not meet expected performance on targets set. The employee may also, not have demonstrated the required competences in carrying out their duties. The employee cannot be considered for an adjustment to salary and disciplinary action should be taken in line with the ZAQA Disciplinary Code and Grievances Procedure</p>
+                                </td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">0% – 40%</td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">
+                                    @if ((sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal) <= 40)
+                                    {
+                                        <img src="./images/tick.png" style="width:50px;height:50px;" />
+                                    }
+                                </td>
+                            </tr>
+                            <tr style="border: 1px solid #000000;">
+                                <td class="col-lg-1 col-md-1 col-sm-1 text-center" style="border: 1px solid #000000;">2</td>
+                                <td class="col-lg-7 col-md-7 col-sm-7" style="border: 1px solid #000000;">
+                                    <b>Under Performing</b>
+                                    <p>The employee achieved some of the targets but is still performing far below what is expected. The employee may also not have demonstrated the required competences in carrying out their duties. No upward adjustment to salary will be given. The employee will be put on a performance plan. If no improvement is recorded, the employee will be dealt with in line with the ZAQA Disciplinary Code and Grievances Procedure.</p>
+                                </td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">41% - 54%</td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">
+                                    @if ((sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal) >= 41 && 
+                                    (sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal) <= 54)
+                                    {
+                                        <img src="./images/tick.png" style="width:50px;height:50px;" />
+                                    }
+                                </td>
+                            </tr>
+                            <tr style="border: 1px solid #000000;">
+                                <td class="col-lg-1 col-md-1 col-sm-1 text-center" style="border: 1px solid #000000;">3</td>
+                                <td class="col-lg-7 col-md-7 col-sm-7" style="border: 1px solid #000000;">
+                                    <b>Average / Satisfactory</b>
+                                    <p>The employee achieved between 50% and 59% of the targets set. However, the employee did not exhibit innovation in carrying out their duties. They can be considered for an inflationary salary adjustment.</p>
+                                </td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">55% - 64%</td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">
+                                    @if ((sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal) >= 55 && 
+                                    (sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal) <= 64)
+                                    {
+                                        <img src="./images/tick.png" style="width:50px;height:50px;" />
+                                    }
+                                </td>
+                            </tr>
+                            <tr style="border: 1px solid #000000;">
+                                <td class="col-lg-1 col-md-1 col-sm-1 text-center" style="border: 1px solid #000000;">4</td>
+                                <td class="col-lg-7 col-md-7 col-sm-7" style="border: 1px solid #000000;">
+                                    <b>Commendable</b>
+                                    <p>The employee frequently plans/organizes work to timely and effectively accomplish job duties with appropriate use of resources. They also suggest/implement improvements and exceed organizational work/safety rules and standards. The employee will be considered for both inflationary and performance-based adjustments to his/her salary.</p>
+                                </td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">65% - 84%</td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">
+                                    @if ((sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal) >= 65 && 
+                                    (sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal) <= 84)
+                                    {
+                                        <img src="./images/tick.png" style="width:50px;height:50px;" />
+                                    }
+                                </td>
+                            </tr>
+                            <tr style="border: 1px solid #000000;">
+                                <td class="col-lg-1 col-md-1 col-sm-1 text-center" style="border: 1px solid #000000;">5</td>
+                                <td class="col-lg-7 col-md-7 col-sm-7" style="border: 1px solid #000000;">
+                                    <b>Exceptional</b>
+                                    <p>The employee’s work reflects maximum innovative use of time and resources to consistently surpass expectations and improve operations. The employee serves as role models with regard to work policies, work standards and how s/he relate with both internal external customers. The employee will be considered for both inflationary and performance-based adjustment. In addition, they will receive a notch addition to their salary.</p>
+                                </td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">Above 84%</td>
+                                <td class="col-lg-2 col-md-2 col-sm-2 text-center" style="border: 1px solid #000000;">
+                                    @if ((sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal) > 84)
+                                    {
+                                        <img src="./images/tick.png" style="width:50px;height:50px;" />
+                                    }
+                                </td>
+                            </tr>
+                        </table>
+                    }
+                    else if (tmpCategory.Type == 6)
+                    {
+                        
+                        //training and development
+                        <table class="space-lg table table-bordered" style="border: 1px solid #000000;">
+                            <tr style="border: 1px solid #000000;">
+                                <th class="col-md-1 text-center" style="border: 1px solid #000000;">S/N</th>
+                                <th class="col-md-3" style="border: 1px solid #000000;">Weakness</th>
+                                <th style="border: 1px solid #000000;">Proposed corrective action</th>
+                                <th class="col-md-2" style="border: 1px solid #000000;">Proposed review date</th>                                
+                            </tr>
+                            @foreach (var item in trainingAndDevelopments)
+                            {
+                                if (item.CategoryId == @tmpCategory.TemplateCategoryId)
+                                {
+                                    <tr style="border: 1px solid #000000;">
+                                        <td class="col-md-1 text-center" style="border: 1px solid #000000;">1 </td>
+                                        <td class="col-md-3" style="border: 1px solid #000000;">
+                                            @item.Weakness
+                                        </td>
+                                        <td style="border: 1px solid #000000;">
+                                            @item.CorrectiveAction
+                                        </td>
+                                        <td class="col-md-2 text-center" style="border: 1px solid #000000;">
+                                            @item.ReviewDate
+                                        </td>
+                                        
+                                    </tr>
+                                }
+                            }
+                        </table>
+                    }
+                    else if (tmpCategory.Type == 7)
+                    {
+                        //recommendation
+                        //@*show section comments*@
+                        @foreach (var comment in SectionComments)
+                        {
+                            if (comment.CategoryId == tmpCategory.TemplateCategoryId)
+                            {
+                                <div>
+                                    <label for="commentself"><b>Overall Comments By Employee: -</b></label>
+                                    <EditForm Model="comment" OnValidSubmit="@Process">
+                                        <InputTextArea @bind-Value="comment.CommentSelf" placeholder="Employee Overall Comment" id="commentself" name="commentself" class="form-control" />
+                                    </EditForm>
+                                </div>
+                                <div>
+                                    <label for="commentsupervisor"><b>Overall Comments By Supervisor: -</b></label>
+                                    <EditForm Model="comment" OnValidSubmit="@Process">
+                                        <InputTextArea @bind-Value="comment.CommentSupervisor" placeholder="Supervisor Overall Comment" id="commentsupervisor" name="commentsupervisor" class="form-control" />
+                                    </EditForm>
+                                </div>
+                            }
+                        }
+                    }
 
                 </div>
 
-            }
-        </div>
+                
 
-        <div style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
-            <button type="button" @onclick="() => ExportToPdf()" class="btn btn-lg btn-success">Print Report</button>
+            }
+
+
+
+                
+
+        }
+        
+
+        <div class="no-print" style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
+            <button type="button" @onclick="() => ExportToPdf()" class="btn btn-lg btn-success">Export Report</button>
         </div>
     }
     else
@@ -489,6 +647,7 @@ else
     private ZAQA.SHARED.KeyPerformanceIndicator keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
     private ZAQA.SHARED.KeyPerformanceIndicatorActivities keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.User supervisor = new SHARED.User();
     private ZAQA.SHARED.Settings settings = new SHARED.Settings();
     private ZAQA.SHARED.TrainingAndDevelopment trainingAndDevelopment = new SHARED.TrainingAndDevelopment();
     private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicator> keyPerformanceIndicators { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicator>();
@@ -502,7 +661,7 @@ else
     private IEnumerable<ZAQA.SHARED.Rating> ratings { get; set; } = new List<ZAQA.SHARED.Rating>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.SectionComments> SectionComments { get; set; } = new List<ZAQA.SHARED.SectionComments>();
-    
+
 
     private ZAQA.SHARED.Template template = new SHARED.Template();
     private ZAQA.SHARED.TemplateDetail templateDetail = new SHARED.TemplateDetail();
@@ -530,13 +689,13 @@ else
     private float sectionCTotal = 0, sectionCPercentage = 0;
     private float sectionDTotal = 0, sectionDPercentage = 0;
     private float sectionTotal = 0;
-    
+
     private string username;
     private string email;
     private string firstname;
     private string lastname;
     bool loading = false;
-    
+
     protected override async void OnInitialized()
     {
         loading = true;
@@ -568,19 +727,22 @@ else
             //user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
 
             loggedInUser = userId;
-            
-            LoadAppraisal();
-            
+
+            LoadAppraisal();            
+
             Users = userRepo.GetAllComplete().ToList();
         }
 
-        
-        
+        UpdateScores();
+        StateHasChanged();
+
     }
 
     protected async Task ExportToPdf()
     {
-        //ExportService exportService = new ExportService();
+        print = true;
+        StateHasChanged();
+
         using (MemoryStream excelStream = exportService.CreatePdf(UriHelper.Uri))
         {
             await JSRuntime.SaveAs("HTMLToPDF.pdf", excelStream.ToArray());
@@ -593,11 +755,12 @@ else
         StateHasChanged();
 
         user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        supervisor = userRepo.GetAllComplete().Where(u => u.UserId == user.SupervisorId).FirstOrDefault();
 
         UserKpis = userKpiRepo.GetAllComplate().Where(u => u.UserId == user.UserId).ToList();
         FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
         KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(a => a.UserId == user.UserId).ToList();
-    
+
         if (user.Position != null)
             keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.PositionId == user.Position.PositionId).ToList();
 
@@ -611,6 +774,7 @@ else
 
         if (FinalAppraisals.Any())
             activityStatus = FinalAppraisals.FirstOrDefault().Status;
+
         
         loading = false;
         StateHasChanged();
@@ -900,7 +1064,7 @@ else
 
         foreach (var item in UserKpis)
         {
-            sectionATotal = sectionATotal + item.WeightedScoreSelf;
+            sectionATotal = sectionATotal + item.WeightedScoreSupervisor;
         }
         if (sectionATotal > 0)
         {
@@ -912,17 +1076,17 @@ else
         {
             if (item.Type == 2)
             { 
-                sectionBTotal = sectionBTotal + int.Parse(item.RatingSelf.ToString());
+                sectionBTotal = sectionBTotal + int.Parse(item.RatingSupervisor.ToString());
                 secBTotal += 5;
             }
             else if (item.Type == 3)
             {
-                sectionCTotal = sectionCTotal + int.Parse(item.RatingSelf.ToString());
+                sectionCTotal = sectionCTotal + int.Parse(item.RatingSupervisor.ToString());
                 SecCTotal += 5;
             }
             else if (item.Type == 4)
             {
-                sectionDTotal = sectionDTotal + int.Parse(item.RatingSelf.ToString());
+                sectionDTotal = sectionDTotal + int.Parse(item.RatingSupervisor.ToString());
                 secDTotal += 5;
             }
         }

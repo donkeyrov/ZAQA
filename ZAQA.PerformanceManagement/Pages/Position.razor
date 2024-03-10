@@ -92,12 +92,12 @@
                             </div>
                             <div class="row col-lg-12 col-md-12 space-lg">
                                 <div class="col-lg- 6 col-md-6">
-                                    <label for="mannumber">Man Number</label>
-                                    <InputText @bind-Value="position.ManNumber" placeholder="Man Number" id="mannumber" name="mannumber" class="form-control" />
+                                    <label for="hod">Is Head of Department</label>
+                                    <InputCheckbox @bind-Value="position.Hod" placeholder="Is HOD" id="hod" name="hod" class="checkbox" />
                                 </div>
                                 <div class="col-lg- 6 col-md-6">
-                                    <label for="hierarchy">Hierarchy</label>
-                                    <InputNumber @bind-Value="position.Hierarchy" placeholder="Hierarchy" id="hierarchy" name="hierarchy" class="form-control" />
+                                    <label for="ceo">Is CEO</label>
+                                    <InputCheckbox @bind-Value="position.Ceo" placeholder="Is CEO" id="ceo" name="ceo" class="checkbox" />
                                 </div>
                             </div>
 
@@ -193,7 +193,7 @@
         JobGrades = jobGradeRepo.GetAll();
         status = statusRepo.GetAll();
         positions = Service.GetAllComplete();
-        
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -209,24 +209,24 @@
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 UriHelper.NavigateTo("/home");
             }
-    
+
         }
         catch
         {
 
         }
-    #endregion
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -234,7 +234,7 @@
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         loading = false;
         StateHasChanged();
     }
@@ -244,7 +244,10 @@
         closeModal();
 
         if (string.IsNullOrEmpty(position.ManNumber))
+        {
             position.ManNumber = "0000";
+            position.Hierarchy = 0;
+        }
 
         if (string.IsNullOrEmpty(position.PositionId.ToString()) || position.PositionId == 0)
         {

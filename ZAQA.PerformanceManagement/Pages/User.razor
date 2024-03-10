@@ -42,10 +42,10 @@
             
             <div class="row col-lg-12 col-md-12 space-md">
                 <div class="col-lg-4 col-md-4 pull-right">
-                    <label>Branch</label>
+                    <label>Station</label>
                 </div>
                 <div class="col-lg-8 col-md-8">
-                    <InputSelectNumber name="branch" @bind-Value="user.BranchId" class="form-control" placeholder="Branch">
+                    <InputSelectNumber name="branch" @bind-Value="user.BranchId" class="form-control" placeholder="Station">
                         <option value="0">-- select --</option>
                         @foreach (var branch in branches)
                         {
@@ -351,11 +351,11 @@ else{
     private List<ZAQA.SHARED.JobTitle> titles = new List<SHARED.JobTitle>();
     private List<ZAQA.SHARED.Gender> genders = new List<SHARED.Gender>();
     private List<ZAQA.SHARED.JobGrade> jobGrades = new List<SHARED.JobGrade>();
-    
+
     private List<ZAQA.SHARED.Town> towns = new List<SHARED.Town>();   
     private List<ZAQA.SHARED.Section> sections = new List<SHARED.Section>();
     private List<ZAQA.SHARED.Position> positions = new List<SHARED.Position>();
-    
+
     private List<ZAQA.SHARED.Role> profiles { get; set; } = new List<ZAQA.SHARED.Role>();
     private List<ZAQA.SHARED.UserRole> userRoles { get; set; } = new List<ZAQA.SHARED.UserRole>();
 
@@ -389,7 +389,7 @@ else{
             user = Service.Get(userId);
             confirmPassword = user.Password;
         }
-        
+
         StateHasChanged();
     }
 
@@ -407,27 +407,25 @@ else{
             user = Service.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-        profiles = roleRepo.GetAll().Where(r => r.Active == true).ToList();
-        userRoles = userRoleRepo.GetAllComplete().Where(u => u.UserId == userId).ToList();
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 //UriHelper.NavigateTo("/home");
             }
-    
+
         }
         catch
         {
 
         }
-    #endregion
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -435,7 +433,11 @@ else{
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
+        profiles = roleRepo.GetAll().Where(r => r.Active == true).ToList();
+        userRoles = userRoleRepo.GetAllComplete().Where(u => u.UserId == userId).ToList();
+        users = Service.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).ToList();
+
         loading = false;
         StateHasChanged();
     }
@@ -474,18 +476,18 @@ else{
             user.EmployeeType = null;
             user.Position = null;
             user.Section = null;
-           
+
             bool added = Service.Add(user);
-            
+
             if(added)
             {
-              toastService.ShowSuccess("User has been created", "System Information");
+                toastService.ShowSuccess("User has been created", "System Information");
             }
             else
             {
-              toastService.ShowError("An error occurred! user has not been created", "System Information");
+                toastService.ShowError("An error occurred! user has not been created", "System Information");
             }
-            
+
         }
         else
         {
@@ -494,13 +496,13 @@ else{
 
             if (updated)
             {
-                 toastService.ShowInfo("User has been updated!", "System Information");
+                toastService.ShowInfo("User has been updated!", "System Information");
             }
             else
             {
                 toastService.ShowError("An Error occurred. user has been NOT updated!", "System Information");
             }
-           
+
         }
 
 
@@ -517,6 +519,7 @@ else{
     protected void NewUser()
     {
         user = new SHARED.User();
+        userRoles = new List<UserRole>();
         confirmPassword = "";
         LoadLists();
         StateHasChanged();
@@ -597,8 +600,7 @@ else{
         employeeTypes = empRepo.GetAll().ToList();
         towns = townRepo.GetAll().ToList();
         sections = sectionRepo.GetallSectionsWithDepartments().OrderBy(o=> o.Name).ToList();
-        positions = positionRepo.GetAllComplete().OrderBy(o=> o.ShortDesc).ToList();
-        users = Service.GetAllComplete().ToList();
+        positions = positionRepo.GetAllComplete().OrderBy(o=> o.ShortDesc).ToList();        
     }
 
 }

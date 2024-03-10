@@ -1296,12 +1296,18 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("PositionId"), 1L, 1);
 
+                    b.Property<bool>("Ceo")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Hierarchy")
                         .HasColumnType("int");
+
+                    b.Property<bool>("Hod")
+                        .HasColumnType("bit");
 
                     b.Property<int>("JobGradeId")
                         .HasColumnType("int");
