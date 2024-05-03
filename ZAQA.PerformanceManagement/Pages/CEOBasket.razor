@@ -572,7 +572,7 @@ else
                         }
                         else if (activityStatus == 5)
                         {
-                            <h3>Appraisal Completed By CEO!!</h3>
+                            <h3>Review Completed By CEO!!</h3>
                         }
                         else if (activityStatus < 2)
                         {
@@ -720,13 +720,16 @@ else
             return;
         }
 
-        UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 4).ToList();
-
-        Users = new List<SHARED.User>();
-        foreach (var item in UserKpis)
+        if(user != null)
         {
-            if (!Users.Contains(item.User))
-                Users.Add(item.User);
+            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 4 && user.Position.Ceo == true).ToList();
+
+            Users = new List<SHARED.User>();
+            foreach (var item in UserKpis)
+            {
+                if (!Users.Contains(item.User))
+                    Users.Add(item.User);
+            }
         }
 
         loading = false;

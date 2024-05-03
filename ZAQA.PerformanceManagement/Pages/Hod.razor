@@ -565,14 +565,14 @@ else
                         {
                             <h3>Appraisal Completed By Supervisor!!</h3>
                         }
-                        else if (activityStatus == 4)
+                        else if (activityStatus == 6)
                         {
-                            <h3>Appraisal Submitted to CEO!!</h3>
+                            <h3>Apprisal Submitted to HOD!!</h3>
                             <button type="button" @onclick="() => { sendBack = true;}" class="btn btn-lg btn-success">Complete Appraisal</button>
                         }
                         else if (activityStatus == 5)
                         {
-                            <h3>Appraisal Completed By CEO!!</h3>
+                            <h3>Review Completed By CEO!!</h3>
                         }
                         else if (activityStatus < 2)
                         {
@@ -720,15 +720,17 @@ else
             return;
         }
 
-        UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 8).ToList();
-
-        Users = new List<SHARED.User>();
-        foreach (var item in UserKpis)
+        if (user != null)
         {
-            if (!Users.Contains(item.User))
-                Users.Add(item.User);
-        }
+            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true).ToList();
 
+            Users = new List<SHARED.User>();
+            foreach (var item in UserKpis)
+            {
+                if (!Users.Contains(item.User))
+                    Users.Add(item.User);
+            }
+        }
         loading = false;
         StateHasChanged();
     }
@@ -845,27 +847,27 @@ else
 
         foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
         {
-            item.Status = 6;
+            item.Status = 8;
 
         }
         finalAppraisalRepo.UpdateRange(FinalAppraisals);
 
         foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
         {
-            item.Status = 6;
+            item.Status = 8;
 
         }
         userKpiRepo.UpdateRange(UserKpis);
 
         foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
-            item.Status = 6;
+            item.Status = 8;
         }
         commentRepo.UpdateRange(SectionComments);
 
         foreach (var item in trainingAndDevelopments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
-            item.Status = 6;
+            item.Status = 8;
         }
         trainingRepo.UpdateRange(trainingAndDevelopments);
 
@@ -895,7 +897,7 @@ else
             if (!Users.Contains(item.User))
                 Users.Add(item.User);
         }
-        activityStatus = 5;
+        activityStatus = 8;
         StateHasChanged();
     }
 

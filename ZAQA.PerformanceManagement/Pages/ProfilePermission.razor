@@ -35,18 +35,19 @@
 
                 <div class="card">
                     <div class="card-header" id="headingOne">
-                        <h5 class="mb-0">
-                            <button class="btn btn-link" data-toggle="collapse" data-target="#@id" aria-expanded="true" aria-controls="collapseOne">
+                        <div class="row">
+                            <div class="col-md-1 col-sm-2 col-lg-1">
                                 <input type="checkbox" checked=@Checked
-                           @onchange="eventArgs => { CheckboxClicked(item.ModuleId, eventArgs.Value); }" /> &nbsp;
-                                @item.Name
-                            </button>
-                        </h5>
+                                       @onchange="eventArgs => { CheckboxClicked(item.ModuleId, eventArgs.Value); }" /> &nbsp;
+                            </div>
+                            <div class="col-md-11 col-sm-10 col-lg-11">
+                                <h5 class="card-title">@item.Name</h5>                             
+                            </div>
+                        </div>
                     </div>
 
                     <div id="@id" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
-                        <div class="card-body">
-                            @item.SubText
+                        <div class="card-body">                            
                             @foreach (var item2 in menuList)
                             {
                                 @if (item2.ParentModuleId == item.ModuleId)
@@ -63,13 +64,15 @@
 
                                     <div class="card">
                                         <div class="card-header" id="headingOne">
-                                            <h5 class="mb-0">
-                                                <button class="btn btn-link" data-toggle="collapse" data-target="#@id2" aria-expanded="true" aria-controls="collapseOne">
+                                            <div class="row">
+                                                <div class="col-md-1 col-sm-2 col-lg-1">
                                                     <input type="checkbox" checked=@Checked2
-                                       @onchange="eventArgs => { CheckboxClicked(item2.ModuleId, eventArgs.Value); }" /> &nbsp;
-                                                    {@item.Name}&nbsp; @item2.Name
-                                                </button>
-                                            </h5>
+                                                           @onchange="eventArgs => { CheckboxClicked(item2.ModuleId, eventArgs.Value); }" /> &nbsp;
+                                                </div>
+                                                <div class="col-md-11 col-sm-10 col-lg-11">                                                    
+                                                    <h6 class="card-subtitle mb-2 text-muted">@item2.Name</h6>
+                                                </div>
+                                            </div>
                                         </div>
 
                                         <div id="@id2" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
@@ -88,21 +91,13 @@
                                                                 Checked3 = true;
                                                             }
                                                         }
-
-                                                        <div class="card">
-                                                            <div class="card-header" id="headingOne">
-                                                                <h5 class="mb-0">
-                                                                    <button class="btn btn-link" data-toggle="collapse" data-target="#@id3" aria-expanded="true" aria-controls="collapseOne">
-                                                                        <input type="checkbox" checked=@Checked3 @onchange="eventArgs => { CheckboxClicked(item3.ModuleId, eventArgs.Value); }" /> &nbsp;
-                                                                        {@item.Name}&nbsp;{@item2.Name}&nbsp; @item3.Name
-                                                                    </button>
-                                                                </h5>
+                                                        
+                                                        <div class="row">
+                                                            <div class="col-md-1 col-sm-2 col-lg-1">
+                                                                <input type="checkbox" checked=@Checked3 @onchange="eventArgs => { CheckboxClicked(item3.ModuleId, eventArgs.Value); }" /> &nbsp;
                                                             </div>
-
-                                                            <div id="@id3" class="collapse show" aria-labelledby="headingOne" data-parent="#accordion">
-                                                                <div class="card-body">
-                                                                    @item3.SubText
-                                                                </div>
+                                                            <div class="col-md-11 col-sm-10 col-lg-11">
+                                                                <h7 class="card-subtitle mb-2 text-muted">@item3.Name</h7>
                                                             </div>
                                                         </div>
                                                     }
@@ -188,6 +183,16 @@ else
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            //load profile modules
+            var mylist = roleModuleRepo.GetAllProfileModules().Where(p => p.RoleId == profileId).ToList();
+            SelectedValues.Clear();
+
+            foreach (var item in mylist)
+            {
+                if (!SelectedValues.Contains(item.ModuleId))
+                    SelectedValues.Add(item.ModuleId);
+            }
         }
 
     #region Security check
@@ -216,15 +221,7 @@ else
             return;
         }
 
-        //load profile modules
-        var mylist = roleModuleRepo.GetAllProfileModules().Where(p => p.RoleId == profileId).ToList();
-        //SelectedValues.Clear();
-
-        foreach (var item in mylist)
-        {
-            if(!SelectedValues.Contains(item.ModuleId))
-                SelectedValues.Add(item.ModuleId);
-        }
+        
 
         loading = false;
         StateHasChanged();
@@ -246,7 +243,7 @@ else
                 SelectedValues.Remove(aSelectedId);
             }
         }
-        //StateHasChanged();
+        StateHasChanged();
     }
 
     public async void Processed()

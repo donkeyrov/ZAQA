@@ -45,7 +45,7 @@
                 @if (userRoles.Contains("Performance Mgt"))
                 {
                     <NavLink class="nav-link bold" @onclick="() => { clickedMenu = 1; }">
-                        <span class="oi oi-plus" aria-hidden="true"></span> Performance Mgt
+                        <span class="oi oi-task" aria-hidden="true"></span> Performance Mgt
                     </NavLink>
                 }
                 @if (expandSubNav && clickedMenu == 1)
@@ -91,7 +91,7 @@
                     }
                     @if (userRoles.Contains("Appraisal (Self)"))
                     {
-                        <NavLink class="nav-link sub-menu" href="/kpiself" @onclick="() => { clickedMenu = 15; }">
+                        <NavLink class="nav-link sub-menu" title="" href="/kpiself" @onclick="() => { clickedMenu = 15; }">
                             <span class="oi oi-minus"></span> Appraisal (Self)
                         </NavLink>
                     }
@@ -105,6 +105,12 @@
                     {
                         <NavLink class="nav-link sub-menu" href="/kpiconfirmation" @onclick="() => { clickedMenu = 36; }">
                             <span class="oi oi-minus"></span> Appraisal Confirmation
+                        </NavLink>
+                    }
+                    @if (userRoles.Contains("HOD Basket"))
+                    {
+                        <NavLink class="nav-link sub-menu" href="/hodbasket" @onclick="() => { clickedMenu = 57; }">
+                            <span class="oi oi-minus"></span> HOD Basket
                         </NavLink>
                     }
                     @if (userRoles.Contains("HR Basket"))
@@ -180,7 +186,7 @@
         @if (userRoles.Contains("Reports"))
         {
             <NavLink class="nav-link nav-link bold" @onclick="() => { clickedMenu = 3; }">
-                <span class="oi oi-list-rich" aria-hidden="true"></span> Reports
+                <span class="oi oi-folder" aria-hidden="true"></span> Reports
             </NavLink>
         }
         @if (expandSubNav && clickedMenu == 3)
@@ -189,111 +195,111 @@
             {
                 string link = $"/kpiselfreport/{@userId}";
                 <NavLink class="nav-link nav-link sub-menu" target="_blank" href=@link >
-                    <span class="oi oi-minus" aria-hidden="true"></span> Appraisal Report
+                        <span class="oi oi-document" aria-hidden="true"></span> Appraisal Report
                 </NavLink>
             }
             @if (userRoles.Contains("Sub2"))
             {
                     <NavLink class="nav-link nav-link sub-menu" target="_blank" href="">
-                    <span class="oi oi-minus" aria-hidden="true"></span> Sub2
+                        <span class="oi oi-document" aria-hidden="true"></span> Sub2
                 </NavLink>
             }
             <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 80; }">
-                <span class="oi oi-minus"></span> Performance Ind. Reports
+                    <span class="oi oi-document"></span> Performance Ind. Reports
             </NavLink>
             @if (expandSubMenu && clickedSubMenu == 80)
             {
                 @if (userRoles.Contains("Nominations"))
                 {
                     <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
-                        <span class="oi oi-ellipses"></span> Nominations
+                            <span class="oi oi-file"></span> Nominations
                     </NavLink>
                 }
                 @if (userRoles.Contains("Approve Nominations"))
                 {
                     <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
-                        <span class="oi oi-ellipses"></span> Approve Nominations
+                            <span class="oi oi-file"></span> Approve Nominations
                     </NavLink>
                 }
                 @if (userRoles.Contains("Feedback Form"))
                 {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
-                        <span class="oi oi-ellipses"></span> Feedback Form
+                            <span class="oi oi-file"></span> Feedback Form
                     </NavLink>
                 }
             }
 
             <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 90; }">
-                <span class="oi oi-minus"></span> Performance Mgt Reports
+                    <span class="oi oi-document"></span> Performance Mgt Reports
             </NavLink>
             @if (expandSubMenu && clickedSubMenu == 90)
             {
                 @if (userRoles.Contains("Nominations"))
                 {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
-                        <span class="oi oi-ellipses"></span> Nominations
+                            <span class="oi oi-file"></span> Nominations
                     </NavLink>
                 }
                 @if (userRoles.Contains("Approve Nominations"))
                 {
                     <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
-                        <span class="oi oi-ellipses"></span> Approve Nominations
+                            <span class="oi oi-file"></span> Approve Nominations
                     </NavLink>
                 }
                 @if (userRoles.Contains("Feedback Form"))
                 {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
-                        <span class="oi oi-ellipses"></span> Feedback Form
+                            <span class="oi oi-file"></span> Feedback Form
                     </NavLink>
                 }
             }
 
             <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 100; }">
-                <span class="oi oi-minus"></span> User Mgt Reports
+                    <span class="oi oi-document"></span> User Mgt Reports
             </NavLink>
             @if (expandSubMenu && clickedSubMenu == 100)
                 {
                     @if (userRoles.Contains("Nominations"))
                     {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
-                            <span class="oi oi-ellipses"></span> Nominations
+                            <span class="oi oi-file"></span> Nominations
                         </NavLink>
                     }
                     @if (userRoles.Contains("Approve Nominations"))
                     {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
-                            <span class="oi oi-ellipses"></span> Approve Nominations
+                            <span class="oi oi-file"></span> Approve Nominations
                         </NavLink>
                     }
                     @if (userRoles.Contains("Feedback Form"))
                     {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
-                            <span class="oi oi-ellipses"></span> Feedback Form
+                            <span class="oi oi-file"></span> Feedback Form
                         </NavLink>
                     }
                 }
 
             <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 110; }">
-                <span class="oi oi-minus"></span> General Reports
+                    <span class="oi oi-document"></span> General Reports
             </NavLink>
             @if (expandSubMenu && clickedSubMenu == 110)
             {
                 @if (userRoles.Contains("Nominations"))
                 {
                     <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
-                        <span class="oi oi-ellipses"></span> Nominations
+                            <span class="oi oi-file"></span> Nominations
                     </NavLink>
                 }
                 @if (userRoles.Contains("Approve Nominations"))
                 {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
-                        <span class="oi oi-ellipses"></span> Approve Nominations
+                            <span class="oi oi-file"></span> Approve Nominations
                     </NavLink>
                 }
                 @if (userRoles.Contains("Feedback Form"))
                 {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
-                        <span class="oi oi-ellipses"></span> Feedback Form
+                            <span class="oi oi-file"></span> Feedback Form
                     </NavLink>
                 }
             }
@@ -303,7 +309,7 @@
             @if (userRoles.Contains("User Management"))
         {
                 <NavLink class="nav-link bold" @onclick="() => { clickedMenu = 4; }">
-                <span class="oi oi-list-rich" aria-hidden="true"></span> User Management
+                    <span class="oi oi-people" aria-hidden="true"></span> User Management
             </NavLink>
         }
         @if (expandSubNav && clickedMenu == 4)
@@ -311,7 +317,7 @@
             @if (userRoles.Contains("Add User"))
             {
                 <NavLink class="nav-link nav-link sub-menu" href="/user" @onclick="() => { clickedMenu = 41; }">
-                    <span class="oi oi-minus"></span> Add User
+                        <span class="oi oi-person"></span> Add User
                 </NavLink>
             }
                 @if (userRoles.Contains("System Users"))
@@ -335,7 +341,7 @@
             @if (userRoles.Contains("Settings"))
         {
                 <NavLink class="nav-link nav-link bold" @onclick="() => { clickedMenu = 5; }">
-                <span class="oi oi-list-rich" aria-hidden="true"></span> Settings
+                    <span class="oi oi-wrench" aria-hidden="true"></span> Settings
             </NavLink>
         }
         @if (expandSubNav && clickedMenu == 5)
@@ -406,7 +412,7 @@
             @if (userRoles.Contains("Administration"))
         {
                 <NavLink class="nav-link bold" @onclick="() => { clickedMenu = 6; }">
-                <span class="oi oi-list-rich" aria-hidden="true"></span> Administration
+                    <span class="oi oi-cog" aria-hidden="true"></span> Administration
             </NavLink>
         }
         @if (expandSubNav && clickedMenu == 6)

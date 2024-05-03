@@ -211,3 +211,8 @@ body .accordion table {
   border: 1px solid #000000;
   border-collapse: collapse;
 }
+
+.text-header {
+  text-decoration: none;
+  font-size: large;
+}

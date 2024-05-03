@@ -534,7 +534,12 @@ else
                         }
                         else if (activityStatus == 6)
                         {
-                            <h3>Appraisal Confirmed By Appraisee!!</h3><br/>
+                            <h3>Appraisal Confirmed By Appraisee!! Sent to HOD</h3><br/>                            
+                        }
+                        else if (activityStatus == 8)
+                        {
+                            <h3>Appraisal Completed By HOD!!</h3>
+                            <br />
                             <button type="button" @onclick="() => ShowSubmit()" class="btn btn-lg btn-success">Submit to CEO</button>
                         }
                         else if (activityStatus == 7)

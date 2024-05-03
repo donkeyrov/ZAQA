@@ -808,7 +808,7 @@ else
             Email.Body(msg, true);
             Email.To(sup.Email);
             Email.Subject("ZAQA PMS - Self Assessment");
-            Email.Send();
+            Email.SendAsync();
 
         }
         catch (Exception ex)

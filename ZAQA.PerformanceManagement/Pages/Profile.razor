@@ -35,31 +35,31 @@
 
                             </div>
                             <div class="row space-md">
-                                <div class="col-md-4 col-lg-4">
-                                    <label for="view">View</label>
+                                <div class="col-md-4 col-lg-4">                                    
                                     <InputCheckbox @bind-Value="role.View" id="view" name="view" class="checkbox" />
+                                    <label for="view">View</label>
                                 </div>
-                                <div class="col-md-4 col-lg-4">
-                                    <label for="write">Write</label>
+                                <div class="col-md-4 col-lg-4">                                    
                                     <InputCheckbox @bind-Value="role.Write"  id="write" name="write" class="checkbox" />
+                                    <label for="write">Write</label>
                                 </div>
-                                <div class="col-md-4 col-lg-4">
-                                    <label for="delete">Delete</label>
+                                <div class="col-md-4 col-lg-4">                                    
                                     <InputCheckbox @bind-Value="role.Delete"  id="delete" name="delete" class="checkbox" />
+                                    <label for="delete">Delete</label>
                                 </div>
                             </div>
                             <div class="row space-md">
-                                <div class="col-md-4 col-lg-4">
-                                    <label for="company">Company</label>
+                                <div class="col-md-4 col-lg-4">                                    
                                     <InputCheckbox @bind-Value="role.Company"  id="company" name="company" class="checkbox" />
+                                    <label for="company">Company</label>
                                 </div>
-                                <div class="col-md-4 col-lg-4">
-                                    <label for="department">Department</label>
+                                <div class="col-md-4 col-lg-4">                                    
                                     <InputCheckbox @bind-Value="role.Department"  id="department" name="department" class="checkbox" />
+                                    <label for="department">Department</label>
                                 </div>
-                                <div class="col-md-4 col-lg-4">
-                                    <label for="active">Active</label>
+                                <div class="col-md-4 col-lg-4">                                    
                                     <InputCheckbox @bind-Value="role.Active"  id="active" name="active" class="checkbox" />
+                                    <label for="active">Active</label>
                                 </div>
                             </div>
                         </div>
@@ -141,7 +141,7 @@ else
         loading = true;
         StateHasChanged();
 
-        Roles = Service.GetAll();
+        Roles = Service.GetAll().OrderBy(r => r.Name);
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)

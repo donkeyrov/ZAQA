@@ -140,6 +140,7 @@ else
 
         appraisalPeriods = Service.GetAll();
         users = userRepo.GetAll().ToList();
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -161,12 +162,12 @@ else
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 //UriHelper.NavigateTo("/home");
             }
-            
+
         }
         catch
         {
@@ -180,7 +181,7 @@ else
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         loading = false;
         StateHasChanged();
     }
@@ -189,12 +190,15 @@ else
     {
         closeModal();
         string sValue = "";
-        foreach (var item in selectedEmployees)
+        if (selectedEmployees != null)
         {
-            sValue += $"{item},";
+            foreach (var item in selectedEmployees)
+            {
+                sValue += $"{item},";
+            }
+            sValue = sValue.Substring(0, sValue.Length - 1);
         }
-        sValue = sValue.Substring(0, sValue.Length - 1);
-        
+
         appraisalPeriod.AppliesTo = sValue;
 
         if (string.IsNullOrEmpty(appraisalPeriod.AppriasalPeriodId.ToString()) || appraisalPeriod.AppriasalPeriodId == 0)
