@@ -5,6 +5,7 @@
 @inject NavigationManager UriHelper
 @inject FluentEmail.Core.IFluentEmail Email;
 @inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inject Blazored.SessionStorage.ISessionStorageService sessionStorage
 @using System.ComponentModel.DataAnnotations
 @inherits OwningComponentBase<UserRepository>
@@ -30,19 +31,19 @@
                 <ValidationSummary/>
                 
                 <div style="padding-top:10px;padding-bottom:10px;">
-                    <p>Please enter your username and password to log in</p>
+                    <p><b>Enter your username and password to log in</b></p>
                 </div>
                 <div class="form-group">
-                    <label for="username">Username</label>
+                    <label for="username"><b>Username</b></label>
                     <InputText @bind-Value="currentUser.Username" placeholder="Username" class="form-control"></InputText>
                 </div>
                 <div class="form-group space">
-                    <label for="password">Password</label>
+                    <label for="password"><b>Password</b></label>
                     <InputText type="password" @bind-Value="currentUser.Password" placeholder="Password" class="form-control"></InputText>
                 </div>
                 
                 <div class="form-group space">
-                    <button type="submit" class="btn btn-info btn-primary form-control" style="background-color:dodgerblue;">Login</button>
+                    <button type="submit" class="btn btn-info btn-primary form-control" style="background-color:dodgerblue;"><b>Sign In</b></button>
                 </div>
 
                 <div class="space-sm" style="min-height:160px;padding-top:10px;position:fixed;">
@@ -74,6 +75,7 @@
     private string email;
     private string firstname;
     private string lastname;
+    private Mail mail = new Mail();
 
 
     protected override async Task OnInitializedAsync()
@@ -117,10 +119,26 @@
             {
                 template = template + $"Your account has been used to log into the ZAQA PMS system - {DateTime.Now.ToString() }";
 
-                Email.Body(template, true);
+                /*Email.Body(template, true);
                 Email.To(user.Email);
                 Email.Subject("ZAQA PMS - User Login");
-                Email.Send();
+                Email.Send();*/
+
+                mail = new Mail()
+                {
+                    MailId = 0,
+                    Subject = "ZAQA PMS - User Login",
+                    Message = template,
+                    SendEmailAddress = "ZAQA Admin",
+                    ReceiverEmailAddress = user.Email,
+                    Deleted = false,
+                    Forwarded = false,
+                    Read = false,
+                    Replied = false,
+                    CreatedBy = user.Username,
+                    DateCreated = DateTime.Now
+                };
+                mailRepo.Add(mail);
 
             }
             catch (Exception ex)

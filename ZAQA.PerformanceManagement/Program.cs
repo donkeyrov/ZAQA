@@ -81,6 +81,7 @@ builder.Services.AddTransient<RoleRepository>();
 builder.Services.AddTransient<ArchiveRepository>();
 builder.Services.AddTransient<CommentRepository>();
 builder.Services.AddSingleton<ExportService>();
+builder.Services.AddTransient<MailRepository>();
 
 
 var app = builder.Build();
