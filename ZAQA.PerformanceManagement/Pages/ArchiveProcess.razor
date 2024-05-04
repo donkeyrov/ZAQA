@@ -13,6 +13,8 @@
 @inject KeyPerformanceIndicator_ArchRepository kpi_ArchRepo;
 @inject UserAppraisalRepository userAppraislRepo;
 @inject UserAppraisal_ArchRepository userAppraisal_ArchRepo;
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inject UserKpiRepository userKpiRepo;
 @inject UserKpi_ArchRepository userKpi_ArchRepo;
 @inherits OwningComponentBase<ArchiveRepository>
@@ -46,6 +48,8 @@
     private string firstname;
     private string lastname;
     bool loading = false;
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
 
     protected override async void OnInitialized()
     {
@@ -79,9 +83,20 @@
             }
 
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "ArchiveProcess"
+                };
+            logRepo.Add(log);
         }
         #endregion
 
@@ -100,18 +115,54 @@
     {
         loading = true;
 
+        log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Archive Process Run",
+                ComputerID = Environment.MachineName,
+                Process = "Process",
+                Data = $"Archive process run by {user.Username}, userID: {user.UserId} on {DateTime.Now}",
+                Source = "ArchiveProcess"
+            };
+        logRepo.Add(log);
+
         bool done = Service.Archive();
 
         if(done)
         {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Archive Process Complete",
+                    ComputerID = Environment.MachineName,
+                    Process = "Process",
+                    Data = $"Archive process completed on {DateTime.Now}",
+                    Source = "ArchiveProcess"
+                };
+
             toastService.ShowSuccess("Archiving processes completed..", "System Information");
         }
         else
         {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Archive Process Failed",
+                    ComputerID = Environment.MachineName,
+                    Process = "Process",
+                    Data = $"Archive process could not complete, an error occured: {DateTime.Now}",
+                    Source = "ArchiveProcess"
+                };
             toastService.ShowWarning("Error, Could not archive processes", "System Information");
         }
 
-
+        logRepo.Add(log);
         loading = false;
     }
 }
