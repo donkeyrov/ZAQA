@@ -4,6 +4,8 @@
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
 @inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inherits OwningComponentBase<AppraisalPeriodRepository>
 
 
@@ -132,6 +134,8 @@ else
     private string lastname;
     private string[] tValues;
     bool loading = false;
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
 
     protected override async void OnInitialized()
     {
@@ -165,13 +169,24 @@ else
 
             if (found == false)
             {
-                //UriHelper.NavigateTo("/home");
+                UriHelper.NavigateTo("/home");
             }
 
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "AppraisalPeriod"
+                };
+            logRepo.Add(log);
         }
         #endregion
 
@@ -239,6 +254,20 @@ else
     protected void DeletetRecord(int id)
     {
         showModal = false;
+        string obj = FileUtil.SerializeJson<SHARED.AppraisalPeriod>(appraisalPeriod);
+
+        log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Delete Appraisal Period",
+                ComputerID = Environment.MachineName,
+                Process = "DeletetRecord",
+                Data = obj,
+                Source = "AppraisalPeriod"
+            };
+        logRepo.Add(log);
         Service.Remove(appraisalPeriod);
 
         appraisalPeriodId = 0;

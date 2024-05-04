@@ -108,7 +108,7 @@
                 ComputerID = Environment.MachineName,
                 Process = "Login()",
                 Source = "Index",
-                UserID = user.UserId.ToString(),
+                UserID = user.Username,
                 Data = $"{user.Username} logged in from {Environment.MachineName} on {DateTime.Now}"
             };
             logRepo.Add(log);
@@ -118,11 +118,6 @@
             try
             {
                 template = template + $"Your account has been used to log into the ZAQA PMS system - {DateTime.Now.ToString() }";
-
-                /*Email.Body(template, true);
-                Email.To(user.Email);
-                Email.Subject("ZAQA PMS - User Login");
-                Email.Send();*/
 
                 mail = new Mail()
                 {
@@ -152,7 +147,7 @@
                         ComputerID = Environment.MachineName,
                         Process = "Login()",
                         Source = "Index",
-                        UserID = user.UserId.ToString(),
+                        UserID = user.Username,
                         Data = ex.Message
                     };
                 logRepo.Add(log);

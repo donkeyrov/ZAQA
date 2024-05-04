@@ -11,6 +11,8 @@
 @inject CommentRepository commentRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @using Syncfusion.XlsIO.Implementation.PivotAnalysis
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
@@ -266,7 +268,7 @@
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.Comment> Comments { get; set; } = new List<ZAQA.SHARED.Comment>();
-    
+
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -281,10 +283,12 @@
     private string firstname;
     private string lastname;
     bool loading = false;
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
 
     protected override async void OnInitialized()
     {
-        
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -315,7 +319,7 @@
             Comments = commentRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "ProposeKPIs").OrderBy(c => c.EmployeeRead);
         }
 
-        
+
 
         #region Security check
         try
@@ -330,9 +334,20 @@
             }
 
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Error",
+                ComputerID = Environment.MachineName,
+                Process = "OnAfterRenderAsync",
+                Data = ex.Message + Environment.NewLine + ex.InnerException.Message,
+                Source = "ProposeKPIs"
+            };
+            logRepo.Add(log);
         }
         #endregion
 
@@ -340,7 +355,7 @@
         {
             UriHelper.NavigateTo("/");
         }
-        
+
         StateHasChanged();
     }
 
@@ -369,11 +384,7 @@
             }
         }
 
-        total += keyPerformanceIndicatorActivity.Weight;
-        // if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
-        // {
-        //     total += keyPerformanceIndicatorActivity.Weight;
-        // }
+        total += keyPerformanceIndicatorActivity.Weight;        
 
         if (total > objectTotal)
         {
@@ -461,22 +472,44 @@
             }
 
             SHARED.User sup = userRepo.Get((int)user.SupervisorId);
-             
+
             string template = $"Dear {sup.Firstname} {sup.Surname} <br/><br/>";
             //----------------------- Email Password ----------------------
             try
             {
                 template = template + $"{user.Firstname} {user.Surname} has submitted his/her activities for your approval. <br/><br/> System Admin";
 
-                Email.Body(template, true);
-                Email.To(sup.Email);
-                Email.Subject("ZAQA PMS - Propose Activities");
-                Email.Send();
+                mail = new Mail()
+                {
+                    MailId = 0,
+                    Message = template,
+                    Subject = "ZAQA PMS - Propose Activities",
+                    ReceiverEmailAddress = sup.Email,
+                    SendEmailAddress = "ZAQA Admin",
+                    Deleted = false,
+                    Forwarded = false,
+                    Read = false,
+                    Replied = false,
+                    CreatedBy = user.Username,
+                    DateCreated = DateTime.Now
+                };
+                mailRepo.Add(mail);
 
             }
             catch (Exception ex)
             {
-               
+                log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "Submit",
+                    Data = ex.Message + Environment.NewLine + ex.InnerException.Message,
+                    Source = "ProposeKPIs"
+                };
+                logRepo.Add(log);
             }
 
             toastService.ShowSuccess("Planned Activities have been Submitted", "System Information");
@@ -523,6 +556,21 @@
     protected void DeletetActivity(int id)
     {
         showModal = false;
+        string obj = FileUtil.SerializeJson<KeyPerformanceIndicatorActivities>(keyPerformanceIndicatorActivity);
+
+        log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Delete Activity",
+                ComputerID = Environment.MachineName,
+                Process = "DeleteActivity",
+                Data = obj,
+                Source = "ProposeKPIs"
+            };
+        logRepo.Add(log);
+
         Service.Remove(keyPerformanceIndicatorActivity);
 
         kpiId = 0;
