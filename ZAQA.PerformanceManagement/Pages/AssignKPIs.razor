@@ -5,6 +5,8 @@
 @inject BranchRepository branchRepo
 @inject DepartmentRepository deptRepo
 @inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inherits OwningComponentBase<SectionRepository>
 
 <h3>Assign KPIs</h3>
@@ -106,6 +108,8 @@
     private string firstname;
     private string lastname;
     bool loading = false;
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
 
     protected override async void OnInitialized()
     {
@@ -144,9 +148,20 @@
             }
     
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "AssignKPIs"
+                };
+            logRepo.Add(log);
         }
     #endregion
 
