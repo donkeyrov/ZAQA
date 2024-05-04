@@ -323,7 +323,7 @@
 
             if (found == false)
             {
-                //UriHelper.NavigateTo("/home");
+                UriHelper.NavigateTo("/home");
             }
 
         }
@@ -390,8 +390,23 @@
             comment.EmployeeCreated = false;
             comment.EmployeeRead = false;
 
+            string obj = FileUtil.SerializeJson<Comment>(comment);            
+
             if (sendCommentRepo.Add(comment))
             {
+                log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Comment Created",
+                    ComputerID = Environment.MachineName,
+                    Process = "SendBack",
+                    Data = obj,
+                    Source = "ApproveKPIs"
+                };
+                logRepo.Add(log);
+
                 foreach (var activity in KeyPerformanceIndicatorActivities)
                 {
                     activity.Status = 0;
@@ -499,8 +514,22 @@
             keyPerformanceIndicatorActivity.CreatedBy = user.Username;
             keyPerformanceIndicatorActivity.User = null;
 
+            string obj = FileUtil.SerializeJson<KeyPerformanceIndicatorActivities>(keyPerformanceIndicatorActivity);
+
             if (Service.Add(keyPerformanceIndicatorActivity))
             {
+                log = new SystemLog()
+                    {
+                        SystemLogId = 0,
+                        UserID = user.Username,
+                        LogDate = DateTime.Now,
+                        LogType = "Activity Created",
+                        ComputerID = Environment.MachineName,
+                        Process = "Process",
+                        Data = obj,
+                        Source = "ApproveKPIs"
+                    };
+                logRepo.Add(log);
                 toastService.ShowSuccess("Activity has been created", "System Information");
             }
             else
@@ -510,6 +539,20 @@
         }
         else
         {
+            string obj = FileUtil.SerializeJson<KeyPerformanceIndicatorActivities>(keyPerformanceIndicatorActivity);
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Activity Updated",
+                    ComputerID = Environment.MachineName,
+                    Process = "Process",
+                    Data = obj,
+                    Source = "ApproveKPIs"
+                };
+            logRepo.Add(log);
+
             Service.Update(keyPerformanceIndicatorActivity);
             toastService.ShowInfo("Activity has been updated!", "System Information");
         }
