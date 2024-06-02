@@ -5,6 +5,8 @@
 @inject UserRepository userRepo
 @inject RoleRepository profileRepo;
 @inject RoleModuleRepository roleModuleRepo
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inherits OwningComponentBase<ModuleRepository>
 
 
@@ -143,6 +145,8 @@ else
     public List<int> SelectedValues { get; set; } = new List<int>();
 
     private ZAQA.SHARED.User user = new SHARED.User();
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -208,9 +212,20 @@ else
             }
     
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "ProfilePermission"
+                };
+            logRepo.Add(log);
         }
     #endregion
 
@@ -270,8 +285,22 @@ else
             roleModules.Add(roleModule);
         }
 
+        
         if (roleModuleRepo.AddRange(roleModules))
         {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Info",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = $"Profile Permissions for user profile '{role.Name}' have been update by {user.Username} on {DateTime.Now}",
+                    Source = "ProfilePermissions"
+                };
+            logRepo.Add(log);
+
             toastService.ShowSuccess("Permissions have been set", "System Information");
             UriHelper.NavigateTo("/profile",true);
         }

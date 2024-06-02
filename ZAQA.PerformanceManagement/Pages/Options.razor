@@ -4,6 +4,8 @@
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
 @inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inherits OwningComponentBase<SettingsRepository>
 
 @if (loggedInUser > 0)
@@ -77,6 +79,8 @@ else
 
     private ZAQA.SHARED.Settings settings = new SHARED.Settings();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -129,9 +133,20 @@ else
             }
     
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "Options"
+                };
+            logRepo.Add(log);
         }
     #endregion
 
@@ -155,7 +170,36 @@ else
         }
         else
         {
+            string obj = FileUtil.SerializeJson<Settings>(settings);
+            log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Info - Options Update - Before",
+                ComputerID = Environment.MachineName,
+                Process = "Process",
+                Data = obj,
+                Source = "Options"
+            };
+            logRepo.Add(log);
+
             Service.Update(settings);
+
+            obj = FileUtil.SerializeJson<Settings>(settings);
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Info - Options Update - After",
+                    ComputerID = Environment.MachineName,
+                    Process = "Process",
+                    Data = obj,
+                    Source = "Options"
+                };
+            logRepo.Add(log);
+
             toastService.ShowInfo("System Settings have been updated!", "System Information");
         }
 

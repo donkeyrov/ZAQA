@@ -11,46 +11,32 @@
 @inject DepartmentRepository deptRepo
 @inject SectionRepository sectionRepo;
 @inject SectionCommentRepository commentRepo;
+@inject CommentRepository comRepo;
 @inject PositionRepository positionRepo;
 @inject SettingsRepository settingsRepo;
 @inject AppraisalRepository appraisalRepo;
+@inject AppraisalPeriodRepository appraisalPeriodRepo;
 @inject KeyPerformanceIndicatorRepository kpiRepo;
 @inject KeyPerformanceIndicatorActivitiesRepository kpiactivitiesRepo;
 @inject UserKpiRepository userKpiRepo;
 @inject FinalAppraisalRepository finalAppraisalRepo;
 @inject TemplateRepository templateRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inject TrainingAndDevelopmentRepository trainingRepo;
 @inject FeedbackFormRepository feedbackFormRepo;
 @inject FileUpload fileUpload;
+@inject JobGradeRepository jobGradeRepo;
 @inject ExportService exportService;
 @inherits OwningComponentBase<TemplateDetailRepository>
 
-@* <h3 class="no-print">Employee Self Assessment</h3>
-
-@if (!print)
-{
-    <div class="space-lg border-blue no-print">
-        <div class="row col-lg-12 col-md-12">
-            <div class="col-lg-8 col-md-8">
-                <EditForm Model="user" >
-                <InputSelectNumber @bind-Value="userId" class="form-control">
-                    <option value="0">-- select --</option>
-                    @foreach (var item in Users)
-                    {
-                        <option value="@item.UserId">@item.Firstname @item.Surname</option>
-                        <option disabled class="superscript">@item.Position.ShortDesc</option>
-                    }
-                </InputSelectNumber>
-                </EditForm>
-            </div>
-            <div class="col-lg-2 col-md-2">
-                <button class="btn btn-info" @onclick="LoadAppraisal">Search</button>
-            </div>
-        </div>
-    </div>
-} *@
+<style>
+    table td,th{
+        border: 1px solid #000;
+    }
+</style>
 @if (loading)
 {
     <div class="space-lg text-center">
@@ -191,7 +177,7 @@ else
                             <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Job Title:</td>
                             <td class="col-lg-3 col-md-3 col-sm-3">@user.Position.ShortDesc</td>
                             <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Salary Scale:</td>
-                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;"></td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">@SalaryScale</td>
                         </tr>
                         <tr style="border:1px solid black;">
                             <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Division:</td>
@@ -207,9 +193,9 @@ else
                         </tr>
                         <tr style="border:1px solid black;">
                             <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Date of appraisal:</td>
-                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;"></td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">@appraisalDate</td>
                             <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Period Covered (appraisal period):</td>
-                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;"></td>
+                            <td class="col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">@appraisalPeriod</td>
                         </tr>
                         <tr style="border:1px solid black;">
                             <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;" >Line Supervisor’s Name </td>
@@ -219,7 +205,7 @@ else
                         </tr>
                         <tr style="border:1px solid black;">
                             <td class="gray bold col-lg-3 col-md-3 col-sm-3" style="border:1px solid black;">Head of Department</td>
-                            <td colspan="3" style="border:1px solid black;"></td>
+                            <td colspan="3" style="border:1px solid black;">@hod.Firstname @hod.Surname</td>
                         </tr>
                     </tbody>
                 </table>
@@ -253,15 +239,15 @@ else
                                     <th style="font-size: large; font-weight: bold;padding-left:10px;padding-bottom: 10px;" colspan="9">Work Plan Objective @counter: @kpi.Name</th>                                    
                                 </tr>
                                 <tr>
-                                    <th class="col-md-1 text-center">S/N</th>
-                                    <th>Expected Outcome</th>
-                                    <th>Planned Activity</th>
-                                    <th>Performance Indicator</th>
-                                    <th>Planned delivery date</th>
-                                    <th>Weighted Score</th>
-                                    <th>Date Delivered</th>
-                                    <th>Achieved Score</th>
-                                    <th>Comments / Observations</th>
+                                    <th class="col-md-1 text-center" style="border: 1px solid #000000;">S/N</th>
+                                    <th style="border: 1px solid #000000;">Expected Outcome</th>
+                                    <th style="border: 1px solid #000000;">Planned Activity</th>
+                                    <th style="border: 1px solid #000000;">Performance Indicator</th>
+                                    <th style="border: 1px solid #000000;">Planned delivery date</th>
+                                    <th style="border: 1px solid #000000;">Weighted Score</th>
+                                    <th style="border: 1px solid #000000;">Date Delivered</th>
+                                    <th style="border: 1px solid #000000;">Achieved Score</th>
+                                    <th style="border: 1px solid #000000;">Comments / Observations</th>
                                 </tr>
                                 @{
                                     int counter2 = 1;
@@ -276,29 +262,22 @@ else
                                         }
 
                                         <tr>
-                                            <td class="col-md-1 text-center">@counter2</td>
-                                            <td>@activity.KeyPerformanceIndicatorActivities.ExpectedOutcome</td>
-                                            <td>@activity.KeyPerformanceIndicatorActivities.PlannedActivity</td>
-                                            <td>@activity.KeyPerformanceIndicatorActivities.PerformanceIndicator</td>
-                                            <td>
+                                            <td style="border: 1px solid #000000;" class="col-md-1 text-center">@counter2</td>
+                                            <td style="border: 1px solid #000000;">@activity.KeyPerformanceIndicatorActivities.ExpectedOutcome</td>
+                                            <td style="border: 1px solid #000000;">@activity.KeyPerformanceIndicatorActivities.PlannedActivity</td>
+                                            <td style="border: 1px solid #000000;">@activity.KeyPerformanceIndicatorActivities.PerformanceIndicator</td>
+                                            <td style="border: 1px solid #000000;">
                                                 @activity.KeyPerformanceIndicatorActivities.PlannedDeliveryDate
                                             </td>
-                                            <td>@activity.KeyPerformanceIndicatorActivities.Weight</td>
-                                            <td>
-                                                <EditForm Model="activity" OnValidSubmit="@Process">
-                                                    <InputDate @bind-Value="activity.DateDelivered" class="form-control" placeholder="Date Delivered" id="datedelivered" name="datedelivered" />
-                                                </EditForm>
+                                            <td style="border: 1px solid #000000;">@activity.KeyPerformanceIndicatorActivities.Weight</td>
+                                            <td style="border: 1px solid #000000;">
+                                                @activity.DateDelivered
                                             </td>
-                                            <td>
-                                                <EditForm Model="activity" OnValidSubmit="@Process">
-                                                    <InputNumber @bind-Value="activity.WeightedScoreSupervisor" max="@activity.KeyPerformanceIndicatorActivities.Weight" class="form-control" placeholder="Achieved Score" id="score" name="score" />
-                                                </EditForm>
+                                            <td style="border: 1px solid #000000;">
+                                                @activity.WeightedScoreSupervisor
                                             </td>
-                                            <td>
-                                                <EditForm Model="activity" OnValidSubmit="@Process">
-                                                    <InputText @bind-Value="activity.CommentSupervisor" class="form-control" placeholder="Comments" id="comment" name="comment" />
-                                                </EditForm>
-
+                                            <td style="border: 1px solid #000000;">
+                                                @activity.CommentSupervisor
                                             </td>
                                         </tr>
                                         
@@ -317,13 +296,13 @@ else
                                 <div>
                                     <label for="commentself"><b>Comment by Employee on Part A:</b></label>
                                     <EditForm Model="comment" OnValidSubmit="@Process">
-                                        <InputTextArea @bind-Value="comment.CommentSelf" placeholder="Employee Comment" id="commentself" name="commentself" class="form-control" />
+                                        <InputTextArea @bind-Value="comment.CommentSelf" placeholder="Employee Comment" id="commentself" name="commentself" class="form-control" readonly="readonly" />
                                     </EditForm>
                                 </div>
                                 <div>
                                     <label for="commentself"><b>Comment by Supervisor on Part A:</b></label>
                                     <EditForm Model="comment" OnValidSubmit="@Process">
-                                        <InputTextArea @bind-Value="comment.CommentSupervisor" placeholder="Supervisor Comment" id="commentself" name="commentself" class="form-control" />
+                                        <InputTextArea @bind-Value="comment.CommentSupervisor" placeholder="Supervisor Comment" id="commentself" name="commentself" class="form-control" readonly="readonly" />
                                     </EditForm>
                                 </div>
                             }
@@ -345,7 +324,7 @@ else
                                 }
                                 else
                                 {
-                                    <thstyle ="border: 1px solid #000000;"></thstyle>
+                                    <th style ="border: 1px solid #000000;"></th>
                                 }
 
                                 <th style="border: 1px solid #000000;">Rating</th>
@@ -452,9 +431,7 @@ else
                                                 //sectionTotal = sectionTotal + det.RatingSelf;
                                             }
 
-                                            <EditForm Model="det" OnValidSubmit="@Process">
-                                                <InputNumber @bind-Value="det.RatingSupervisor" class="form-control  text-center" placeholder="0" disabled />
-                                            </EditForm>
+                                            @det.RatingSupervisor
                                         </td>
                                     </tr>
                                 }
@@ -589,17 +566,58 @@ else
                                 <div>
                                     <label for="commentself"><b>Overall Comments By Employee: -</b></label>
                                     <EditForm Model="comment" OnValidSubmit="@Process">
-                                        <InputTextArea @bind-Value="comment.CommentSelf" placeholder="Employee Overall Comment" id="commentself" name="commentself" class="form-control" />
+                                        <InputTextArea @bind-Value="comment.CommentSelf" placeholder="Employee Overall Comment" id="commentself" name="commentself" class="form-control" readonly="readonly" />
                                     </EditForm>
                                 </div>
                                 <div>
                                     <label for="commentsupervisor"><b>Overall Comments By Supervisor: -</b></label>
                                     <EditForm Model="comment" OnValidSubmit="@Process">
-                                        <InputTextArea @bind-Value="comment.CommentSupervisor" placeholder="Supervisor Overall Comment" id="commentsupervisor" name="commentsupervisor" class="form-control" />
+                                        <InputTextArea @bind-Value="comment.CommentSupervisor" placeholder="Supervisor Overall Comment" id="commentsupervisor" name="commentsupervisor" class="form-control" readonly="readonly" />
                                     </EditForm>
                                 </div>
                             }
                         }
+                        <div class="row col-lg-12 col-md-12" style="margin-top:150px;">
+                            <div class="row col-lg-8 col-md-8">
+                                <label><b>Employee’s signature:</b> @user.Firstname @user.Surname</label> <hr />
+                            </div>
+                            <div class="row col-lg-4 col-md-4">
+                                <label><b>Date:</b>@finalAppraisal.AppraisalDate </label> <hr />
+                            </div>
+                        </div>
+                        <div class="row col-lg-12 col-md-12" style="margin-top:10px;">
+                            <div class="row col-lg-8 col-md-8">
+                                <label><b>Line Manager’s Signature:</b> @finalAppraisal.SupervisorName</label> <hr />
+                            </div>
+                            <div class="row col-lg-4 col-md-4">
+                                <label><b>Date:</b>@finalAppraisal.SupervisorDate</label> <hr />
+                            </div>
+                        </div>
+                        <div class="col-lg-12 col-md-12" style="margin-top:15px;">
+                            <label for="commenthod"><b>Head of Department Comments:</b></label>
+                            @hodComment.Commet <hr />
+                        </div>
+                        <div class="row col-lg-12 col-md-12" style="margin-top:5px;">
+                            <div class="row col-lg-8 col-md-8">
+                                <label><b>Signature:</b> @finalAppraisal.HodName</label> <hr />
+                            </div>
+                            <div class="row col-lg-4 col-md-4">
+                                <label><b>Date:</b> @finalAppraisal.HodDate</label> <hr />
+                            </div>
+                        </div>
+                        <div class="col-lg-12 col-md-12" style="margin-top:15px;">
+                            <label for="commentceo"><b>CEO’s Comments</b></label>
+                            @ceoComment.Commet <hr />
+                        </div>
+                        <div class="row col-lg-12 col-md-12" style="margin-top:5px;">
+                            <div class="row col-lg-8 col-md-8">
+                                <label><b>Signature:</b> @finalAppraisal.CeoName</label> <hr />
+                            </div>
+                            <div class="row col-lg-4 col-md-4">
+                                <label><b>Date:</b> @finalAppraisal.CeoDate</label>  <hr />
+                            </div>
+                        </div>
+
                     }
 
                 </div>
@@ -647,9 +665,13 @@ else
     private ZAQA.SHARED.KeyPerformanceIndicator keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
     private ZAQA.SHARED.KeyPerformanceIndicatorActivities keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private ZAQA.SHARED.User hod = new SHARED.User();
+    private ZAQA.SHARED.User ceo = new SHARED.User();
     private ZAQA.SHARED.User supervisor = new SHARED.User();
     private ZAQA.SHARED.Settings settings = new SHARED.Settings();
     private ZAQA.SHARED.TrainingAndDevelopment trainingAndDevelopment = new SHARED.TrainingAndDevelopment();
+    private ZAQA.SHARED.Comment hodComment { get; set; } = new ZAQA.SHARED.Comment();
+    private ZAQA.SHARED.Comment ceoComment { get; set; } = new ZAQA.SHARED.Comment();
     private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicator> keyPerformanceIndicators { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicator>();
     private IEnumerable<ZAQA.SHARED.KeyPerformanceIndicatorActivities> KeyPerformanceIndicatorActivities { get; set; } = new List<ZAQA.SHARED.KeyPerformanceIndicatorActivities>();
     private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
@@ -661,8 +683,11 @@ else
     private IEnumerable<ZAQA.SHARED.Rating> ratings { get; set; } = new List<ZAQA.SHARED.Rating>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.SectionComments> SectionComments { get; set; } = new List<ZAQA.SHARED.SectionComments>();
+    private IEnumerable<ZAQA.SHARED.Comment> Comments { get; set; } = new List<ZAQA.SHARED.Comment>();
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
 
-
+    private ZAQA.SHARED.FinalAppraisal finalAppraisal = new SHARED.FinalAppraisal();
     private ZAQA.SHARED.Template template = new SHARED.Template();
     private ZAQA.SHARED.TemplateDetail templateDetail = new SHARED.TemplateDetail();
     private ZAQA.SHARED.TemplateCategory templateCategory = new SHARED.TemplateCategory();
@@ -693,7 +718,12 @@ else
     private string username;
     private string email;
     private string firstname;
-    private string lastname;
+    private string lastname;  
+    private string appraisalDate;  
+    private string appraisalPeriod;  
+    private string SalaryScale;  
+    private string ceoName;  
+    private string hodName;  
     bool loading = false;
 
     protected override async void OnInitialized()
@@ -734,6 +764,20 @@ else
         }
 
         UpdateScores();
+
+        log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Info",
+                ComputerID = Environment.MachineName,
+                Process = "OnAfterRenderAsync",
+                Data = $"{user.Username} accessed the appraisal report on {DateTime.Now}",
+                Source = "KpiSelfReport"
+            };
+            logRepo.Add(log);
+
         StateHasChanged();
 
     }
@@ -756,6 +800,11 @@ else
 
         user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         supervisor = userRepo.GetAllComplete().Where(u => u.UserId == user.SupervisorId).FirstOrDefault();
+        hod = userRepo.GetAllComplete().Where(u => u.DepartmentId == user.DepartmentId && u.Position.Hod == true).FirstOrDefault();
+        ceo = userRepo.GetAllComplete().Where(u => u.Position.Ceo == true).FirstOrDefault();
+
+        if(hod == null)
+            hod = new SHARED.User();
 
         UserKpis = userKpiRepo.GetAllComplate().Where(u => u.UserId == user.UserId).ToList();
         FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
@@ -773,9 +822,23 @@ else
         SectionComments = commentRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
 
         if (FinalAppraisals.Any())
-            activityStatus = FinalAppraisals.FirstOrDefault().Status;
+        {
+            finalAppraisal = FinalAppraisals.FirstOrDefault();
+            activityStatus = finalAppraisal.Status;
+        }
 
-        
+        //load comments
+        var appraisalId = FinalAppraisals.FirstOrDefault().AppraisalId;
+        var appraisal = appraisalRepo.Get(appraisalId);
+
+        appraisalPeriod = $"{appraisal.StartDate} to {appraisal.EndDate}";
+        appraisalDate = SectionComments.LastOrDefault().CreatedDate.ToShortDateString();
+
+        hodComment = comRepo.GetAll().Where(c => c.AppraisalId == appraisalId && c.Module == "HOD" && c.UserId == userId).FirstOrDefault();
+        ceoComment = comRepo.GetAll().Where(c => c.AppraisalId == appraisalId && c.Module == "CEO" && c.UserId == userId).FirstOrDefault();
+
+        SalaryScale = jobGradeRepo.Get(user.JobGradeId).Description;
+       
         loading = false;
         StateHasChanged();
     }

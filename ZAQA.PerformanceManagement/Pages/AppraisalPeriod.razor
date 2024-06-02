@@ -229,7 +229,7 @@ else
             Service.Update(appraisalPeriod);
             toastService.ShowInfo("Appraisal Period has been updated!", "System Information");
         }
-        
+
         appraisalPeriod = new SHARED.AppraisalPeriod();
         appraisalPeriods = Service.GetAll();
     }
@@ -256,25 +256,31 @@ else
         showModal = false;
         string obj = FileUtil.SerializeJson<SHARED.AppraisalPeriod>(appraisalPeriod);
 
-        log = new SystemLog()
-            {
-                SystemLogId = 0,
-                UserID = user.Username,
-                LogDate = DateTime.Now,
-                LogType = "Delete Appraisal Period",
-                ComputerID = Environment.MachineName,
-                Process = "DeletetRecord",
-                Data = obj,
-                Source = "AppraisalPeriod"
-            };
-        logRepo.Add(log);
-        Service.Remove(appraisalPeriod);
+        if (Service.Remove(appraisalPeriod))
+        {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Delete Appraisal Period",
+                    ComputerID = Environment.MachineName,
+                    Process = "DeletetRecord",
+                    Data = obj,
+                    Source = "AppraisalPeriod"
+                };
+            logRepo.Add(log);
 
-        appraisalPeriodId = 0;
-        appraisalPeriod = new SHARED.AppraisalPeriod();
-        appraisalPeriods = Service.GetAll();
+            appraisalPeriodId = 0;
+            appraisalPeriod = new SHARED.AppraisalPeriod();
+            appraisalPeriods = Service.GetAll();
 
-        toastService.ShowWarning("Appraisal Period has been Deleted", "System Information");
+            toastService.ShowWarning("Appraisal Period has been Deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Appraisal Period could not be deleted", "System Information");
+        }
     }
 
     void openModal()

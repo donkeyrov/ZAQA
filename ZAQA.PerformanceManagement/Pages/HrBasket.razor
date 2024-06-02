@@ -18,6 +18,8 @@
 @inject FinalAppraisalRepository finalAppraisalRepo;
 @inject TemplateRepository templateRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inject TrainingAndDevelopmentRepository trainingRepo;
 @inherits OwningComponentBase<TemplateDetailRepository>
@@ -613,7 +615,8 @@ else
     private List<ZAQA.SHARED.FeedbackForm> FeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
     private List<ZAQA.SHARED.AverageScore> Scores { get; set; } = new List<ZAQA.SHARED.AverageScore>();
     private IEnumerable<ZAQA.SHARED.FeedbackForm> IncompleteFeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
-
+    private SystemLog log = new SystemLog();
+    private Mail mail = new Mail();
     private List<ZAQA.SHARED.User> feedbackUsers { get; set; } = new List<ZAQA.SHARED.User>();
 
 
@@ -686,9 +689,20 @@ else
             }
 
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "HrBasket"
+                };
+            logRepo.Add(log);
         }
         #endregion
 
@@ -751,7 +765,7 @@ else
     protected void Submit()
     {
         showModal2 = false;
-        
+
         foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             if (string.IsNullOrEmpty(item.CommentSupervisor))
@@ -798,14 +812,14 @@ else
         foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 4;
-            
+
         }
         finalAppraisalRepo.UpdateRange(FinalAppraisals);
 
         foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
         {
             item.Status = 4;
-            
+
         }
         userKpiRepo.UpdateRange(UserKpis);
 
@@ -827,19 +841,41 @@ else
         {
             msg = msg + $"The human resource department has submitted your appraisal to the CEO for final review. <br/><br/> System Admin";
 
-            Email.Body(msg, true);
-            Email.To(appraisee.Email);
-            Email.Subject("ZAQA PMS - Supervisor Assessment");
-            Email.Send();
-
+            mail = new Mail()
+                {
+                    MailId = 0,
+                    Message = msg,
+                    Subject = "ZAQA PMS - Supervisor Assessment",
+                    ReceiverEmailAddress = appraisee.Email,
+                    SendEmailAddress = "ZAQA Admin",
+                    Deleted = false,
+                    Forwarded = false,
+                    Read = false,
+                    Replied = false,
+                    CreatedBy = user.Username,
+                    DateCreated = DateTime.Now
+                };
+            mailRepo.Add(mail);
         }
         catch (Exception ex)
         {
 
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "Submit",
+                    Data = ex.Message,
+                    Source = "HrBasket"
+                };
+            logRepo.Add(log);
         }
-        
+
         toastService.ShowWarning("Appraisal has been Completed", "System Information");
-        
+
         activityStatus = 4;
         StateHasChanged();
     }
@@ -879,12 +915,31 @@ else
     protected void DeleteTraining(int id)
     {
         showModal = false;
-        trainingRepo.Remove(trainingAndDevelopment);
+        string obj = FileUtil.SerializeJson<SHARED.TrainingAndDevelopment>(trainingAndDevelopment);
+        if(trainingRepo.Remove(trainingAndDevelopment))
+        {
+            log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Delete Training",
+                ComputerID = Environment.MachineName,
+                Process = "DeleteTraining",
+                Data = obj,
+                Source = "HrBasket"
+            };
+        logRepo.Add(log);
 
-        TrainingId = 0;
-        trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == appraisee.UserId).ToList();
+            TrainingId = 0;
+            trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == appraisee.UserId).ToList();
 
-        toastService.ShowWarning("Training has been Deleted", "System Information");
+            toastService.ShowWarning("Training has been Deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Training could not be deleted", "System Information");
+        }
     }
 
     void openModal(int id = 0)

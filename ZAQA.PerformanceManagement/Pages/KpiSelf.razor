@@ -17,6 +17,8 @@
 @inject FinalAppraisalRepository finalAppraisalRepo;
 @inject TemplateRepository templateRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inject TrainingAndDevelopmentRepository trainingRepo;
 @inject FeedbackFormRepository feedbackFormRepo;
@@ -565,7 +567,8 @@ else
     private IEnumerable<ZAQA.SHARED.Rating> ratings { get; set; } = new List<ZAQA.SHARED.Rating>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.SectionComments> SectionComments { get; set; } = new List<ZAQA.SHARED.SectionComments>();
-    
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
 
     private ZAQA.SHARED.Template template = new SHARED.Template();
     private ZAQA.SHARED.TemplateDetail templateDetail = new SHARED.TemplateDetail();
@@ -600,7 +603,7 @@ else
     private string firstname;
     private string lastname;
     bool loading = false;
-    
+
     protected override async void OnInitialized()
     {
         loading = true;
@@ -637,7 +640,7 @@ else
             UserKpis = userKpiRepo.GetAllComplate().Where(u => u.UserId == user.UserId).ToList();
             FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
             KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(a => a.UserId == user.UserId).ToList();
-    
+
             if (user.Position != null)
                 keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.PositionId == user.Position.PositionId).ToList();
 
@@ -663,13 +666,24 @@ else
 
             if (found == false)
             {
-                //UriHelper.NavigateTo("/home");
+                UriHelper.NavigateTo("/home");
             }
 
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "KpiSelf"
+                };
+            logRepo.Add(log);
         }
         #endregion
 
@@ -679,8 +693,8 @@ else
             UriHelper.NavigateTo("/");
             return;
         }
-        
-        
+
+
         loading = false;
         StateHasChanged();
     }
@@ -746,27 +760,27 @@ else
             }
         }
 
-        
-        /*foreach (var item in FinalAppraisals)
-        {
-            if (string.IsNullOrEmpty(item.AnswerSelf) && item.Type < 5)
+
+            /*foreach (var item in FinalAppraisals)
             {
+            if (string.IsNullOrEmpty(item.AnswerSelf) && item.Type < 5)
+                {
                 toastService.ShowWarning($"Please provide a comment for appraisal item ({item.Question})", "System Information");
-                return;
+            return;
             }
             if (item.RatingSelf == 0  && item.Type < 6)
-            {
+                {
                 toastService.ShowWarning($"Please select a rating for appraisal item ({item.Question})", "System Information");
-                return;
-            }
+        return;
+        }
         }
         foreach (var item in SectionComments)
-        {
-            if (string.IsNullOrEmpty(item.CommentSelf))
             {
+            if (string.IsNullOrEmpty(item.CommentSelf))
+                {
                 toastService.ShowWarning($"Please add comments to all required sections", "System Information");
-                return;
-            }
+            return;
+        }
         }*/
 
         foreach (var item in FinalAppraisals)
@@ -805,36 +819,83 @@ else
         {
             msg = msg + $"Your subordicate {user.Firstname} {user.Surname} has submitted his/her self appraisal for your assessment. <br/><br/> System Admin";
 
-            Email.Body(msg, true);
-            Email.To(sup.Email);
-            Email.Subject("ZAQA PMS - Self Assessment");
-            Email.SendAsync();
+            mail = new Mail()
+                {
+                    MailId = 0,
+                    Message = msg,
+                    Subject = "ZAQA PMS - Self Assessment",
+                    ReceiverEmailAddress = sup.Email,
+                    SendEmailAddress = "ZAQA Admin",
+                    Deleted = false,
+                    Forwarded = false,
+                    Read = false,
+                    Replied = false,
+                    CreatedBy = user.Username,
+                    DateCreated = DateTime.Now
+                };
+            mailRepo.Add(mail);
 
         }
         catch (Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "Submit",
+                    Data = ex.Message,
+                    Source = "KpiSelf"
+                };
+            logRepo.Add(log);
         }
 
         toastService.ShowSuccess("Appraisal has been Submitted to Your Supervisor", "System Information");
         activityStatus = 2;
         StateHasChanged();
+
+        log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Info",
+                ComputerID = Environment.MachineName,
+                Process = "Submit",
+                Data = $"Self Assessment has been submitted by {user.Username} on {DateTime.Now}",
+                Source = "KpiSelf"
+            };
+        logRepo.Add(log);
     }
 
     protected void Save()
     {
-        
+
         finalAppraisalRepo.UpdateRange(FinalAppraisals);
-        
+
         userKpiRepo.UpdateRange(UserKpis);
-        
+
         commentRepo.UpdateRange(SectionComments);
-        
+
         trainingRepo.UpdateRange(trainingAndDevelopments);
-        
+
         toastService.ShowWarning("Appraisal has been saved, you can continue at a later time", "System Information");
-        
+
         StateHasChanged();
+        log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Info",
+                ComputerID = Environment.MachineName,
+                Process = "Submit",
+                Data = $"Appraisal has been saved {user.Username} on {DateTime.Now}, to be continued at a later time",
+                Source = "KpiSelf"
+            };
+        logRepo.Add(log);
     }
 
 
@@ -873,12 +934,32 @@ else
     protected void DeleteTraining(int id)
     {
         showModal = false;
-        trainingRepo.Remove(trainingAndDevelopment);
+        string obj = FileUtil.SerializeJson<TrainingAndDevelopment>(trainingAndDevelopment);
 
-        TrainingId = 0;
-        trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+        if(trainingRepo.Remove(trainingAndDevelopment))
+        {
+            log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Delete Training",
+                ComputerID = Environment.MachineName,
+                Process = "DeleteTraining",
+                Data = obj,
+                Source = "KpiSelf"
+            };
+            logRepo.Add(log);
 
-        toastService.ShowWarning("Training has been Deleted", "System Information");
+            TrainingId = 0;
+            trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+
+            toastService.ShowWarning("Training has been Deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Training could not be Deleted, check logs for details", "System Information");
+        }
     }
 
     void openModal(int id = 0)

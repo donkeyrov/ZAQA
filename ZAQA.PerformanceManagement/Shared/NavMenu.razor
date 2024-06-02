@@ -209,22 +209,28 @@
             </NavLink>
             @if (expandSubMenu && clickedSubMenu == 80)
             {
-                @if (userRoles.Contains("Nominations"))
+                @if (userRoles.Contains("Employee Objectives Report"))
                 {
                     <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
-                            <span class="oi oi-file"></span> Nominations
+                            <span class="oi oi-file"></span> Employee Objectives
                     </NavLink>
                 }
-                @if (userRoles.Contains("Approve Nominations"))
+                @if (userRoles.Contains("Employee Activities Report"))
                 {
                     <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
-                            <span class="oi oi-file"></span> Approve Nominations
+                            <span class="oi oi-file"></span> Employee Activies Status
                     </NavLink>
                 }
-                @if (userRoles.Contains("Feedback Form"))
+                @if (userRoles.Contains("Employees Without Activities Report"))
                 {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
-                            <span class="oi oi-file"></span> Feedback Form
+                            <span class="oi oi-file"></span> Employees Without Activities
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Approved Activities Report"))
+                {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                            <span class="oi oi-file"></span> Approved Activities
                     </NavLink>
                 }
             }
@@ -234,22 +240,46 @@
             </NavLink>
             @if (expandSubMenu && clickedSubMenu == 90)
             {
-                @if (userRoles.Contains("Nominations"))
+                @if (userRoles.Contains("Employee Nominations Report"))
                 {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
-                            <span class="oi oi-file"></span> Nominations
+                            <span class="oi oi-file"></span> Employee Nominations
                     </NavLink>
                 }
-                @if (userRoles.Contains("Approve Nominations"))
+                @if (userRoles.Contains("Approved Nominations Report"))
                 {
                     <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
                             <span class="oi oi-file"></span> Approve Nominations
                     </NavLink>
                 }
-                @if (userRoles.Contains("Feedback Form"))
+                @if (userRoles.Contains("360 Degree Feedback Report"))
                 {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
-                            <span class="oi oi-file"></span> Feedback Form
+                            <span class="oi oi-file"></span> 360 Degree Feedback Submissions
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Appraisal Status Report"))
+                {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                            <span class="oi oi-file"></span> Appraisal Status
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Disputed Appraisals Report"))
+                {
+                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                            <span class="oi oi-file"></span> Disputed Appraisals
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Confirmed Appraisals Report"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                        <span class="oi oi-file"></span> Confirmed Appraisals
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Completed Appraisals Report"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                        <span class="oi oi-file"></span> Completed Appraisals
                     </NavLink>
                 }
             }
@@ -259,22 +289,22 @@
             </NavLink>
             @if (expandSubMenu && clickedSubMenu == 100)
                 {
-                    @if (userRoles.Contains("Nominations"))
+                    @if (userRoles.Contains("System Users Report"))
                     {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
-                            <span class="oi oi-file"></span> Nominations
+                            <span class="oi oi-file"></span> System Users
                         </NavLink>
                     }
-                    @if (userRoles.Contains("Approve Nominations"))
+                    @if (userRoles.Contains("User Access Roles Report"))
                     {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
-                            <span class="oi oi-file"></span> Approve Nominations
+                            <span class="oi oi-file"></span> User Access Roles
                         </NavLink>
                     }
-                    @if (userRoles.Contains("Feedback Form"))
+                    @if (userRoles.Contains("User profiles Report"))
                     {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
-                            <span class="oi oi-file"></span> Feedback Form
+                            <span class="oi oi-file"></span> User Profiles/Permissions
                         </NavLink>
                     }
                 }
@@ -284,22 +314,40 @@
             </NavLink>
             @if (expandSubMenu && clickedSubMenu == 110)
             {
-                @if (userRoles.Contains("Nominations"))
+                @if (userRoles.Contains("Appraisal Periods Report"))
                 {
                     <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
-                            <span class="oi oi-file"></span> Nominations
+                            <span class="oi oi-file"></span> Appraisal Periods
                     </NavLink>
                 }
-                @if (userRoles.Contains("Approve Nominations"))
+                @if (userRoles.Contains("Audit Trails Report"))
                 {
                         <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
-                            <span class="oi oi-file"></span> Approve Nominations
+                            <span class="oi oi-file"></span> Audit Trails
+                    </NavLink>
+                }                
+            }
+            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 115; }">
+                <span class="oi oi-document"></span> Historical Reports
+            </NavLink>
+            @if (expandSubMenu && clickedSubMenu == 115)
+            {
+                @if (userRoles.Contains("Appraisal History Report"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/nomination">
+                        <span class="oi oi-file"></span> Appraisal History
                     </NavLink>
                 }
-                @if (userRoles.Contains("Feedback Form"))
+                @if (userRoles.Contains("360 Degree Nominations History Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
-                            <span class="oi oi-file"></span> Feedback Form
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/approvefeedback">
+                        <span class="oi oi-file"></span> 360 Degree Nominations History
+                    </NavLink>
+                }
+                @if (userRoles.Contains("Objectives and Activities History Report"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/feedbackform">
+                        <span class="oi oi-file"></span> Objectives and Activites History
                     </NavLink>
                 }
             }

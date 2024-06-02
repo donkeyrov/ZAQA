@@ -265,7 +265,7 @@
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
-    
+
 
     private bool showModal = false;
     private string title = "Default Title";
@@ -297,7 +297,7 @@
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
         positions = positionRepo.GetAllComplete();
-        
+
         StateHasChanged();
     }
 
@@ -412,7 +412,7 @@
                     activity.Status = 0;
                 }
                 Service.UpdateRange(KeyPerformanceIndicatorActivities);
-             
+
                 string template = $"Dear {selectedUser.Firstname} {selectedUser.Surname} <br/><br/>";
                 //----------------------- Email Password ----------------------
                 try
@@ -569,7 +569,7 @@
 
         //check for open appraisal period
         appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
-        
+
         if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
         {
             toastService.ShowWarning("Warning! Can Not Approve Activities, No Appraisal Period is Open", "System Information");
@@ -613,6 +613,8 @@
         foreach (var kpiActivity in KeyPerformanceIndicatorActivities)
         {
             kpiActivity.Status = 2;
+            kpiActivity.ApprovedBy = user.Username;
+            kpiActivity.ApprovedDate = DateTime.Now;
             userId = kpiActivity.UserId;
 
             //insert into userkpi
@@ -834,7 +836,11 @@
         showModal = false;
         string obj = FileUtil.SerializeJson<KeyPerformanceIndicatorActivities>(keyPerformanceIndicatorActivity);
 
-        log = new SystemLog()
+
+
+        if(Service.Remove(keyPerformanceIndicatorActivity))
+        {
+            log = new SystemLog()
             {
                 SystemLogId = 0,
                 UserID = user.Username,
@@ -845,15 +851,18 @@
                 Data = obj,
                 Source = "ApproveKPIs"
             };
-        logRepo.Add(log);
+            logRepo.Add(log);
 
-        Service.Remove(keyPerformanceIndicatorActivity);
+            kpiId = 0;
+            keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+            KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
 
-        kpiId = 0;
-        keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
-        KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
-
-        toastService.ShowWarning("Activity has been Deleted", "System Information");
+            toastService.ShowWarning("Activity has been Deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Activity could not be deleted", "System Information");
+        }
     }
 
     void openModal()

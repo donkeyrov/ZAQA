@@ -6,6 +6,8 @@
 @inject DepartmentRepository deptRepo
 @inject NavigationManager UriHelper
 @inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inherits OwningComponentBase<SectionRepository>
 
 @if(loggedInUser>0)
@@ -137,6 +139,8 @@
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -176,24 +180,35 @@
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 UriHelper.NavigateTo("/home");
             }
-    
-        }
-        catch
-        {
 
         }
-    #endregion
+        catch(Exception ex)
+        {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "Section"
+                };
+            logRepo.Add(log);
+        }
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -201,7 +216,7 @@
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         loading = false;
         StateHasChanged();
     }
@@ -237,7 +252,7 @@
         departmentId = 0;
         branchId = 0;
         sections = Service.GetallSectionsWithDepartments();
-        
+
     }
 
     private void ShowDelete(int id)
@@ -262,15 +277,36 @@
     protected void DeletetSection(int id)
     {
         showModal = false;
-        Service.Remove(section);
+        string obj = FileUtil.SerializeJson<SHARED.Section>(section);
+        if(Service.Remove(section))
+        {
+            log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Delete Section",
+                ComputerID = Environment.MachineName,
+                Process = "DeleteSection",
+                Data = obj,
+                Source = "Section"
+            };
+            logRepo.Add(log);
 
-        sectionId = 0;
-        departmentId = 0;
-        branchId = 0;
-        section = new SHARED.Section();
-        sections = Service.GetallSectionsWithDepartments();
+            sectionId = 0;
+            departmentId = 0;
+            branchId = 0;
+            section = new SHARED.Section();
+            sections = Service.GetallSectionsWithDepartments();
+
+            toastService.ShowWarning("Setion has been Deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Setion could not be deleted", "System Information");
+        }
+
         
-        toastService.ShowWarning("Setion has been Deleted", "System Information");
     }
 
     void openModal()

@@ -18,6 +18,8 @@
 @inject FinalAppraisalRepository finalAppraisalRepo;
 @inject TemplateRepository templateRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inject TrainingAndDevelopmentRepository trainingRepo;
 @inject CommentRepository sendCommentRepo;
@@ -681,7 +683,8 @@ else
     private IEnumerable<ZAQA.SHARED.FeedbackForm> IncompleteFeedbackForms { get; set; } = new List<ZAQA.SHARED.FeedbackForm>();
 
     private List<ZAQA.SHARED.User> feedbackUsers { get; set; } = new List<ZAQA.SHARED.User>();
-
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
 
     private bool showModal = false;
     private bool showModal2 = false;
@@ -752,9 +755,20 @@ else
             }
 
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "Disputed"
+                };
+            logRepo.Add(log);
         }
         #endregion
 
@@ -896,15 +910,37 @@ else
             {
                 template = template + $"{user.Firstname} {user.Surname} your supervisor has sent back the activities you proposed, please review his/her recommendations before submitting again. <br/><br/> System Admin";
 
-                Email.Body(template, true);
-                Email.To(appraisee.Email);
-                Email.Subject("ZAQA PMS - Proposed Activities Sent Back");
-                Email.Send();
+                mail = new Mail()
+                    {
+                        MailId = 0,
+                        Message = template,
+                        Subject = "ZAQA PMS - Proposed Activities Sent Back",
+                        ReceiverEmailAddress = appraisee.Email,
+                        SendEmailAddress = "ZAQA Admin",
+                        Deleted = false,
+                        Forwarded = false,
+                        Read = false,
+                        Replied = false,
+                        CreatedBy = user.Username,
+                        DateCreated = DateTime.Now
+                    };
+                mailRepo.Add(mail);
 
             }
             catch (Exception ex)
             {
-               
+                log = new SystemLog()
+                    {
+                        SystemLogId = 0,
+                        UserID = user.Username,
+                        LogDate = DateTime.Now,
+                        LogType = "Error",
+                        ComputerID = Environment.MachineName,
+                        Process = "Submit",
+                        Data = ex.Message,
+                        Source = "Disputed"
+                    };
+                logRepo.Add(log);
             }
         }
 
@@ -940,15 +976,37 @@ else
         {
             msg = msg + $"The human resource department has submitted your appraisal to the CEO for final review. <br/><br/> System Admin";
 
-            Email.Body(msg, true);
-            Email.To(appraisee.Email);
-            Email.Subject("ZAQA PMS - Supervisor Assessment");
-            Email.Send();
+            mail = new Mail()
+                {
+                    MailId = 0,
+                    Message = msg,
+                    Subject = "ZAQA PMS - Supervisor Assessment",
+                    ReceiverEmailAddress = appraisee.Email,
+                    SendEmailAddress = "ZAQA Admin",
+                    Deleted = false,
+                    Forwarded = false,
+                    Read = false,
+                    Replied = false,
+                    CreatedBy = user.Username,
+                    DateCreated = DateTime.Now
+                };
+            mailRepo.Add(mail);
 
         }
         catch (Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "Submit",
+                    Data = ex.Message,
+                    Source = "Disputed"
+                };
+            logRepo.Add(log);
         }
 
         toastService.ShowWarning("Appraisal has been Completed", "System Information");
@@ -1000,12 +1058,18 @@ else
     protected void DeleteTraining(int id)
     {
         showModal = false;
-        trainingRepo.Remove(trainingAndDevelopment);
+        string obj = FileUtil.SerializeJson<TrainingAndDevelopment>(trainingAndDevelopment);
+        if(trainingRepo.Remove(trainingAndDevelopment))
+        {
+            TrainingId = 0;
+            trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == appraisee.UserId).ToList();
 
-        TrainingId = 0;
-        trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == appraisee.UserId).ToList();
-
-        toastService.ShowWarning("Training has been Deleted", "System Information");
+            toastService.ShowWarning("Training has been deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Training could not be deleted", "System Information");
+        }
     }
 
     void openModal(int id = 0)

@@ -115,11 +115,11 @@
     {
         loading = true;
         StateHasChanged();
-        
+
         sections = Service.GetallSectionsWithDepartments();
         departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
         branches = branchRepo.GetALlWithTowns();
-        
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -135,18 +135,18 @@
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 UriHelper.NavigateTo("/home");
             }
-    
+
         }
         catch(Exception ex)
         {
@@ -163,7 +163,7 @@
                 };
             logRepo.Add(log);
         }
-    #endregion
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -171,7 +171,7 @@
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         loading = false;
         StateHasChanged();
     }
@@ -232,15 +232,35 @@
     protected void DeletetSection(int id)
     {
         showModal = false;
-        Service.Remove(section);
+        string obj = FileUtil.SerializeJson<SHARED.Section>(section);
 
-        sectionId = 0;
-        departmentId = 0;
-        branchId = 0;
-        section = new SHARED.Section();
-        sections = Service.GetallSectionsWithDepartments();
+        if (Service.Remove(section))
+        {
+            log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Delete Section",
+                ComputerID = Environment.MachineName,
+                Process = "DeleteSection",
+                Data = obj,
+                Source = "AssignKPIs"
+            };
+            logRepo.Add(log);
 
-        toastService.ShowWarning("Setion has been Deleted", "System Information");
+            sectionId = 0;
+            departmentId = 0;
+            branchId = 0;
+            section = new SHARED.Section();
+            sections = Service.GetallSectionsWithDepartments();
+
+            toastService.ShowWarning("Setion has been deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Setion could not be deleted", "System Information");
+        }
     }
 
     void openModal()

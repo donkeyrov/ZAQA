@@ -33,5 +33,12 @@ namespace ZAQA.SHARED
         public string? Link2 { get; set; }
         public string CreatedBy { get; set; }
         public DateTime CreatedDate { get; set; }
+        public DateTime AppraisalDate { get; set; }
+        public string SupervisorName { get; set; }
+        public DateTime SupervisorDate { get; set; }
+        public string HodName { get; set; }
+        public DateTime HodDate { get; set; }
+        public string CeoName { get; set; }
+        public DateTime CeoDate { get; set; }
     }
 }

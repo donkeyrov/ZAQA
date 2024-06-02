@@ -7,6 +7,8 @@
 @inject SectionRepository sectionRepo;
 @inject NavigationManager UriHelper;
 @inject UserRepository userRepo;
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inherits OwningComponentBase<UserRepository>
 @if (loggedInUser > 0)
 {
@@ -130,6 +132,8 @@ else
     private List<ZAQA.SHARED.Department> departments = new List<SHARED.Department>();
     private List<ZAQA.SHARED.Section> sections = new List<SHARED.Section>();
     private List<ZAQA.SHARED.User> users = new List<SHARED.User>();
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
     private int loggedInUser = 0;
 
     int branchId = 0;
@@ -178,13 +182,24 @@ else
             
             if (found == false)
             {
-               // UriHelper.NavigateTo("/home");
+                UriHelper.NavigateTo("/home");
             }
     
         }
-        catch
+        catch(Exception ex)
         {
-
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "UserOverview"
+                };
+            logRepo.Add(log);
         }
     #endregion
 

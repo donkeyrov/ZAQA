@@ -522,7 +522,7 @@
         keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
         KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
         activityStatus = KeyPerformanceIndicatorActivities.FirstOrDefault().Status;
-        
+
         loading = false;
         StateHasChanged();
     }
@@ -549,7 +549,7 @@
     {
         keyPerformanceIndicatorActivity = Service.Get(id);
         keyPerformanceIndicator = kpiRepo.Get(keyPerformanceIndicatorActivity.KeyPerformanceIndicatorId);
-        
+
         openModal();
     }
 
@@ -558,26 +558,34 @@
         showModal = false;
         string obj = FileUtil.SerializeJson<KeyPerformanceIndicatorActivities>(keyPerformanceIndicatorActivity);
 
-        log = new SystemLog()
-            {
-                SystemLogId = 0,
-                UserID = user.Username,
-                LogDate = DateTime.Now,
-                LogType = "Delete Activity",
-                ComputerID = Environment.MachineName,
-                Process = "DeleteActivity",
-                Data = obj,
-                Source = "ProposeKPIs"
-            };
-        logRepo.Add(log);
+        if(Service.Remove(keyPerformanceIndicatorActivity))
+        {
+            
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Delete Activity",
+                    ComputerID = Environment.MachineName,
+                    Process = "DeleteActivity",
+                    Data = obj,
+                    Source = "ProposeKPIs"
+                };
+            logRepo.Add(log);
 
-        Service.Remove(keyPerformanceIndicatorActivity);
+            kpiId = 0;
+            keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
+            KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
 
-        kpiId = 0;
-        keyPerformanceIndicatorActivity = new SHARED.KeyPerformanceIndicatorActivities();
-        KeyPerformanceIndicatorActivities = Service.GetAll().Where(a => a.UserId == user.UserId).ToList();
+            toastService.ShowWarning("Activity has been Deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Activity could not be deleted, check logs for details", "System Information");
+        }
 
-        toastService.ShowWarning("Activity has been Deleted", "System Information");
+        
     }
 
     void openModal()

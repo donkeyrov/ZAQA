@@ -237,7 +237,6 @@ else
         }
         catch(Exception ex)
         {
-
             log = new SystemLog()
                 {
                     SystemLogId = 0,
@@ -382,12 +381,17 @@ else
                     Source = "HrAssignKPIs"
                 };
             logRepo.Add(log);
+
+            keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
+            keyPerformanceIndicators = Service.GetAllComplete().ToList();
+
+            toastService.ShowWarning("Objective has been Deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Objective could not be deleted", "System Information");
         }
 
-        keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
-        keyPerformanceIndicators = Service.GetAllComplete().ToList();
-
-        toastService.ShowWarning("Objective has been Deleted", "System Information");
     }
 
     void openModal(bool newRec = false)

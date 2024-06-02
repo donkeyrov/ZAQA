@@ -3,6 +3,7 @@
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
 @inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
 @inherits OwningComponentBase<GenderRepository>
 
 @if (loggedInUser > 0)
@@ -94,6 +95,7 @@ else
     private ZAQA.SHARED.Gender gender = new SHARED.Gender();
     private IEnumerable<ZAQA.SHARED.Gender> genders { get; set; } = new List<ZAQA.SHARED.Gender>();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private SystemLog log = new SystemLog();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -112,7 +114,7 @@ else
     {
         loading = true;
         StateHasChanged();
-        
+
         genders = Service.GetAll();
     }
 
@@ -129,24 +131,35 @@ else
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 UriHelper.NavigateTo("/home");
             }
-    
-        }
-        catch
-        {
 
         }
-    #endregion
+        catch(Exception ex)
+        {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "Gender"
+                };
+            logRepo.Add(log);
+        }
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -154,7 +167,7 @@ else
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         loading = false;
         StateHasChanged();
     }
@@ -199,13 +212,28 @@ else
     protected void DeletetRecord(int id)
     {
         showModal = false;
-        Service.Remove(gender);
+        string obj = FileUtil.SerializeJson<SHARED.Gender>(gender);
+        if (Service.Remove(gender))
+        {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Delete Gender",
+                    ComputerID = Environment.MachineName,
+                    Process = "DeleteRecord",
+                    Data = obj,
+                    Source = "Gender"
+                };
+            logRepo.Add(log);
 
-        genderId = 0;
-        gender = new SHARED.Gender();
-        genders = Service.GetAll();
+            genderId = 0;
+            gender = new SHARED.Gender();
+            genders = Service.GetAll();
 
-        toastService.ShowWarning("Gender has been Deleted", "System Information");
+            toastService.ShowWarning("Gender has been Deleted", "System Information");
+        }
     }
 
     void openModal()

@@ -4,6 +4,7 @@
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
 @inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
 @inherits OwningComponentBase<JobTitleRepository>
 
 @if(loggedInUser>0){
@@ -94,6 +95,7 @@
     private ZAQA.SHARED.JobTitle objtitle = new SHARED.JobTitle();
     private IEnumerable<ZAQA.SHARED.JobTitle> titles { get; set; } = new List<ZAQA.SHARED.JobTitle>();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private SystemLog log = new SystemLog();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -129,24 +131,35 @@
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 UriHelper.NavigateTo("/home");
             }
-    
-        }
-        catch
-        {
 
         }
-    #endregion
+        catch(Exception ex)
+        {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "JobTitle"
+                };
+            logRepo.Add(log);
+        }
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -154,7 +167,7 @@
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         loading = false;
         StateHasChanged();
     }
@@ -199,13 +212,32 @@
     protected void DeletetRecord(int id)
     {
         showModal = false;
-        Service.Remove(objtitle);
+        string obj = FileUtil.SerializeJson<SHARED.JobTitle>(objtitle);
+        if (Service.Remove(objtitle))
+        {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Delete Job Title",
+                    ComputerID = Environment.MachineName,
+                    Process = "DeleteRecord",
+                    Data = obj,
+                    Source = "JobTitle"
+                };
+            logRepo.Add(log);
 
-        titleId = 0;
-        objtitle = new SHARED.JobTitle();
-        titles = Service.GetAll();
+            titleId = 0;
+            objtitle = new SHARED.JobTitle();
+            titles = Service.GetAll();
 
-        toastService.ShowWarning("Job Title has been Deleted", "System Information");
+            toastService.ShowWarning("Job Title has been Deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Job Title could not be deleted", "System Information");
+        }
     }
 
     void openModal()

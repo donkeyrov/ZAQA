@@ -4,6 +4,8 @@
 @inject NavigationManager UriHelper
 @inject TownRepository townRepo;
 @inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
 @inherits OwningComponentBase<BranchRepository>
 
 <h3>Stations</h3>
@@ -112,143 +114,175 @@
     @childContent
 </Dialog>
 
-    @code {
-        private ZAQA.SHARED.Branch branch = new ZAQA.SHARED.Branch();  
-        private ZAQA.SHARED.User user = new SHARED.User();
-        private IEnumerable<ZAQA.SHARED.Town> towns { get; set; } = new List<ZAQA.SHARED.Town>();
-        private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+@code {
+    private ZAQA.SHARED.Branch branch = new ZAQA.SHARED.Branch();  
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private IEnumerable<ZAQA.SHARED.Town> towns { get; set; } = new List<ZAQA.SHARED.Town>();
+    private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+    private Mail mail = new Mail();
+    private SystemLog log = new SystemLog();
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int branchId = 0;
+    private bool popup = false;
+    private int userId;
+    int loggedInUser = 0;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+    bool loading = false;
 
-        private bool showModal = false;
-        private string title = "Default Title";
-        private string childContent = "Default Message";
-        private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
-        private int branchId = 0;
-        private bool popup = false;
-        private int userId;
-        int loggedInUser = 0;
-        private string username;
-        private string email;
-        private string firstname;
-        private string lastname;
-        bool loading = false;
+    protected override void OnInitialized()
+    {
+        loading = true;
+        StateHasChanged();
 
-        protected override void OnInitialized()
+        branches = Service.GetAll();
+        towns = townRepo.GetAll();
+
+        branch = new ZAQA.SHARED.Branch();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
         {
-            loading = true;
-            StateHasChanged();
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
-            branches = Service.GetAll();
-            towns = townRepo.GetAll();
-
-            branch = new ZAQA.SHARED.Branch();
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
-
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                userId = await sessionStorage.GetItemAsync<int>("userId");
-                email = await sessionStorage.GetItemAsync<string>("email");
-                username = await sessionStorage.GetItemAsync<string>("username");
-                firstname = await sessionStorage.GetItemAsync<string>("firstname");
-                lastname = await sessionStorage.GetItemAsync<string>("lastname");
-
-                user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
-            }
 
         #region Security check
-            try
-            {
-                bool found = false;
+        try
+        {
+            bool found = false;
 
-                found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
-                if (found == false)
-                {
-                    UriHelper.NavigateTo("/home");
-                }
-    
-            }
-            catch
-            {
+            found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
 
+            if (found == false)
+            {
+                UriHelper.NavigateTo("/home");
             }
+
+        }
+        catch(Exception ex)
+        {
+            log = new SystemLog()
+                    {
+                        SystemLogId = 0,
+                        UserID = user.Username,
+                        LogDate = DateTime.Now,
+                        LogType = "Error",
+                        ComputerID = Environment.MachineName,
+                        Process = "OnAfterRenderAsync",
+                        Data = ex.Message,
+                        Source = "Branches"
+                    };
+            logRepo.Add(log);
+        }
         #endregion
 
-            loggedInUser = userId;
-            if (userId == 0)
-            {
-                UriHelper.NavigateTo("/");
-                return;
-            }
-        
-            loading = false;
-            StateHasChanged();
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
         }
 
-        protected void Process()
+        loading = false;
+        StateHasChanged();
+    }
+
+    protected void Process()
+    {
+        closeModal();
+
+        if (string.IsNullOrEmpty(branch.BranchId.ToString()) || branch.BranchId == 0)
         {
-            closeModal();
+            branch.CreatedDate = DateTime.Now;
+            branch.CreatedBy = "USER";
 
-            if (string.IsNullOrEmpty(branch.BranchId.ToString()) || branch.BranchId == 0)
-            {
-                branch.CreatedDate = DateTime.Now;
-                branch.CreatedBy = "USER";
-
-                Service.Add(branch);
+            Service.Add(branch);
             toastService.ShowSuccess("Station has been created", "System Information");
-            }
-            else
-            {
-                Service.Update(branch);
+        }
+        else
+        {
+            Service.Update(branch);
             toastService.ShowInfo("Station has been updated!", "System Information");
-            }
-
-            branch = new ZAQA.SHARED.Branch();
-            branches = Service.GetAll();
         }
 
-        private void ShowDelete(ZAQA.SHARED.Branch myBranch)
-        {
-            branchId = myBranch.BranchId;
-            branch = myBranch;// Service.Get(id);
-            modalType = Component.ModalTypes.Delete;
-            title = "Delete Record";
-            childContent = "Do You Want To Delete This Record(" + branch.Name + ")?";
-            showModal = true;
-        }
+        branch = new ZAQA.SHARED.Branch();
+        branches = Service.GetAll();
+    }
 
-        protected void EditRecord(ZAQA.SHARED.Branch myBranch)
-        {
-            branch = myBranch;// Service.Get(id);
-            var town = townRepo.Get(branch.TownId);
-            openModal();
-        }
+    private void ShowDelete(ZAQA.SHARED.Branch myBranch)
+    {
+        branchId = myBranch.BranchId;
+        branch = myBranch;
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + branch.Name + ")?";
+        showModal = true;
+    }
 
-        protected void DeletetRecord(ZAQA.SHARED.Branch myBranch)
+    protected void EditRecord(ZAQA.SHARED.Branch myBranch)
+    {
+        branch = myBranch;
+        var town = townRepo.Get(branch.TownId);
+        openModal();
+    }
+
+    protected void DeletetRecord(ZAQA.SHARED.Branch myBranch)
+    {
+        showModal = false;
+        string obj = FileUtil.SerializeJson<Branch>(myBranch);
+
+        if(Service.Remove(myBranch))
         {
-            showModal = false;
-            Service.Remove(myBranch);
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Delete Branch",
+                    ComputerID = Environment.MachineName,
+                    Process = "DeleteBranch",
+                    Data = obj,
+                    Source = "DeleteBranch"
+                };
+            logRepo.Add(log);
 
             branchId = 0;
             branch = new ZAQA.SHARED.Branch();
             branches = Service.GetAll();
 
-        toastService.ShowWarning("Station has been Deleted", "System Information");
+            toastService.ShowWarning("Station has been Deleted", "System Information");
         }
-
-        void openModal(bool reset = false)
+        else
         {
-            if (reset)
-            {
-                branch = new SHARED.Branch();
-            }
-
-            popup = true;
-        }
-
-        void closeModal()
-        {
-            popup = false;
+            toastService.ShowWarning("Station could not be detelete, check logs for details", "System Information");
         }
     }
+
+    void openModal(bool reset = false)
+    {
+        if (reset)
+        {
+            branch = new SHARED.Branch();
+        }
+
+        popup = true;
+    }
+
+    void closeModal()
+    {
+        popup = false;
+    }
+}

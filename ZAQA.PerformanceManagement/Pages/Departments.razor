@@ -5,6 +5,7 @@
 @inject TownRepository townRepo;
 @inject BranchRepository branchRepo;
 @inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
 @inherits OwningComponentBase<DepartmentRepository>
 
 <h3>Departments </h3>
@@ -125,128 +126,155 @@
     @childContent
 </Dialog>
 
-    @code {
-        private ZAQA.SHARED.Department department = new ZAQA.SHARED.Department();        
-        private ZAQA.SHARED.Branch branch = new ZAQA.SHARED.Branch();        
-        private ZAQA.SHARED.Town mtown = new ZAQA.SHARED.Town(); 
+@code {
+    private ZAQA.SHARED.Department department = new ZAQA.SHARED.Department();        
+    private ZAQA.SHARED.Branch branch = new ZAQA.SHARED.Branch();        
+    private ZAQA.SHARED.Town mtown = new ZAQA.SHARED.Town(); 
     private ZAQA.SHARED.User user = new SHARED.User();
-        private IEnumerable<ZAQA.SHARED.Town> towns { get; set; } = new List<ZAQA.SHARED.Town>();
-        private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
-        private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
+    private SystemLog log = new SystemLog();
+    private IEnumerable<ZAQA.SHARED.Town> towns { get; set; } = new List<ZAQA.SHARED.Town>();
+    private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+    private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
 
-        private bool showModal = false;
-        private string title = "Default Title";
-        private string childContent = "Default Message";
-        private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
-        private int departmentId = 0;
-        private bool popup = false;
-        private int userId;
-        private int loggedInUser = 0;
-        private string username;
-        private string email;
-        private string firstname;
-        private string lastname;
-        bool loading = false;
+    private bool showModal = false;
+    private string title = "Default Title";
+    private string childContent = "Default Message";
+    private Component.ModalTypes modalType = Component.ModalTypes.Confirm;
+    private int departmentId = 0;
+    private bool popup = false;
+    private int userId;
+    private int loggedInUser = 0;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
+    bool loading = false;
 
-        protected override void OnInitialized()
+    protected override void OnInitialized()
+    {
+        loading = true;
+        StateHasChanged();
+
+        departments = Service.GetAllWithBranches();
+        towns = townRepo.GetAll();
+        branches = branchRepo.GetALlWithTowns();
+
+        department = new ZAQA.SHARED.Department();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
         {
-            loading = true;
-            StateHasChanged();
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
-            departments = Service.GetAllWithBranches();
-            towns = townRepo.GetAll();
-            branches = branchRepo.GetALlWithTowns();
-
-            department = new ZAQA.SHARED.Department();
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
-
-        protected override async Task OnAfterRenderAsync(bool firstRender)
-        {
-            if (firstRender)
-            {
-                userId = await sessionStorage.GetItemAsync<int>("userId");
-                email = await sessionStorage.GetItemAsync<string>("email");
-                username = await sessionStorage.GetItemAsync<string>("username");
-                firstname = await sessionStorage.GetItemAsync<string>("firstname");
-                lastname = await sessionStorage.GetItemAsync<string>("lastname");
-
-                user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
-            }
 
         #region Security check
-            try
-            {
-                bool found = false;
+        try
+        {
+            bool found = false;
 
-                found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
-                if (found == false)
-                {
-                    UriHelper.NavigateTo("/home");
-                }
-    
-            }
-            catch
-            {
+            found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
 
+            if (found == false)
+            {
+                UriHelper.NavigateTo("/home");
             }
+
+        }
+        catch(Exception ex)
+        {
+            log = new SystemLog()
+                    {
+                        SystemLogId = 0,
+                        UserID = user.Username,
+                        LogDate = DateTime.Now,
+                        LogType = "Error",
+                        ComputerID = Environment.MachineName,
+                        Process = "OnAfterRenderAsync",
+                        Data = ex.Message,
+                        Source = "ProposeKPIs"
+                    };
+            logRepo.Add(log);
+        }
         #endregion
 
-            loggedInUser = userId;
-            if (userId == 0)
-            {
-                UriHelper.NavigateTo("/");
-                return;
-            }
-        
-            loading = false;
-            StateHasChanged();
+        loggedInUser = userId;
+        if (userId == 0)
+        {
+            UriHelper.NavigateTo("/");
+            return;
         }
 
-        protected void Process()
+        loading = false;
+        StateHasChanged();
+    }
+
+    protected void Process()
+    {
+        closeModal();
+
+        if (string.IsNullOrEmpty(department.DepartmentId.ToString()) || department.DepartmentId == 0)
         {
-            closeModal();
+            department.DateCreated = DateTime.Now;
+            department.CreatedBy = "USER";
 
-            if (string.IsNullOrEmpty(department.DepartmentId.ToString()) || department.DepartmentId == 0)
-            {
-                department.DateCreated = DateTime.Now;
-                department.CreatedBy = "USER";
-
-                Service.Add(department);
-                toastService.ShowSuccess("Department has been created", "System Information");
-            }
-            else
-            {
-                Service.Update(department);
-                toastService.ShowInfo("Department has been updated!", "System Information");
-            }
-
-            department = new ZAQA.SHARED.Department();
-            departments = Service.GetAllWithBranches();
+            Service.Add(department);
+            toastService.ShowSuccess("Department has been created", "System Information");
+        }
+        else
+        {
+            Service.Update(department);
+            toastService.ShowInfo("Department has been updated!", "System Information");
         }
 
-        private void ShowDelete(ZAQA.SHARED.Department myDepartment)
-        {
-            departmentId = myDepartment.BranchId;
-            department = myDepartment;// Service.Get(id);
-            modalType = Component.ModalTypes.Delete;
-            title = "Delete Record";
-            childContent = "Do You Want To Delete This Record(" + myDepartment.Name + ")?";
-            showModal = true;
-        }
+        department = new ZAQA.SHARED.Department();
+        departments = Service.GetAllWithBranches();
+    }
 
-        protected void EditRecord(ZAQA.SHARED.Department myDepartment)
-        {
-            department = myDepartment;// Service.Get(id);
-            branch = branchRepo.Get(myDepartment.BranchId );
-            mtown = townRepo.Get(branch.TownId );
-            openModal();
-        }
+    private void ShowDelete(ZAQA.SHARED.Department myDepartment)
+    {
+        departmentId = myDepartment.BranchId;
+        department = myDepartment;
+        modalType = Component.ModalTypes.Delete;
+        title = "Delete Record";
+        childContent = "Do You Want To Delete This Record(" + myDepartment.Name + ")?";
+        showModal = true;
+    }
 
-        protected void DeletetRecord(ZAQA.SHARED.Department myDepartment)
+    protected void EditRecord(ZAQA.SHARED.Department myDepartment)
+    {
+        department = myDepartment;
+        branch = branchRepo.Get(myDepartment.BranchId );
+        mtown = townRepo.Get(branch.TownId );
+        openModal();
+    }
+
+    protected void DeletetRecord(ZAQA.SHARED.Department myDepartment)
+    {
+        showModal = false;
+        string obj = FileUtil.SerializeJson<Department>(myDepartment);
+
+        if (Service.Remove(myDepartment))
         {
-            showModal = false;
-            Service.Remove(myDepartment);
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Delete Record",
+                    ComputerID = Environment.MachineName,
+                    Process = "DeleteRecord",
+                    Data = obj,
+                    Source = "Departments"
+                };
+            logRepo.Add(log);
 
             departmentId = 0;
             department = new ZAQA.SHARED.Department();
@@ -254,6 +282,11 @@
 
             toastService.ShowWarning("Department has been Deleted", "System Information");
         }
+        else
+        {
+            toastService.ShowWarning("Department could not be deleted", "System Information");
+        }
+    }
 
         void openModal(bool reset = false)
         {

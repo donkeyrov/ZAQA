@@ -1,9 +1,9 @@
 ﻿@page "/employeetype"
-
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
 @inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
 @inherits OwningComponentBase<EmployeeTypeRepository>
 
 @if(loggedInUser>0){
@@ -109,6 +109,7 @@
     private ZAQA.SHARED.EmployeeType objEmployeeTitle = new SHARED.EmployeeType();
     private IEnumerable<ZAQA.SHARED.EmployeeType> employeeTypes { get; set; } = new List<ZAQA.SHARED.EmployeeType>();
     private ZAQA.SHARED.User user = new SHARED.User();
+    private SystemLog log = new SystemLog();
     private bool showModal = false;
     private string title = "Default Title";
     private string childContent = "Default Message";
@@ -129,7 +130,7 @@
         StateHasChanged();
 
         employeeTypes = Service.GetAll();
-        
+
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -145,24 +146,35 @@
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 UriHelper.NavigateTo("/home");
             }
-    
-        }
-        catch
-        {
 
         }
-    #endregion
+        catch(Exception ex)
+        {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "EemployeeType"
+                };
+            logRepo.Add(log);
+        }
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -170,7 +182,7 @@
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         loading = false;
         StateHasChanged();
     }
@@ -215,13 +227,32 @@
     protected void DeletetRecord(int id)
     {
         showModal = false;
-        Service.Remove(objEmployeeTitle);
+        string obj = FileUtil.SerializeJson<SHARED.EmployeeType>(objEmployeeTitle);
+        if (Service.Remove(objEmployeeTitle))
+        {
+            log = new SystemLog()
+            {
+                SystemLogId = 0,
+                UserID = user.Username,
+                LogDate = DateTime.Now,
+                LogType = "Delete Job Title",
+                ComputerID = Environment.MachineName,
+                Process = "DeleteActivity",
+                Data = obj,
+                Source = "Employee Type"
+            };
+            logRepo.Add(log);
 
-        titleId = 0;
-        objEmployeeTitle = new SHARED.EmployeeType();
-        employeeTypes = Service.GetAll();
+            titleId = 0;
+            objEmployeeTitle = new SHARED.EmployeeType();
+            employeeTypes = Service.GetAll();
 
-        toastService.ShowWarning("Job Title has been Deleted", "System Information");
+            toastService.ShowWarning("Job Title has been deleted", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Job Title could not be deleted", "System Information");
+        }
     }
 
     void openModal()

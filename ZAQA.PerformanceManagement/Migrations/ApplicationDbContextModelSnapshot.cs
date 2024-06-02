@@ -627,8 +627,18 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("AppraisalDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("AppraisalId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("CeoDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CeoName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Color")
                         .IsRequired()
@@ -640,6 +650,13 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("HodDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HodName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Link1")
                         .HasColumnType("nvarchar(max)");
@@ -665,8 +682,15 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<string>("SubQuestion")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("SupervisorDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("SupervisorId")
                         .HasColumnType("int");
+
+                    b.Property<string>("SupervisorName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TemplateCategoryId")
                         .HasColumnType("int");
@@ -698,8 +722,18 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("AppraisalDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("AppraisalId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("CeoDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CeoName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Color")
                         .IsRequired()
@@ -714,6 +748,13 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     b.Property<int>("FinalAppraisalId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("HodDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HodName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Link1")
                         .HasColumnType("nvarchar(max)");
@@ -739,8 +780,15 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<string>("SubQuestion")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("SupervisorDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("SupervisorId")
                         .HasColumnType("int");
+
+                    b.Property<string>("SupervisorName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TemplateCategoryId")
                         .HasColumnType("int");
