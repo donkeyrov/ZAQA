@@ -28,6 +28,12 @@ body .checkbox {
   font-size: large;
   padding-top: 10px;
 }
+body .checkbox-md {
+  width: 30px;
+  height: 30px;
+  font-size: large;
+  padding-top: 10px;
+}
 body .checkbox-text {
   vertical-align: central;
 }

@@ -46,6 +46,14 @@ body {
         padding-top: 10px;
     }
 
+    .checkbox-md {
+        width: 30px;
+        height: 30px;
+        font-size: large;
+        padding-top: 10px;
+    }
+
+
     .checkbox-text {
         vertical-align: central;
     }
@@ -85,7 +93,7 @@ body {
 
         .gray {
             background-color: gainsboro;
-            print-color-adjust: exact;           
+            print-color-adjust: exact;
         }
 
         .white {

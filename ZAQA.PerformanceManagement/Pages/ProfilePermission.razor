@@ -39,7 +39,7 @@
                     <div class="card-header" id="headingOne">
                         <div class="row">
                             <div class="col-md-1 col-sm-2 col-lg-1">
-                                <input type="checkbox" checked=@Checked
+                                <input type="checkbox" checked=@Checked class="checkbox-md"
                                        @onchange="eventArgs => { CheckboxClicked(item.ModuleId, eventArgs.Value); }" /> &nbsp;
                             </div>
                             <div class="col-md-11 col-sm-10 col-lg-11">
@@ -68,7 +68,7 @@
                                         <div class="card-header" id="headingOne">
                                             <div class="row">
                                                 <div class="col-md-1 col-sm-2 col-lg-1">
-                                                    <input type="checkbox" checked=@Checked2
+                                                    <input type="checkbox" checked=@Checked2 class="checkbox-md"
                                                            @onchange="eventArgs => { CheckboxClicked(item2.ModuleId, eventArgs.Value); }" /> &nbsp;
                                                 </div>
                                                 <div class="col-md-11 col-sm-10 col-lg-11">                                                    
@@ -96,7 +96,7 @@
                                                         
                                                         <div class="row">
                                                             <div class="col-md-1 col-sm-2 col-lg-1">
-                                                                <input type="checkbox" checked=@Checked3 @onchange="eventArgs => { CheckboxClicked(item3.ModuleId, eventArgs.Value); }" /> &nbsp;
+                                                                <input type="checkbox" class="checkbox-md" checked=@Checked3 @onchange="eventArgs => { CheckboxClicked(item3.ModuleId, eventArgs.Value); }" /> &nbsp;
                                                             </div>
                                                             <div class="col-md-11 col-sm-10 col-lg-11">
                                                                 <h7 class="card-subtitle mb-2 text-muted">@item3.Name</h7>
