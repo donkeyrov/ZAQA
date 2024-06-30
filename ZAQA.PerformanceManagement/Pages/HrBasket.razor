@@ -554,7 +554,21 @@ else
                         }
                         else if (activityStatus == 5)
                         {
-                            <h3>Appraisal Completed By CEO!!</h3>
+                            string link = $"/kpiselfreport/{@appraisee.UserId}";
+
+
+                            <div class="row">
+                                <div class="col-lg-9 col-md-9">
+                                    <h3>Appraisal Completed By CEO!!</h3>
+                                </div>
+                                <div class="col-lg-3 col-md-3">
+                                    
+                                    <NavLink title="view appraisal report" target="_blank" href=@link>
+                                        <span class="oi oi-document" aria-hidden="true"></span> <b>View Report</b>
+                                    </NavLink>
+                                    
+                                </div>
+                            </div>
                         }
                         else if (activityStatus < 2)
                         {

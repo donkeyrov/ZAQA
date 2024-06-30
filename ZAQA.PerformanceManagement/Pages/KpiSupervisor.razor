@@ -79,6 +79,59 @@ else
         </div>
     }
 
+    @if (Comments.Any())
+    {
+        <h3>Supervisor Comments</h3>
+        <hr/>
+        int count = 0;
+        <div>
+            @foreach (var comment in Comments)
+            {
+                count++;
+                if (comment.EmployeeRead == false)
+                {
+                    <div class="row">
+                        <div class="col-lg-1 col-md-1">
+                            @count -
+                        </div>
+                        <div class="col-lg-11 col-md-11">
+                            <div class="row">
+                                <div class="col-lg-12 col-md-12">
+                                    <h5>@comment.Commet</h5>
+                                </div>
+                                <div class="col-lg-12 col-md-12 superscript">
+                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-lg-1 col-md-1">
+                            @count -
+                        </div>
+                        <div class="col-lg-11 col-md-11">
+                            <div class="row">
+                                <div class="col-lg-12 col-md-12">
+                                    @comment.Commet
+                                </div>
+                                <div class="col-lg-12 col-md-12 superscript">
+                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+        <br/>
+        <hr/>
+        <br/>
+    }
+
+
     <div class="text-center">
         <img src="images/Full zqaq logo.png" />
         <h3>PERFORMANCE MANAGEMENT</h3>
@@ -696,7 +749,7 @@ else
             firstname = await sessionStorage.GetItemAsync<string>("firstname");
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
-            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();            
         }
 
         #region Security check
@@ -866,6 +919,15 @@ else
             item.Status = 3;            
         }
         trainingRepo.UpdateRange(trainingAndDevelopments);
+
+        if (Comments.Any())
+        {
+            foreach (var comment in Comments)
+            {
+                comment.EmployeeRead = true;
+            }
+            commentsRepo.UpdateRange(Comments);
+        }
 
         string msg = $"Dear {appraisee.Firstname} {appraisee.Surname} <br/><br/>"; 
         //----------------------- Email Password ----------------------
@@ -1080,6 +1142,7 @@ else
                     feedbackUsers.Add(form.UserFeedback);
         }
         Comments = commentsRepo.GetAll().Where(c => c.UserId == appraisee.UserId && c.Module == "SupervisorKPI").OrderBy(c => c.EmployeeRead);
+        
         StateHasChanged();
     }
 }

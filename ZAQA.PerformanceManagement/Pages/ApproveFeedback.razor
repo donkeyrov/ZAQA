@@ -13,10 +13,41 @@
 @inject FluentEmail.Core.IFluentEmail Email;
 @inject SystemLogRepository logRepo;
 @inject MailRepository mailRepo;
+@inject CommentRepository sendCommentRepo;
+@inject SectionCommentRepository commentRepo;
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inject TemplateDetailRepository tempDetailRepo;
 @inject FeedbackFormRepository feedbackFormRepo;
 @inherits OwningComponentBase<FeedbackRequestRepository>
+
+@if (sendBack)
+{
+    <div class="modal modal2" tabindex="-1" style="display:block;">
+        <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Send Back Comment</h5>
+                </div>
+                <EditForm Model="comment" OnValidSubmit="@SendBack">
+                    <div class="modal-body modal-body2">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+                        <div>
+                            <div class="space">
+                                <label for="Activity">Send Back Comment</label>
+                                <InputTextArea @bind-Value="comment.Commet" placeholder="send back comment" id="comment" name="comment" class="form-control" required />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="() => { sendBack = false;}">Close</button>
+                        <button type="submit" class="btn btn-primary">Send Back</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
 
 <div class="text-center">
     <img src="images/Full zqaq logo.png" />
@@ -178,7 +209,16 @@
 
                         @if (feedbackRequest.Status == 1)
                         {
-                            <button type="button" @onclick="() => Process()" class="btn btn-lg btn-success">Approve Nominations</button>
+                            <div class="row">
+                                <div class="col-lg-8 col-md-8">
+                                    <button type="button" @onclick="() => Process()" class="btn btn-lg btn-success">Approve Nominations</button>
+                                </div>
+                                <div class="col-lg-3 col-md-3">
+                                    <button type="button" class="btn btn-warning btn-lg" @onclick="() => { sendBack = true;}"><span class="oi oi-play-circle" aria-hidden="true"></span> Send Back</button>
+                                </div>
+                            </div>
+
+                            
                         }
                         else if (feedbackRequest.Status == 2)
                         {
@@ -207,7 +247,7 @@
 
 @code {
     private ZAQA.SHARED.FeedbackRequest feedbackRequest = new SHARED.FeedbackRequest();
-
+    private ZAQA.SHARED.Comment comment = new SHARED.Comment();
     private IEnumerable<ZAQA.SHARED.FeedbackRequest> FeedbackRequests { get; set; } = new List<ZAQA.SHARED.FeedbackRequest>();
     private IEnumerable<ZAQA.SHARED.User> Users { get; set; } = new List<ZAQA.SHARED.User>();
     private ZAQA.SHARED.AppraisalPeriod appraisalPeriod = new SHARED.AppraisalPeriod();
@@ -228,6 +268,7 @@
     private string firstname;
     private string lastname;
     bool loading = false;
+    bool sendBack = false;
     private int seniorNominee = 0;
     private int peerNominee = 0;
     private int juniorNominee = 0;
@@ -310,7 +351,7 @@
     {
         //check for open appraisal period
         appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
-        
+
         if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
         {
             toastService.ShowWarning("Warning! Can Not Proceed with Nominations, No Appraisal Period is Open", "System Information");
@@ -412,12 +453,12 @@
                     feedbackForm.FeedbackRequestId = feedbackRequest.FeedbackRequestId;
 
                     feedbackFormRepo.Add(feedbackForm);
-                    
+
                     if (!emailUsers.Contains(feedbackRequest.SeniorNomineeId))
                     {
                         emailUsers.Add(feedbackRequest.SeniorNomineeId);
                     }
-                                    
+
 
                     if (feedbackRequest.User.SupervisorId != null)
                     {
@@ -430,7 +471,7 @@
                         {
                             emailUsers.Add((int)feedbackRequest.User.SupervisorId);
                         }
-                        
+
                     }
 
                     feedbackForm.FeedbackFormId = 0;
@@ -442,7 +483,7 @@
                     {
                         emailUsers.Add(feedbackRequest.PeerNomineeId);
                     }
-                    
+
                     feedbackForm.FeedbackFormId = 0;
                     feedbackForm.UserCategory = "Junior";
                     feedbackForm.UserFeedbackId = feedbackRequest.JuniorNomineeId;
@@ -453,7 +494,7 @@
                         emailUsers.Add(feedbackRequest.JuniorNomineeId);
                     }
 
-                    
+
 
                 }//end foreach
 
@@ -468,7 +509,7 @@
                 try
                 {
                     msg = msg + $"You have been nominated to give 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
-                                        
+
                     mail = new Mail()
                         {
                             MailId = 0,
@@ -504,18 +545,108 @@
             }
 
             loading = false;
-            
+
 
             toastService.ShowInfo("360 Degree Feedback has been Approved!", "System Information");
         }
 
-        
+
 
         //get feedback nominations
         FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 1).ToList();
         feedbackRequest = new FeedbackRequest();
 
         StateHasChanged();
+    }
+
+    protected void SendBack()
+    {
+        sendBack = false;
+        //check for open appraisal period
+
+        if (feedbackRequest.UserId > 0)
+        {
+            comment.AppraisalId = feedbackRequest.FeedbackRequestId;
+            comment.CreatedBy = user.Username;
+            comment.DateCreated = DateTime.Now;
+            comment.SupervisorCreated = true;
+            comment.UserId = selectedUser.UserId;
+            comment.Module = "360FeedBack";
+            comment.EmployeeKPIId = 0;
+            comment.EmployeeCreated = false;
+            comment.EmployeeRead = false;
+
+            string obj = FileUtil.SerializeJson<Comment>(comment);            
+
+            if (sendCommentRepo.Add(comment))
+            {
+                log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Comment Created",
+                    ComputerID = Environment.MachineName,
+                    Process = "SendBack",
+                    Data = obj,
+                    Source = "ApproveFeedback"
+                };
+                logRepo.Add(log);
+
+                feedbackRequest.Status = 0;
+                Service.Update(feedbackRequest);
+
+                string template = $"Dear {selectedUser.Firstname} {selectedUser.Surname} <br/><br/>";
+                //----------------------- Email Password ----------------------
+                try
+                {
+                    template = template + $"{user.Firstname} {user.Surname} your supervisor has sent back the 360 degree feedback nominations, please review his/her recommendations before submitting again. <br/><br/> System Admin";
+
+                    mail = new Mail()
+                    {
+                        MailId = 0,
+                        Message = template,
+                        Subject = "ZAQA PMS - 360 Degree Feedback Nominations Sent Back",
+                        ReceiverEmailAddress = selectedUser.Email,
+                        SendEmailAddress = "ZAQA Admin",
+                        Deleted = false,
+                        Forwarded = false,
+                        Read = false,
+                        Replied = false,
+                        CreatedBy = user.Username,
+                        DateCreated = DateTime.Now
+                    };
+                    mailRepo.Add(mail);
+
+                }
+                catch (Exception ex)
+                {
+                    log = new SystemLog()
+                        {
+                            SystemLogId = 0,
+                            UserID = user.Username,
+                            LogDate = DateTime.Now,
+                            LogType = "Error",
+                            ComputerID = Environment.MachineName,
+                            Process = "SendBack",
+                            Data = ex.Message,
+                            Source = "ApproveFeedback"
+                        };
+                    logRepo.Add(log);
+                }
+
+                toastService.ShowSuccess("Proposed 360 degree feedback nominations have been sent back to the proposer!", "System Information");
+            }
+
+            FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 1).ToList();
+
+            if (feedbackRequest == null)
+                feedbackRequest = new FeedbackRequest();
+
+            selectedUser = new SHARED.User();
+
+            StateHasChanged();
+        }
     }
 
     private void ShowConfirm()
@@ -533,6 +664,7 @@
         seniorNominee = feedbackRequest.SeniorNomineeId;
         peerNominee = feedbackRequest.PeerNomineeId;
         juniorNominee = feedbackRequest.JuniorNomineeId;
+        selectedUser = userRepo.Get(feedbackRequest.UserId);
         StateHasChanged();
     }
 }

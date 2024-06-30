@@ -10,17 +10,72 @@
 @inject UserKpiRepository userKpiRepo;
 @inject FinalAppraisalRepository finalAppraisalRepo;
 @inject TemplateRepository templateRepo;
+@inject CommentRepository commentRepo;
 @inject FluentEmail.Core.IFluentEmail Email;
 @inject SystemLogRepository logRepo;
 @inject MailRepository mailRepo;
 @inject TemplateCategoryRepository tempCategoryRepo;
 @inherits OwningComponentBase<FeedbackRequestRepository>
 
+
 <div class="text-center">
     <img src="images/Full zqaq logo.png" />
     <h3>PERFORMANCE MANAGEMENT</h3>
     <h3>360° FEEDBACK NOMINEES LIST</h3>
 </div>
+<br />
+@if (Comments.Any())
+{
+    <h3>Supervisor Comments</h3>
+    <hr />
+    int count = 0;
+    <div>
+        @foreach (var comment in Comments)
+        {
+            count++;
+            if (comment.EmployeeRead == false)
+            {
+                <div class="row">
+                    <div class="col-lg-1 col-md-1">
+                        @count -
+                    </div>
+                    <div class="col-lg-11 col-md-11">
+                        <div class="row">
+                            <div class="col-lg-12 col-md-12">
+                                <h5>@comment.Commet</h5>
+                            </div>
+                            <div class="col-lg-12 col-md-12 superscript">
+                                <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="row">
+                    <div class="col-lg-1 col-md-1">
+                        @count -
+                    </div>
+                    <div class="col-lg-11 col-md-11">
+                        <div class="row">
+                            <div class="col-lg-12 col-md-12">
+                                @comment.Commet
+                            </div>
+                            <div class="col-lg-12 col-md-12 superscript">
+                                <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    <br />
+    <hr />
+    <br />
+}
+
 <br />
 <p><b>Guidelines:</b></p>
 <div>
@@ -195,6 +250,8 @@
     private ZAQA.SHARED.Appraisal appraisal = new SHARED.Appraisal();
     private ZAQA.SHARED.User user = new SHARED.User();
     private ZAQA.SHARED.User supervisor = new SHARED.User();
+    private IEnumerable<ZAQA.SHARED.Comment> Comments { get; set; } = new List<ZAQA.SHARED.Comment>();
+
 
     private Mail mail = new Mail();
     private SystemLog log = new SystemLog();
@@ -232,20 +289,22 @@
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            Comments = commentRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "360FeedBack").OrderBy(c => c.EmployeeRead);
         }
 
-    #region Security check
+        #region Security check
         try
         {
             bool found = false;
 
             found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
-            
+
             if (found == false)
             {
                 UriHelper.NavigateTo("/home");
             }
-    
+
         }
         catch(Exception ex)
         {
@@ -262,7 +321,7 @@
                 };
             logRepo.Add(log);
         }
-    #endregion
+        #endregion
 
         loggedInUser = userId;
         if (userId == 0)
@@ -270,10 +329,10 @@
             UriHelper.NavigateTo("/");
             return;
         }
-        
+
         Users = userRepo.GetAllComplete().Where(u => u.UserId != userId && u.UserId != user.SupervisorId).ToList(); 
 
-       // supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
+        // supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
         supervisor = userRepo.Get(int.Parse(user.SupervisorId.ToString()));
         //get feedback nominations
         feedbackRequest = Service.GetAll().Where(u => u.UserId == user.UserId).FirstOrDefault();
@@ -297,9 +356,15 @@
             return;
         }
 
-        if (seniorNominee == juniorNominee || seniorNominee == peerNominee)
+        if (seniorNominee == juniorNominee || seniorNominee == peerNominee || juniorNominee == peerNominee)
         {
             toastService.ShowWarning("Warning! You can not select a nominee more than once", "System Information");
+            return;
+        }
+
+        if (seniorNominee == 0 || peerNominee == 0 || juniorNominee == 0)
+        {
+            toastService.ShowWarning("Warning! All nominees must be selected to submit", "System Information");
             return;
         }
 
@@ -310,7 +375,7 @@
             toastService.ShowWarning($"Warning! No Appraisal found for user {user.Username}, Can Not Continue until Objective are Approved", "System Information");
             return;
         }
-        
+
         if (string.IsNullOrEmpty(feedbackRequest.FeedbackRequestId.ToString()) || feedbackRequest.FeedbackRequestId == 0)
         {
             feedbackRequest.AppraisalId = appraisal.AppraisalId;
@@ -345,7 +410,26 @@
                 };
             logRepo.Add(log);
 
-            Service.Update(feedbackRequest);
+            feedbackRequest.Status = 1;
+            feedbackRequest.SupervisorId = supervisor.UserId;
+            feedbackRequest.UserId = user.UserId;
+            feedbackRequest.User = null;
+
+            feedbackRequest.SeniorNomineeId = seniorNominee;
+            feedbackRequest.PeerNomineeId = peerNominee;
+            feedbackRequest.JuniorNomineeId = juniorNominee;
+
+            if(Service.Update(feedbackRequest))
+            {
+                if (Comments.Any())
+                {
+                    foreach (var comment in Comments)
+                    {
+                        comment.EmployeeRead = true;
+                    }
+                    commentRepo.UpdateRange(Comments);
+                }
+            }
 
             obj = FileUtil.SerializeJson<FeedbackRequest>(feedbackRequest);
             log = new SystemLog()

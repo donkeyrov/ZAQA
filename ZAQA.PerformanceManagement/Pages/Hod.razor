@@ -85,8 +85,15 @@ else
         <div class="modal modal2" tabindex="-1" style="display:block;">
             <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
                 <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Add HOD Comment</h5>
+                    <div class="modal-header">                        
+                        @if (processType == 1)
+                        {
+                            <h5 class="modal-title">Add HOD Comment</h5>
+                        }
+                        else
+                        {
+                            <h5 class="modal-title">HOD Send Back Comment</h5>
+                        }
                     </div>
                     <EditForm Model="comment" OnValidSubmit="@Submit">
                         <div class="modal-body modal-body2">
@@ -101,7 +108,14 @@ else
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="() => { sendBack = false;}">Close</button>
-                            <button type="submit" class="btn btn-primary">Complete Appraisal</button>
+                            @if (processType == 1)
+                            {
+                                <button type="submit" class="btn btn-primary">Complete Appraisal</button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn btn-primary">Send To Supervisor</button>
+                            }
                         </div>
                     </EditForm>
                 </div>
@@ -109,6 +123,57 @@ else
         </div>
     }
 
+    @if (Comments.Any())
+    {
+        <h3>CEO Comments</h3>
+        <hr />
+        int count = 0;
+        <div>
+            @foreach (var comment in Comments)
+            {
+                count++;
+                if (comment.EmployeeRead == false)
+                {
+                    <div class="row">
+                        <div class="col-lg-1 col-md-1">
+                            @count -
+                        </div>
+                        <div class="col-lg-11 col-md-11">
+                            <div class="row">
+                                <div class="col-lg-12 col-md-12">
+                                    <h5>@comment.Commet</h5>
+                                </div>
+                                <div class="col-lg-12 col-md-12 superscript">
+                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="row">
+                        <div class="col-lg-1 col-md-1">
+                            @count -
+                        </div>
+                        <div class="col-lg-11 col-md-11">
+                            <div class="row">
+                                <div class="col-lg-12 col-md-12">
+                                    @comment.Commet
+                                </div>
+                                <div class="col-lg-12 col-md-12 superscript">
+                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+        <br />
+        <hr />
+        <br />
+    }
 
     <div class="text-center">
         <img src="images/Full zqaq logo.png" />
@@ -502,18 +567,7 @@ else
                                                                         <td class="col-md-2 text-center">
                                                                             @item.ReviewDate
                                                                         </td>
-                                                                        @* <td class="col-md-2">
-                                        @if (activityStatus == 2)
-                                        {
-                                        <button type="button" @onclick="() => Edit(item.TrainingAndDevelopmentId)" class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                        <button type="button" @onclick="() => ShowDelete(item.TrainingAndDevelopmentId)" class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
-                                        }
-                                        else
-                                        {
-                                        <button type="button" disabled class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                        <button type="button" disabled class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
-                                        }
-                                        </td> *@
+                                                                        
                                                                     </tr>
                                                                 }
                                                             }
@@ -569,8 +623,14 @@ else
                         }
                         else if (activityStatus == 6)
                         {
-                            <h3>Apprisal Submitted to HOD!!</h3>
-                            <button type="button" @onclick="() => { sendBack = true;}" class="btn btn-lg btn-success">Complete Appraisal</button>
+                            <div class="row">
+                                <div class="col-lg-9 col-md-9">                                    
+                                    <button type="button" @onclick="() => { sendBack = true;processType = 1;}" class="btn btn-lg btn-success">Complete Appraisal</button>
+                                </div>
+                                <div class="col-lg-3 col-md-3">
+                                    <button class="btn btn-warning btn-lg" @onclick="() => { sendBack = true;processType = 2;}"><span class="oi oi-play-circle" aria-hidden="true"></span> Send Back</button>
+                                </div>
+                            </div>                            
                         }
                         else if (activityStatus == 5)
                         {
@@ -624,6 +684,7 @@ else
     private IEnumerable<ZAQA.SHARED.Rating> ratings { get; set; } = new List<ZAQA.SHARED.Rating>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.SectionComments> SectionComments { get; set; } = new List<ZAQA.SHARED.SectionComments>();
+    private IEnumerable<ZAQA.SHARED.Comment> Comments { get; set; } = new List<ZAQA.SHARED.Comment>();
 
     private ZAQA.SHARED.Comment comment = new SHARED.Comment();
     private ZAQA.SHARED.Template template = new SHARED.Template();
@@ -640,7 +701,7 @@ else
     private SystemLog log = new SystemLog();
     private List<ZAQA.SHARED.User> feedbackUsers { get; set; } = new List<ZAQA.SHARED.User>();
 
-
+    public int processType { get; set; } = 1;
     private bool showModal = false;
     private bool showModal2 = false;
     private string title = "Default Title";
@@ -833,6 +894,13 @@ else
         }
 
         string module = "HOD";
+        int status = 8;
+
+        if(processType == 2)
+        {
+            module = "SupervisorKPI";
+            status = 2;
+        }
 
 
         //check for open appraisal period
@@ -863,7 +931,7 @@ else
 
         foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
         {
-            item.Status = 8;
+            item.Status = status;
             item.HodName = $"{user.Firstname} {user.Surname}";
             item.HodDate = DateTime.Now;
 
@@ -872,28 +940,44 @@ else
 
         foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
         {
-            item.Status = 8;
+            item.Status = status;
 
         }
         userKpiRepo.UpdateRange(UserKpis);
 
         foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
-            item.Status = 8;
+            item.Status = status;
         }
         commentRepo.UpdateRange(SectionComments);
 
         foreach (var item in trainingAndDevelopments.Where(u => u.UserId == appraisee.UserId).ToList())
         {
-            item.Status = 8;
+            item.Status = status;
         }
         trainingRepo.UpdateRange(trainingAndDevelopments);
 
+        if (Comments.Any())
+        {
+            foreach (var comment in Comments)
+            {
+                comment.EmployeeRead = true;
+            }
+            sendCommentRepo.UpdateRange(Comments);
+        }
+
         string msg = $"Dear {appraisee.Firstname} {appraisee.Surname} <br/><br/>";
-        //----------------------- Email Password ----------------------
+        //----------------------- Email Appraisee ----------------------
         try
         {
-            msg = msg + $"The HOD has reviewed your appraisal, the appraisal has been submitted to human resource. <br/><br/> System Admin";
+            if(processType == 1)
+            {
+                msg = msg + $"The HOD has reviewed your appraisal, the appraisal has been submitted to human resource. <br/><br/> System Admin";
+            }
+            else
+            {
+                msg = msg + $"The HOD has reviewed your appraisal and sent it back to your supervisor. <br/><br/> System Admin";
+            }
 
             mail = new Mail()
                 {
@@ -910,6 +994,29 @@ else
                     DateCreated = DateTime.Now
                 };
             mailRepo.Add(mail);
+
+            if(processType == 2)
+            {
+                msg = $"Dear {supervisor.Firstname} {supervisor.Surname} <br/><br/>";
+                //----------------------- Email supervisor ----------------------
+                msg = msg + $"The HOD has reviewed the appraisal for {appraisee.Firstname} {appraisee.Surname} and sent it back to you for further action, please review the comments from the Head of department. <br/><br/> System Admin";
+
+                mail = new Mail()
+                    {
+                        MailId = 0,
+                        Message = msg,
+                        Subject = "ZAQA PMS - HOD Review",
+                        ReceiverEmailAddress = supervisor.Email,
+                        SendEmailAddress = "ZAQA Admin",
+                        Deleted = false,
+                        Forwarded = false,
+                        Read = false,
+                        Replied = false,
+                        CreatedBy = user.Username,
+                        DateCreated = DateTime.Now
+                    };
+                mailRepo.Add(mail);
+            }
 
         }
         catch (Exception ex)
@@ -928,6 +1035,7 @@ else
             logRepo.Add(log);
         }
 
+        
         toastService.ShowWarning("Appraisal has been submitted to HR", "System Information");
         UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 4).ToList();
 
@@ -937,7 +1045,7 @@ else
             if (!Users.Contains(item.User))
                 Users.Add(item.User);
         }
-        activityStatus = 8;
+        activityStatus = status;
         StateHasChanged();
     }
 
@@ -1096,7 +1204,7 @@ else
             if (!feedbackUsers.Contains(form.UserFeedback))
                 feedbackUsers.Add(form.UserFeedback);
         }
-
+        Comments = sendCommentRepo.GetAll().Where(c => c.UserId == appraisee.UserId && c.Module == "HODReview").OrderBy(c => c.EmployeeRead);
         StateHasChanged();
     }
 }

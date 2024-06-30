@@ -498,11 +498,11 @@
             return;
         }
 
-        if (total < 100)
-        {
-            toastService.ShowWarning($"Planned activity weights for objective, should Not be less than 100, please review the activity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
-            return;
-        }
+        // if (total < 100)
+        // {
+        //     toastService.ShowWarning($"Planned activity weights for objective, should Not be less than 100, please review the activity weights for objective ({keyPerformanceIndicator.Name})", "System Information");
+        //     return;
+        // }
 
         if (string.IsNullOrEmpty(keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId.ToString())
             || keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
@@ -678,6 +678,9 @@
             finalAppraisal.AnswerSelf = string.Empty;
             finalAppraisal.AnswerSupervisor = string.Empty;
             finalAppraisal.Color = string.Empty;
+            finalAppraisal.CeoName = "";
+            finalAppraisal.HodName = "";
+            finalAppraisal.SupervisorName = "";
             finalAppraisal.CreatedBy = user.UserId.ToString();
             finalAppraisal.CreatedDate = DateTime.Now;
 

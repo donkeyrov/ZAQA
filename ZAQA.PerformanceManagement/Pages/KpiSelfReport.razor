@@ -92,7 +92,7 @@ else
     }
 
     
-    @if (templates.Any())
+    @if (FinalAppraisals.Any())
     {
         <div>
             <div class="text-center"><h3><u>PERFORMANCE APPRAISAL GUIDELINES</u></h3></div>
@@ -620,27 +620,22 @@ else
 
                     }
 
-                </div>
+                </div>                
 
-                
-
-            }
-
-
-
-                
+            }                
 
         }
         
 
-        <div class="no-print" style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
+        @* <div class="no-print" style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
             <button type="button" @onclick="() => ExportToPdf()" class="btn btn-lg btn-success">Export Report</button>
-        </div>
+        </div> *@
     }
     else
     {
-        <div>
-            No Appraisal Templates Have Been Defined!!
+        <div class="space-lg text-center">
+            <h2>No Appraisal Has Been Found!!</h2>
+            <h3>or appraisal has not yet been reviewed by the ceo</h3>
         </div>
     }
     
@@ -807,7 +802,7 @@ else
             hod = new SHARED.User();
 
         UserKpis = userKpiRepo.GetAllComplate().Where(u => u.UserId == user.UserId).ToList();
-        FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+        FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId && u.Status == 5).ToList();
         KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(a => a.UserId == user.UserId).ToList();
 
         if (user.Position != null)
@@ -825,19 +820,21 @@ else
         {
             finalAppraisal = FinalAppraisals.FirstOrDefault();
             activityStatus = finalAppraisal.Status;
+
+            //load comments
+            var appraisalId = FinalAppraisals.FirstOrDefault().AppraisalId;
+            var appraisal = appraisalRepo.Get(appraisalId);
+
+            appraisalPeriod = $"{appraisal.StartDate} to {appraisal.EndDate}";
+            appraisalDate = SectionComments.LastOrDefault().CreatedDate.ToShortDateString();
+
+            hodComment = comRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "HOD" && c.UserId == userId).FirstOrDefault();
+            ceoComment = comRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "CEO" && c.UserId == userId).FirstOrDefault();
+
+            SalaryScale = jobGradeRepo.Get(user.JobGradeId).Description;
         }
 
-        //load comments
-        var appraisalId = FinalAppraisals.FirstOrDefault().AppraisalId;
-        var appraisal = appraisalRepo.Get(appraisalId);
-
-        appraisalPeriod = $"{appraisal.StartDate} to {appraisal.EndDate}";
-        appraisalDate = SectionComments.LastOrDefault().CreatedDate.ToShortDateString();
-
-        hodComment = comRepo.GetAll().Where(c => c.AppraisalId == appraisalId && c.Module == "HOD" && c.UserId == userId).FirstOrDefault();
-        ceoComment = comRepo.GetAll().Where(c => c.AppraisalId == appraisalId && c.Module == "CEO" && c.UserId == userId).FirstOrDefault();
-
-        SalaryScale = jobGradeRepo.Get(user.JobGradeId).Description;
+        
        
         loading = false;
         StateHasChanged();
