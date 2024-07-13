@@ -1,5 +1,11 @@
 ﻿@layout ReportLayout
 @page "/rptemployeenominations"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
+@inherits OwningComponentBase<UserRepository>
 
 <br />
 <div class="text-center space-lg">
