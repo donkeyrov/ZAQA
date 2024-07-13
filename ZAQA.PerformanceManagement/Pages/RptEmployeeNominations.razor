@@ -13,6 +13,17 @@
     <h3>360 DEGREE FEEDBACK NOMINATIONS REPORT</h3>
 </div>
 
+@if (loggedInUser > 0)
+{
+
+}
+else
+{
+    <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+}
+
 @code {
     private ZAQA.SHARED.User user = new SHARED.User();
     private List<ZAQA.SHARED.User> users = new List<SHARED.User>();

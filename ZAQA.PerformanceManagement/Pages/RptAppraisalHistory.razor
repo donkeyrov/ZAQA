@@ -13,6 +13,16 @@
     <h3>APPRAISAL HISTORY REPORT</h3>
 </div>
 
+@if (loggedInUser > 0)
+{
+
+}
+else
+{
+    <div class="loader">
+        <img src="/images/loadingimage.gif" />
+    </div>
+}
 
 @code {
     private ZAQA.SHARED.User user = new SHARED.User();
