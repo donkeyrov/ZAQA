@@ -1,7 +1,17 @@
 ﻿@layout ReportLayout
 @page "/rptsystemusers"
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject SystemLogRepository logRepo;
+@inject MailRepository mailRepo;
+@inherits OwningComponentBase<UserRepository>
 
-<h3>RptSystemUsers</h3>
+<br />
+<div class="text-center space-lg">
+    <img src="./images/Full zqaq logo.png" />
+    <h3>SYSTEM USERS REPORT</h3>
+</div>
 
 @code {
 
