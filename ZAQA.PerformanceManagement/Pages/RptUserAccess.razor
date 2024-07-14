@@ -52,13 +52,15 @@ else
     {
         if (firstRender)
         {
-            userId = await sessionStorage.GetItemAsync<int>("userId");
-            email = await sessionStorage.GetItemAsync<string>("email");
-            username = await sessionStorage.GetItemAsync<string>("username");
-            firstname = await sessionStorage.GetItemAsync<string>("firstname");
-            lastname = await sessionStorage.GetItemAsync<string>("lastname");
-
             user = Service.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            if (user != null)
+            {
+                email = user.Email;
+                username = user.Username;
+                firstname = user.Firstname;
+                lastname = user.Surname;
+            }
         }
 
         #region Security check
