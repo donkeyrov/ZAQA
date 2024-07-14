@@ -188,26 +188,30 @@
             {
                 @if (userRoles.Contains("Employee Objectives Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptemployeeobjectives">
-                            <span class="oi oi-file"></span> Employee Objectives
+                    string link = $"/rptemployeeobjectives/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
+                        <span class="oi oi-file"></span> Employee Objectives
                     </NavLink>
                 }
                 @if (userRoles.Contains("Employee Activities Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptempployeeactivities">
-                            <span class="oi oi-file"></span> Employee Activies
+                    string link = $"/rptempployeeactivities/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
+                        <span class="oi oi-file"></span> Employee Activies
                     </NavLink>
-                }
+                } 
                 @if (userRoles.Contains("Employees Without Activities Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptemployeeswithoutactivities">
-                            <span class="oi oi-file"></span> Emp. Without Activities
+                    string link = $"/rptemployeeswithoutactivities/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
+                        <span class="oi oi-file"></span> Emp. Without Activities
                     </NavLink>
                 }
                 @if (userRoles.Contains("Approved Activities Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptapprovedactivites">
-                            <span class="oi oi-file"></span> Approved Activities
+                    string link = $"/rptapprovedactivites/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
+                        <span class="oi oi-file"></span> Approved Activities
                     </NavLink>
                 }
             }
@@ -221,70 +225,80 @@
             {
                 @if (userRoles.Contains("Employee Nominations Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptemployeenominations">
+                    string link = $"/rptemployeenominations/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> Employee Nominations
                     </NavLink>
                 }
                 @if (userRoles.Contains("Approved Nominations Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptapprovednominations">
-                            <span class="oi oi-file"></span> Approve Nominations
+                    string link = $"/rptapprovednominations/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
+                        <span class="oi oi-file"></span> Approve Nominations
                     </NavLink>
                 }
                 @if (userRoles.Contains("360 Degree Feedback Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptfeedbacksubmission">
-                            <span class="oi oi-file"></span> 360 Degree Submissions
+                    string link = $"/rptfeedbacksubmission/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
+                        <span class="oi oi-file"></span> 360 Degree Submissions
                     </NavLink>
                 }
                 @if (userRoles.Contains("Appraisal Status Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptappraisalstatus">
-                            <span class="oi oi-file"></span> Appraisal Status
+                    string link = $"/rptappraisalstatus/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
+                        <span class="oi oi-file"></span> Appraisal Status
                     </NavLink>
                 }
                 @if (userRoles.Contains("Disputed Appraisals Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptdisputedappraisals">
-                            <span class="oi oi-file"></span> Disputed Appraisals
+                    string link = $"/rptdisputedappraisals/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
+                        <span class="oi oi-file"></span> Disputed Appraisals
                     </NavLink>
                 }
                 @if (userRoles.Contains("Confirmed Appraisals Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptconfirmedappraisals">
+                    string link = $"/rptconfirmedappraisals/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> Confirmed Appraisals
                     </NavLink>
                 }
                 @if (userRoles.Contains("Completed Appraisals Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptcompletedappraisals">
+                    string link = $"/rptcompletedappraisals/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> Completed Appraisals
                     </NavLink>
                 }
             }
-                @if (userRoles.Contains("User Mgt Reports"))
+            @if (userRoles.Contains("User Mgt Reports"))
             {
                 <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 100; }">
-                        <span class="oi oi-document"></span> User Mgt Reports
+                    <span class="oi oi-document"></span> User Mgt Reports
                 </NavLink>
             }
             @if (expandSubMenu && clickedSubMenu == 100)
             {
                 @if (userRoles.Contains("System Users Report"))
                 {
-                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptsystemusers">
+                    string link = $"/rptsystemusers/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> System Users
                     </NavLink>
                 }
                 @if (userRoles.Contains("User Access Roles Report"))
                 {
-                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptuseraccess">
+                    string link = $"/rptuseraccess/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> User Access Roles
                     </NavLink>
                 }
                 @if (userRoles.Contains("User profiles Report"))
                 {
-                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptuserprofiles">
+                    string link = $"/rptuserprofiles/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> User Profiles/Permissions
                     </NavLink>
                 }
@@ -292,20 +306,22 @@
             @if (userRoles.Contains("General Reports"))
             {
                 <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 110; }">
-                        <span class="oi oi-document"></span> General Reports
+                    <span class="oi oi-document"></span> General Reports
                 </NavLink>
             }
             @if (expandSubMenu && clickedSubMenu == 110)
             {
                 @if (userRoles.Contains("Appraisal Periods Report"))
                 {
-                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptappraisalperiods">
+                    string link = $"/rptappraisalperiods/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> Appraisal Periods
                     </NavLink>
                 }
                 @if (userRoles.Contains("Audit Trails Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptaudittrails">
+                    string link = $"/rptaudittrails/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> Audit Trails
                     </NavLink>
                 }                
@@ -320,19 +336,22 @@
             {
                 @if (userRoles.Contains("Appraisal History Report"))
                 {
-                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptappraisalhistory">
+                    string link = $"/rptappraisalhistory/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> Appraisal History
                     </NavLink>
                 }
                 @if (userRoles.Contains("360 Degree Nominations History Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptnominationshistory">
+                    string link = $"/rptnominationshistory/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> 360 Degree Nominations History
                     </NavLink>
                 }
                 @if (userRoles.Contains("Objectives and Activities History Report"))
                 {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptobjectiveshistory">
+                    string link = $"/rptobjectiveshistory/{@userId}";
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href=@link >
                         <span class="oi oi-file"></span> Objectives and Activites History
                     </NavLink>
                 }
