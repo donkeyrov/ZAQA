@@ -1,5 +1,6 @@
 ﻿@layout ReportLayout
 @page "/rptsystemusers"
+@page "/rptsystemusers/{userId:int}"
 @inject IToastService toastService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager UriHelper
@@ -17,13 +18,16 @@
 {
     if(users.Any())
     {
+        count = 0;
+
         <table class="table table-stripped" width="100%">
             <tbody>
                 <tr>
+                    <th>#</th>
                     <th>USERNAME</th>
-                    <th>FIRSTNAME</th>
-                    <th>OTHER NAME</th>
+                    <th>FIRSTNAME</th>                    
                     <th>LASTNAME</th>
+                    <th>EMAIL</th>
                     <th>DEPARTMENT</th>
                     <th>POSITION</th>
                     <th>ACTIVE</th>
@@ -31,18 +35,23 @@
 
                 @foreach (var item in users)
                 {
+                    count++;
+
                     <tr>
+                        <td>
+                            @count
+                        </td>
                         <td>
                             @item.Username
                         </td>
                         <td>
                             @item.Firstname
-                        </td>
-                        <td>
-                            @item.Othername
-                        </td>
+                        </td>                        
                         <td>
                             @item.Surname
+                        </td>
+                        <td>
+                            @item.Email
                         </td>
                         <td>
                             @item.Department.Name
@@ -61,7 +70,7 @@
     else
     {
         <div class="loader">
-            <h4>No Data to load for this report...</h4>
+            <h4>@message</h4>
         </div>
     }
 }
@@ -73,11 +82,15 @@ else
 }
 
 @code {
+    [Parameter]
+    public int userId { get; set; }
     private ZAQA.SHARED.User user = new SHARED.User();
     private List<ZAQA.SHARED.User> users = new List<SHARED.User>();
     bool loading = false;
     private int loggedInUser = 0;
-    private int userId;
+    private int count = 0;
+
+    private string message = "No Data to load for this report...";
     private string username;
     private string email;
     private string firstname;
@@ -118,7 +131,7 @@ else
 
             if (found == false)
             {
-                UriHelper.NavigateTo("/home");
+                message = "You do not have permission to view this report...";
             }
 
         }

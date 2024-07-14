@@ -31,6 +31,7 @@ else
     private List<ZAQA.SHARED.User> users = new List<SHARED.User>();
     bool loading = false;
     private int loggedInUser = 0;    
+    private string message = "No Data to load for this report...";
     private string username;
     private string email;
     private string firstname;
@@ -72,7 +73,7 @@ else
 
             if (found == false)
             {
-                UriHelper.NavigateTo("/home");
+                message = "You do not have permission to view this report...";
             }
 
         }
