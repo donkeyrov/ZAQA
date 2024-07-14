@@ -15,7 +15,55 @@
 
 @if (loggedInUser > 0)
 {
-    
+    if(users.Any())
+    {
+        <table class="table table-stripped" width="100%">
+            <tbody>
+                <tr>
+                    <th>USERNAME</th>
+                    <th>FIRSTNAME</th>
+                    <th>OTHER NAME</th>
+                    <th>LASTNAME</th>
+                    <th>DEPARTMENT</th>
+                    <th>POSITION</th>
+                    <th>ACTIVE</th>
+                </tr>
+
+                @foreach (var item in users)
+                {
+                    <tr>
+                        <td>
+                            @item.Username
+                        </td>
+                        <td>
+                            @item.Firstname
+                        </td>
+                        <td>
+                            @item.Othername
+                        </td>
+                        <td>
+                            @item.Surname
+                        </td>
+                        <td>
+                            @item.Department.Name
+                        </td>
+                        <td>
+                            @item.Position.ShortDesc
+                        </td>
+                        <td>
+                            @item.Active
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="loader">
+            <h4>No Data to load for this report...</h4>
+        </div>
+    }
 }
 else
 {

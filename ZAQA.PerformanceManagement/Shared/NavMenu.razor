@@ -50,18 +50,7 @@
                 }
                 @if (expandSubNav && clickedMenu == 1)
                 {
-                @* <NavLink class="nav-link sub-menu" href="" @onclick="() => { clickedMenu = 11; }">
-            <span class="oi oi-minus"></span> Status
-            </NavLink>
-            <NavLink class="nav-link sub-menu" href="/meetings" @onclick="() => { clickedMenu = 12; }">
-            <span class="oi oi-minus"></span> Meetings
-            </NavLink>
-            <NavLink class="nav-link sub-menu" href="/discussions" @onclick="() => { clickedMenu = 13; }">
-            <span class="oi oi-minus"></span> Appraisal Discussion
-            </NavLink>
-            <NavLink class="nav-link sub-menu" href="/employeekpi" @onclick="() => { clickedMenu = 14; }">
-            <span class="oi oi-minus"></span> View Employee KPI(s)
-            </NavLink>*@
+                
                     @if (userRoles.Contains("360 Degrees Feedback"))
                     {
                         <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 67; }">
@@ -131,12 +120,7 @@
                             <span class="oi oi-minus"></span> CEO Basket
                         </NavLink>
                     }
-               @* @if (userRoles.Contains("KPI History"))
-                {
-                    <NavLink class="nav-link sub-menu" href="/kpihistory" @onclick="() => { clickedMenu = 18; }">
-                        <span class="oi oi-minus"></span> KPI History
-                    </NavLink>
-                }*@
+               
                 }
             </div>
             <div class="nav-item px-2">
@@ -154,18 +138,14 @@
                             <span class="oi oi-minus"></span> Create Objective(s)
                         </NavLink>
                     }
-                @*<NavLink class="nav-link  sub-menu" href="/creategenerickpis" @onclick="() => { clickedMenu = 22; }">
-            <span class="oi oi-minus"></span> Create Generic KPI(s)
-            </NavLink>*@
+               
                     @if (userRoles.Contains("Propose Activies"))
                     {
                         <NavLink class="nav-link expand-menu sub-menu" href="/proposekpis" @onclick="() => { clickedMenu = 23; }">
                             <span class="oi oi-minus"></span> Propose Activies
                         </NavLink>
                     }
-                @*<NavLink class="nav-link  sub-menu" href="/assignkpis" @onclick="() => { clickedMenu = 24; }">
-            <span class="oi oi-minus"></span> Assign KPI(s)
-            </NavLink>*@
+               
                     @if (userRoles.Contains("Approve Activities"))
                     {
                         <NavLink class="nav-link  sub-menu" href="/approvekpis" @onclick="() => { clickedMenu = 244; }">
@@ -198,10 +178,12 @@
                         <span class="oi oi-file" aria-hidden="true"></span> Appraisal Report
                 </NavLink>
             }
-            
-            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 80; }">
+            @if (userRoles.Contains("Performance Ind. Reports"))
+            {
+                <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 80; }">
                     <span class="oi oi-document"></span> Performance Ind. Reports
-            </NavLink>
+                </NavLink>
+            }
             @if (expandSubMenu && clickedSubMenu == 80)
             {
                 @if (userRoles.Contains("Employee Objectives Report"))
@@ -229,10 +211,12 @@
                     </NavLink>
                 }
             }
-
-            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 90; }">
+            @if (userRoles.Contains("Performance Mgt Reports"))
+            {
+                <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 90; }">
                     <span class="oi oi-document"></span> Performance Mgt Reports
-            </NavLink>
+                </NavLink>
+            }
             @if (expandSubMenu && clickedSubMenu == 90)
             {
                 @if (userRoles.Contains("Employee Nominations Report"))
@@ -278,35 +262,39 @@
                     </NavLink>
                 }
             }
-
-            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 100; }">
-                    <span class="oi oi-document"></span> User Mgt Reports
-            </NavLink>
+                @if (userRoles.Contains("User Mgt Reports"))
+            {
+                <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 100; }">
+                        <span class="oi oi-document"></span> User Mgt Reports
+                </NavLink>
+            }
             @if (expandSubMenu && clickedSubMenu == 100)
+            {
+                @if (userRoles.Contains("System Users Report"))
                 {
-                    @if (userRoles.Contains("System Users Report"))
-                    {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptsystemusers">
-                            <span class="oi oi-file"></span> System Users
-                        </NavLink>
-                    }
-                    @if (userRoles.Contains("User Access Roles Report"))
-                    {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptuseraccess">
-                            <span class="oi oi-file"></span> User Access Roles
-                        </NavLink>
-                    }
-                    @if (userRoles.Contains("User profiles Report"))
-                    {
-                        <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptuserprofiles">
-                            <span class="oi oi-file"></span> User Profiles/Permissions
-                        </NavLink>
-                    }
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptsystemusers">
+                        <span class="oi oi-file"></span> System Users
+                    </NavLink>
                 }
-
-            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 110; }">
-                    <span class="oi oi-document"></span> General Reports
-            </NavLink>
+                @if (userRoles.Contains("User Access Roles Report"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptuseraccess">
+                        <span class="oi oi-file"></span> User Access Roles
+                    </NavLink>
+                }
+                @if (userRoles.Contains("User profiles Report"))
+                {
+                    <NavLink class="nav-link nav-link sub-menu2" target="_blank" href="/rptuserprofiles">
+                        <span class="oi oi-file"></span> User Profiles/Permissions
+                    </NavLink>
+                }
+            }
+            @if (userRoles.Contains("General Reports"))
+            {
+                <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 110; }">
+                        <span class="oi oi-document"></span> General Reports
+                </NavLink>
+            }
             @if (expandSubMenu && clickedSubMenu == 110)
             {
                 @if (userRoles.Contains("Appraisal Periods Report"))
@@ -322,9 +310,12 @@
                     </NavLink>
                 }                
             }
-            <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 115; }">
-                <span class="oi oi-document"></span> Historical Reports
-            </NavLink>
+            @if (userRoles.Contains("Historical Reports"))
+            {
+                <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 115; }">
+                    <span class="oi oi-document"></span> Historical Reports
+                </NavLink>
+            }
             @if (expandSubMenu && clickedSubMenu == 115)
             {
                 @if (userRoles.Contains("Appraisal History Report"))
@@ -375,9 +366,7 @@
                     <span class="oi oi-minus"></span> User Profiles
                 </NavLink>
             }
-                @*<NavLink class="nav-link nav-link sub-menu" href="" @onclick="() => { clickedMenu = 43; }">
-            <span class="oi oi-minus"></span> Audit Logs
-            </NavLink>*@
+                
         }
     </div>
     <div class="nav-item px-2">
@@ -413,7 +402,7 @@
                     <span class="oi oi-minus"></span> Sections
                 </NavLink>
             }
-                @if (userRoles.Contains("Positions"))
+            @if (userRoles.Contains("Positions"))
             {
                 <NavLink class="nav-link nav-link sub-menu" href="/position" @onclick="() => { clickedMenu = 55; }">
                     <span class="oi oi-minus"></span> Positions
@@ -443,12 +432,7 @@
                     <span class="oi oi-minus"></span> Job Titles
                 </NavLink>
             }
-            @*@if (userRoles.Contains("Utilities"))
-            {
-                <NavLink class="nav-link nav-link sub-menu" href="/utilities" @onclick="() => { clickedMenu = 60; }">
-                    <span class="oi oi-minus"></span> Utilities
-                </NavLink>
-            }*@
+            
         }
     </div> 
     <div class="nav-item px-2">
