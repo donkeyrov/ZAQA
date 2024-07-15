@@ -30,6 +30,7 @@ else
     private ZAQA.SHARED.User user = new SHARED.User();
     private List<ZAQA.SHARED.User> users = new List<SHARED.User>();
     bool loading = false;
+    bool found = false;
     private int loggedInUser = 0;
     private string message = "No Data to load for this report...";
     private string username;
@@ -66,8 +67,6 @@ else
         #region Security check
         try
         {
-            bool found = false;
-
             found = Service.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
 
             if (found == false)
