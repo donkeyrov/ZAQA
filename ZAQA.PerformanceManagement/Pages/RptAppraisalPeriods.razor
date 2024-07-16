@@ -15,7 +15,16 @@
             
 @if (loggedInUser > 0)
 {
-    
+    if (users.Any() && found)
+    {
+
+    }
+    else
+    {
+        <div class="loader">
+            <h4>@message</h4>
+        </div>
+    }
 }
 else
 {
