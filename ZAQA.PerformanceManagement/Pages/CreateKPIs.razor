@@ -11,140 +11,144 @@
 @inject SystemLogRepository logRepo;
 @inject MailRepository mailRepo;
 @inject KeyPerformanceIndicatorActivitiesRepository kpiActivityRepo;
+@inject AppraisalPeriodRepository appraisalPeriodRepo;
 @inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
 @if (loggedInUser > 0)
 {
+
     <h3>Create KPI Objectives</h3>
     <h4 class="superscript">only objectives related to your position will be visible</h4>
 
+    @if (appraisalPeriods.Any())
+    {
         <div class="new-border3 blue-top">
             <div style="margin-bottom:10px;">
                 <button class="btn btn-primary" @onclick="() => openModal(true)"><span class="oi oi-plus" aria-hidden="true"></span>Add New Record</button>
             </div>
 
             <br />
-        @if (popup)
-        {
-                    <div class="modal modal2" tabindex="-1" style="display:block;">
-                        <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title">Add New KPI Objective</h5>
-                                </div>
-                                <EditForm Model="keyPerformanceIndicator" OnValidSubmit="@Process">
-                                    <div class="modal-body modal-body2">
-                                        <DataAnnotationsValidator />
-                                        <ValidationSummary />
-                                        <div>
-                                            <div class="space">
-                                                <label for="branch">Station</label>
-                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.BranchId" placeholder="Station" id="branch" name="branch" class="form-control" disabled required>
+            @if (popup)
+            {
+                <div class="modal modal2" tabindex="-1" style="display:block;">
+                    <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Add New KPI Objective</h5>
+                            </div>
+                            <EditForm Model="keyPerformanceIndicator" OnValidSubmit="@Process">
+                                <div class="modal-body modal-body2">
+                                    <DataAnnotationsValidator />
+                                    <ValidationSummary />
+                                    <div>
+                                        <div class="space">
+                                            <label for="branch">Station</label>
+                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.BranchId" placeholder="Station" id="branch" name="branch" class="form-control" disabled required>
+                                                <option value="0"> -- select -- </option>
+                                                @foreach (var branch in branches)
+                                                {
+                                                    <option value="@branch.BranchId">@branch.Name</option>
+                                                    <option class="superscript" disabled>@branch.Town.Name</option>
+                                                }
+                                            </InputSelectNumber>
+                                        </div>
+
+                                        <div class="col-lg-12 col-md-12 row space-md">
+                                            <div class="col-lg-6 col-md-6">
+                                                <label for="department">Department</label>
+                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.DepartmentId" placeholder="Department" id="department" name="department" class="form-control" disabled required>
                                                     <option value="0"> -- select -- </option>
-                                                    @foreach (var branch in branches)
+                                                    @foreach (var dept in departments)
                                                     {
-                                                        <option value="@branch.BranchId">@branch.Name</option>
-                                                        <option class="superscript" disabled>@branch.Town.Name</option>
+                                                        if (dept.BranchId == keyPerformanceIndicator.BranchId)
+                                                        {
+                                                            <option value="@dept.DepartmentId">@dept.Name</option>
+                                                            <option class="superscript" disabled>@dept.Branch.Name</option>
+                                                        }
                                                     }
                                                 </InputSelectNumber>
                                             </div>
-                                            
-                                            <div class="col-lg-12 col-md-12 row space-md">
-                                                <div class="col-lg-6 col-md-6">
-                                                    <label for="department">Department</label>
-                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.DepartmentId" placeholder="Department" id="department" name="department" class="form-control" disabled required>
-                                                        <option value="0"> -- select -- </option>
-                                                        @foreach (var dept in departments)
+                                            <div class="col-lg-6 col-md-6">
+                                                <label for="section">Section</label>
+                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.SectionId" placeholder="Section" id="section" name="section" class="form-control" disabled required>
+                                                    <option value="0"> -- select -- </option>
+                                                    @foreach (var sect in sections)
+                                                    {
+                                                        if (sect.DepartmentId == keyPerformanceIndicator.DepartmentId)
                                                         {
-                                                            if (dept.BranchId == keyPerformanceIndicator.BranchId)
-                                                            {
-                                                                <option value="@dept.DepartmentId">@dept.Name</option>
-                                                                <option class="superscript" disabled>@dept.Branch.Name</option>
-                                                            }
+                                                            <option value="@sect.SectionId">@sect.Name</option>
+                                                            <option class="superscript" disabled>@sect.Department.Name</option>
                                                         }
-                                                    </InputSelectNumber>
-                                                </div>
-                                                <div class="col-lg-6 col-md-6">
-                                                    <label for="section">Section</label>
-                                            <InputSelectNumber @bind-Value="keyPerformanceIndicator.SectionId" placeholder="Section" id="section" name="section" class="form-control" disabled required>
-                                                        <option value="0"> -- select -- </option>
-                                                        @foreach (var sect in sections)
-                                                        {
-                                                            if (sect.DepartmentId == keyPerformanceIndicator.DepartmentId)
-                                                            {
-                                                                <option value="@sect.SectionId">@sect.Name</option>
-                                                                <option class="superscript" disabled>@sect.Department.Name</option>
-                                                            }
-                                                        }
-                                                    </InputSelectNumber>
-                                                </div>
-
+                                                    }
+                                                </InputSelectNumber>
                                             </div>
-                                            
-                                            <div class="col-lg-12 col-md-12 row space-md">
-                                                <div class="col-lg-12 col-md-12">
-                                                    <label for="position">Position</label>
-                                                    <InputSelectNumber @bind-Value="keyPerformanceIndicator.PositionId" placeholder="Position" id="position" name="position" class="form-control" disabled required>
-                                                        <option value="0"> -- select -- </option>
-                                                        @foreach (var pos in positions)
-                                                        {
-                                                            if (keyPerformanceIndicator.SectionId == pos.PositionId)
-                                                            {
-                                                                <option value="@pos.PositionId" selected="selected" >@pos.ShortDesc</option>
-                                                                <option class="superscript" disabled>@pos.LongDesc</option>
-                                                            }
-                                                            else
-                                                            {
-                                                                <option value="@pos.PositionId">@pos.ShortDesc</option>
-                                                                <option class="superscript" disabled>@pos.LongDesc</option>
-                                                            }
-                                                            
-                                                        }
-                                                    </InputSelectNumber>
-                                                </div>
-                                                
-
-                                            </div>
-                                            <div class="space-md">
-                                                <label for="name">Objective Name</label>
-                                                <InputText @bind-Value="keyPerformanceIndicator.Name" placeholder="Objective Name" id="name" name="name" class="form-control"  required />
-                                            </div>
-                                            
-                                            <div class="col-lg-12 col-md-12 row space-md">
-                                                <div class="col-lg-6 col-md-6">
-                                                    <label for="weight">Objective Weight</label>
-                                                    <InputNumber @bind-Value="keyPerformanceIndicator.Weight" placeholder="Objective Weight" id="weight" name="weight" class="form-control"  required />
-                                                </div>
-                                                
-                                            </div>
-                                            
 
                                         </div>
+
+                                        <div class="col-lg-12 col-md-12 row space-md">
+                                            <div class="col-lg-12 col-md-12">
+                                                <label for="position">Position</label>
+                                                <InputSelectNumber @bind-Value="keyPerformanceIndicator.PositionId" placeholder="Position" id="position" name="position" class="form-control" disabled required>
+                                                    <option value="0"> -- select -- </option>
+                                                    @foreach (var pos in positions)
+                                                    {
+                                                        if (keyPerformanceIndicator.SectionId == pos.PositionId)
+                                                        {
+                                                            <option value="@pos.PositionId" selected="selected" >@pos.ShortDesc</option>
+                                                            <option class="superscript" disabled>@pos.LongDesc</option>
+                                                        }
+                                                        else
+                                                        {
+                                                            <option value="@pos.PositionId">@pos.ShortDesc</option>
+                                                            <option class="superscript" disabled>@pos.LongDesc</option>
+                                                        }
+
+                                                    }
+                                                </InputSelectNumber>
+                                            </div>
+
+
+                                        </div>
+                                        <div class="space-md">
+                                            <label for="name">Objective Name</label>
+                                            <InputText @bind-Value="keyPerformanceIndicator.Name" placeholder="Objective Name" id="name" name="name" class="form-control"  required />
+                                        </div>
+
+                                        <div class="col-lg-12 col-md-12 row space-md">
+                                            <div class="col-lg-6 col-md-6">
+                                                <label for="weight">Objective Weight</label>
+                                                <InputNumber @bind-Value="keyPerformanceIndicator.Weight" placeholder="Objective Weight" id="weight" name="weight" class="form-control"  required />
+                                            </div>
+
+                                        </div>
+
+
                                     </div>
-                                    <div class="modal-footer">
-                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
-                                        <button type="submit" class="btn btn-primary">Save changes</button>
-                                    </div>
-                                </EditForm>
-                            </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                                    <button type="submit" class="btn btn-primary">Save changes</button>
+                                </div>
+                            </EditForm>
                         </div>
                     </div>
+                </div>
 
-        }
+            }
 
 
             <div>
                 <table class="table ">
                     <thead class="thead-dark">
-                    <tr>
-                        
-                        <th>Position</th>
-                        <th>Department</th>
-                        <th>Name</th>
-                        <th>Weight</th>
+                        <tr>
 
-                        <th>Actions</th>
-                    </tr>
+                            <th>Position</th>
+                            <th>Department</th>
+                            <th>Name</th>
+                            <th>Weight</th>
+
+                            <th>Actions</th>
+                        </tr>
                     </thead>
                     <tbody>
                         @foreach (var item in keyPerformanceIndicators)
@@ -152,9 +156,9 @@
                             <tr>
                                 <td>@item.Position.ShortDesc</td>
                                 <td>@if (item.Department != null)
-                                {
-                                    @item.Department.Name
-                                }</td>
+                                    {
+                                        @item.Department.Name
+                                    }</td>
                                 <td>@item.Name</td>
                                 <td>@item.Weight</td>
                                 <td>
@@ -165,11 +169,15 @@
                         }
 
                     </tbody>
-                    </table>
+                </table>
 
             </div>
         </div>
-
+    }
+    else
+    {
+        <NoAccess />
+    }
 }
 else
 {
@@ -209,6 +217,7 @@ else
     bool loading = false;
     private Mail mail = new Mail();
     private SystemLog log = new SystemLog();
+    private List<ZAQA.SHARED.AppraisalPeriod> appraisalPeriods { get; set; } = new List<ZAQA.SHARED.AppraisalPeriod>();
 
     protected override async void OnInitialized()
     {
@@ -245,6 +254,7 @@ else
             positions = positionRepo.GetAllComplete().Where(p => p.ReportsToPosition == user.PositionId || p.PositionId == user.PositionId).ToList();
             keyPerformanceIndicators = Service.GetAllComplete().Where(k => k.PositionId == user.PositionId && k.CreatedBy == user.Username).OrderBy(k=> k.Position.ShortDesc).ToList();
 
+            appraisalPeriods = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).ToList();
         }
 
 
@@ -261,6 +271,10 @@ else
                 UriHelper.NavigateTo("/home");
             }
 
+            if (appraisalPeriods.Any() == false)
+            {
+                UriHelper.NavigateTo("/home");
+            }
         }
         catch(Exception ex)
         {

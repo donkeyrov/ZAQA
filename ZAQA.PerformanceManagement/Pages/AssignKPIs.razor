@@ -7,79 +7,87 @@
 @inject UserRepository userRepo
 @inject SystemLogRepository logRepo;
 @inject MailRepository mailRepo;
+@inject AppraisalPeriodRepository appraisalPeriodRepo;
 @inherits OwningComponentBase<SectionRepository>
 
 <h3>Assign KPIs</h3>
 
-<div class="new-border3 blue-top">
-    <div style="margin-bottom:10px;">
-        <button class="btn btn-primary" @onclick="openModal"><span class="oi oi-plus" aria-hidden="true"></span>Supervisor KPI(s)</button>
-    </div>
-    <br/>
-    @if (popup)
-    {
-        <div class="modal modal2" tabindex="-1" style="display:block;">
-            <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Add New Section</h5>
-                    </div>
-                    <EditForm Model="section" OnValidSubmit="@Process">
-                        <div class="modal-body modal-body2">
-                            <DataAnnotationsValidator />
-                            <ValidationSummary />
-                            <div>
-                                <div class="space">
-                                    <label for="school">Branch</label>
-                                    <InputSelectNumber @bind-Value="branchId" placeholder="Branch" id="branch" name="branch" class="form-control">
-                                        <option value="0"> -- select -- </option>
-                                        @foreach (var branch in branches)
-                                        {
-                                            <option value="@branch.BranchId">@branch.Name</option>
-                                            <option class="superscript" disabled>@branch.Town.Name</option>
-                                        }
-                                    </InputSelectNumber>
-                                </div>
-                                <div class="space">
-                                    <label for="department">Department</label>
-                                    <InputSelectNumber @bind-Value="departmentId" placeholder="Department" id="department" name="department" class="form-control">
-                                        <option value="0"> -- select -- </option>
-                                        @foreach (var dept in departments)
-                                        {
-                                            if (dept.BranchId == branchId)
+@if (appraisalPeriods.Any())
+{
+    <div class="new-border3 blue-top">
+        <div style="margin-bottom:10px;">
+            <button class="btn btn-primary" @onclick="openModal"><span class="oi oi-plus" aria-hidden="true"></span>Supervisor KPI(s)</button>
+        </div>
+        <br/>
+        @if (popup)
+        {
+            <div class="modal modal2" tabindex="-1" style="display:block;">
+                <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Add New Section</h5>
+                        </div>
+                        <EditForm Model="section" OnValidSubmit="@Process">
+                            <div class="modal-body modal-body2">
+                                <DataAnnotationsValidator />
+                                <ValidationSummary />
+                                <div>
+                                    <div class="space">
+                                        <label for="school">Branch</label>
+                                        <InputSelectNumber @bind-Value="branchId" placeholder="Branch" id="branch" name="branch" class="form-control">
+                                            <option value="0"> -- select -- </option>
+                                            @foreach (var branch in branches)
                                             {
-                                                <option value="@dept.DepartmentId">@dept.Name</option>
-                                                <option class="superscript" disabled>@dept.Branch.Name</option>
+                                                <option value="@branch.BranchId">@branch.Name</option>
+                                                <option class="superscript" disabled>@branch.Town.Name</option>
                                             }
-                                        }
-                                    </InputSelectNumber>
-                                </div>
+                                        </InputSelectNumber>
+                                    </div>
+                                    <div class="space">
+                                        <label for="department">Department</label>
+                                        <InputSelectNumber @bind-Value="departmentId" placeholder="Department" id="department" name="department" class="form-control">
+                                            <option value="0"> -- select -- </option>
+                                            @foreach (var dept in departments)
+                                            {
+                                                if (dept.BranchId == branchId)
+                                                {
+                                                    <option value="@dept.DepartmentId">@dept.Name</option>
+                                                    <option class="superscript" disabled>@dept.Branch.Name</option>
+                                                }
+                                            }
+                                        </InputSelectNumber>
+                                    </div>
 
-                                <div class="space">
-                                    <label for="code">Section Code</label>
-                                    <InputText @bind-Value="section.Code" placeholder="Section Code" id="code" name="code" class="form-control" />
-                                </div>
-                                <div class="space">
-                                    <label for="name">Section Name</label>
-                                    <InputText @bind-Value="section.Name" placeholder="Section Name" id="name" name="name" class="form-control" />
-                                </div>
-                                <div class="space">
-                                    <label for="details">Section Details</label>
-                                    <InputTextArea @bind-Value="section.Details" placeholder="Section Details" id="details" name="details" class="form-control" />
-                                </div>
+                                    <div class="space">
+                                        <label for="code">Section Code</label>
+                                        <InputText @bind-Value="section.Code" placeholder="Section Code" id="code" name="code" class="form-control" />
+                                    </div>
+                                    <div class="space">
+                                        <label for="name">Section Name</label>
+                                        <InputText @bind-Value="section.Name" placeholder="Section Name" id="name" name="name" class="form-control" />
+                                    </div>
+                                    <div class="space">
+                                        <label for="details">Section Details</label>
+                                        <InputTextArea @bind-Value="section.Details" placeholder="Section Details" id="details" name="details" class="form-control" />
+                                    </div>
 
+                                </div>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
-                            <button type="submit" class="btn btn-primary">Save changes</button>
-                        </div>
-                    </EditForm>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                                <button type="submit" class="btn btn-primary">Save changes</button>
+                            </div>
+                        </EditForm>
+                    </div>
                 </div>
             </div>
-        </div>
-    }
-</div>
+        }
+    </div>
+}
+else
+{
+    <NoAccess />
+}
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
         OnClickCallback="@(()=> DeletetSection(sectionId))" OnClickCancel="@(()=> showModal = false)">
@@ -92,6 +100,7 @@
     private IEnumerable<ZAQA.SHARED.Section> sections { get; set; } = new List<ZAQA.SHARED.Section>();
     private IEnumerable<ZAQA.SHARED.Department> departments { get; set; } = new List<ZAQA.SHARED.Department>();
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
+    private List<ZAQA.SHARED.AppraisalPeriod> appraisalPeriods { get; set; } = new List<ZAQA.SHARED.AppraisalPeriod>();
 
     private bool showModal = false;
     private string title = "Default Title";
@@ -133,6 +142,8 @@
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            appraisalPeriods = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).ToList();
         }
 
         #region Security check
@@ -147,6 +158,10 @@
                 UriHelper.NavigateTo("/home");
             }
 
+            if (appraisalPeriods.Any() == false)
+            {
+                UriHelper.NavigateTo("/home");
+            }
         }
         catch(Exception ex)
         {

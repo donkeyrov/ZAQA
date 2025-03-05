@@ -184,26 +184,34 @@ else
                             </button>
                         </h2>
                         <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
-                            <div class="accordion-body">
 
+                            @if (activityStatus == 1)
+                            {
+                                cssClass = "";
+                            }
+                            else
+                            {
+                                cssClass = "disabledDiv";
+                            }
+                            <div class="accordion-body @cssClass">
                                 @foreach (var tmpCategory in templateCategories.Where(t => t.TemplateId == @template.TemplateId).OrderBy(t => t.OrderNo).ToList())
                                 {
                                     @if (tmpCategory.Type == 1 || tmpCategory.Type == 6 || tmpCategory.Type == 7)
                                     {
                                         <div class="panel panel-default">
                                             <div class="panel-heading" role="tab" id="headingOne">
-                                                    <h5 class="panel-title">
-                                                        <div style="display: flex; flex-direction: column; padding-left: 20px;">
-                                                            <div>
-                                                                @tmpCategory.Name
-                                                            </div>
-                                                            <div class="superscript space-md">
-                                                                @tmpCategory.Details
-                                                            </div>
+                                                <h5 class="panel-title">
+                                                    <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                                        <div>
+                                                            @tmpCategory.Name
                                                         </div>
-                                                    </h5>
-                                                </div>
-                                            
+                                                        <div class="superscript space-md">
+                                                            @tmpCategory.Details
+                                                        </div>
+                                                    </div>
+                                                </h5>
+                                            </div>
+
                                             <div class="panel-body">
                                                 @if (tmpCategory.Type == 1)
                                                 {
@@ -268,10 +276,22 @@ else
                                                                         </td>
                                                                     </tr>
                                                                     <tr>
-                                                                        <td colspan="9">
-                                                                            <SfUploader AllowedExtensions=".pdf, .doc, .docx" AutoUpload="false">
+                                                                        <td colspan="7">
+                                                                            <SfUploader AllowedExtensions=".pdf" AutoUpload="false">
                                                                                 <UploaderEvents ValueChange="(UploadChangeEventArgs args) => OnChange(args, activity)"></UploaderEvents>
                                                                             </SfUploader>
+                                                                        </td>
+                                                                        <td colspan="1">
+                                                                            @if(!string.IsNullOrEmpty(activity.Link1))
+                                                                            {
+                                                                                <a href="@activity.Link1" target="_blank" title="Attachment 1"><span class="oi oi-file" aria-hidden="true"></span> Attachment 1</a>
+                                                                            }                                                                            
+                                                                        </td>
+                                                                        <td colspan="1">
+                                                                            @if (!string.IsNullOrEmpty(activity.Link2))
+                                                                            {
+                                                                                <br /> <a href="@activity.Link2" target="_blank" title="Attachment 2"><span class="oi oi-file" aria-hidden="true"></span> Attachment 2</a>
+                                                                            }
                                                                         </td>
                                                                     </tr>
                                                                     counter2++;
@@ -294,152 +314,14 @@ else
                                                             </div>
                                                         }
                                                     }
-                                                }
-                                                @* else if (tmpCategory.Type == 2 || tmpCategory.Type == 3 || tmpCategory.Type == 4)
-                                                {
-                                                    <table class="space-lg table table-bordered">
-                                                        <tr>
-                                                            <th class="col-md-1 text-center">S/N</th>
-
-                                                            @if (tmpCategory.Type == 3)
-                                                            {
-                                                                <th>ZAQA Values</th>
-                                                            }
-                                                            else if (tmpCategory.Type == 4)
-                                                            {
-                                                                <th>Leadership Competences</th>
-                                                            }
-                                                            else
-                                                            {
-                                                                <th></th>
-                                                            }
-
-                                                            <th>Rating</th>
-                                                            <th>Comments</th>
-                                                        </tr>
-                                                        @foreach (FinalAppraisal det in FinalAppraisals)
-                                                        {
-                                                            if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
-                                                            {
-                                                                <tr>
-                                                                    <td class="col-md-1 text-center">@det.OrderNo </td>
-                                                                    <td>
-                                                                        <b>@det.Question</b>
-                                                                        <p class="superscript">@det.SubQuestion</p>
-                                                                    </td>
-                                                                    <td class="col-md-3" style="max-width: 70px;">
-                                                                        <EditForm Model="det" OnValidSubmit="@Process">
-                                                                            <InputSelectNumber @bind-Value="det.RatingSelf" placeholder="Rating Self" id="rating" name="rating" class="form-control">
-                                                                                <option value="0"> -- select -- </option>
-                                                                                @foreach (var item in ratings)
-                                                                                {
-                                                                                    <option value="@item.Code">@item.Code - @item.Description</option>
-                                                                                }
-                                                                            </InputSelectNumber>
-                                                                        </EditForm>
-                                                                    </td>
-                                                                    <td class="col-md-3">
-                                                                        <EditForm Model="det" OnValidSubmit="@Process">
-                                                                            <InputText @bind-Value="det.AnswerSelf" class="form-control" placeholder="Comments" id="comment" name="comment" />
-                                                                        </EditForm>
-
-                                                                    </td>
-                                                                </tr>
-                                                                <tr>
-                                                                    <td colspan="9">
-                                                                        <SfUploader AllowedExtensions=".pdf, .doc, .docx" AutoUpload="false">
-                                                                            <UploaderEvents ValueChange="(UploadChangeEventArgs args) => OnChange(args, det)"></UploaderEvents>
-                                                                        </SfUploader>
-                                                                    </td>
-                                                                </tr>
-                                                            }
-                                                        }
-                                                    </table>
-                                                }
-                                                else if (tmpCategory.Type == 5)
-                                                {
-                                                    //consolidated scores
-                                                    <div class="text-left">
-                                                        <button type="button" @onclick="() => UpdateScores()" class="btn btn-sm btn-info">Calculate Scores</button>
-                                                    </div>
-                                                    <table class="space-lg table table-bordered">
-                                                        <tr>
-                                                            <th class="col-md-1 text-center">S/N</th>
-                                                            <th class="col-md-4"></th>
-                                                            <th>FORMULA</th>
-                                                            <th class="col-md-2 text-center">WEIGHTED SCORES</th>
-                                                        </tr>
-                                                        @foreach (FinalAppraisal det in FinalAppraisals)
-                                                        {
-                                                            if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
-                                                            {
-                                                                <tr>
-                                                                    <td class="col-md-1 text-center">@det.OrderNo </td>
-                                                                    <td class="col-md-4">
-                                                                        @det.Question
-                                                                    </td>
-                                                                    <td>
-                                                                        @det.SubQuestion
-                                                                    </td>
-                                                                    <td class="col-md-2 text-center">
-                                                                        @if (det.OrderNo == 1)
-                                                                        {
-                                                                            if(sectionATotal == 0 && det.RatingSelf > 0)
-                                                                            sectionATotal = det.RatingSelf;
-
-                                                                            sectionAPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                            det.RatingSelf = float.Parse(Math.Round(sectionATotal,2).ToString());
-                                                                            //sectionTotal = sectionTotal + det.RatingSelf;
-                                                                        }
-                                                                        else if (det.OrderNo == 2)
-                                                                        {
-                                                                            if (sectionBTotal == 0 && det.RatingSelf > 0)
-                                                                            sectionBTotal = det.RatingSelf;
-
-                                                                            sectionBPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                            det.RatingSelf = float.Parse(Math.Round(sectionBTotal, 2).ToString());
-                                                                            //sectionTotal = sectionTotal + det.RatingSelf;
-                                                                        }
-                                                                        else if (det.OrderNo == 3)
-                                                                        {
-                                                                            if (sectionCTotal == 0 && det.RatingSelf > 0)
-                                                                            sectionCTotal = det.RatingSelf;
-
-                                                                            sectionCPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                            det.RatingSelf = float.Parse(Math.Round(sectionCTotal, 2).ToString());
-                                                                            // = sectionTotal + det.RatingSelf;
-                                                                        }
-                                                                        else if (det.OrderNo == 4)
-                                                                        {
-                                                                            if (sectionDTotal == 0 && det.RatingSelf > 0)
-                                                                            sectionDTotal = det.RatingSelf;
-
-                                                                            sectionDPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                            det.RatingSelf = float.Parse(Math.Round(sectionDTotal, 2).ToString());
-                                                                            //sectionTotal = sectionTotal + det.RatingSelf;
-                                                                        }
-
-                                                                        <EditForm Model="det" OnValidSubmit="@Process">
-                                                                            <InputNumber @bind-Value="det.RatingSelf" class="form-control  text-center" placeholder="0" disabled />
-                                                                        </EditForm>
-                                                                    </td>
-                                                                </tr>
-                                                            }
-                                                        }
-                                                        <tr>
-                                                            <th colspan="3" ><b>OVERALL TOTAL</b></th>                                                        
-                                                            <th class="col-md-2 text-center">@( sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal )</th>
-                                                        </tr>
-                                                    </table>
-                                                } *@
+                                                }                                                
                                                 else if (tmpCategory.Type == 6)
                                                 {
                                                     <div>
-                                                        <button type="button" @onclick="() => Add(tmpCategory.TemplateCategoryId)" class="btn btn-outline-secondary btn-sm" title="Add New"><span class="oi oi-plus"></span></button>
+                                                        @if (activityStatus == 1)
+                                                        {
+                                                            <button type="button" @onclick="() => Add(tmpCategory.TemplateCategoryId)" class="btn btn-outline-secondary btn-sm" title="Add New"><span class="oi oi-plus"></span></button>
+                                                        }                                                        
                                                     </div>
                                                     //training and development
                                                     <table class="space-lg table table-bordered">
@@ -540,15 +422,23 @@ else
     }
 }
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeleteTraining(TrainingId))"
-        OnClickCancel="@(()=> showModal = false)" >
+OnClickCallback="@(()=> DeleteTraining(TrainingId))"
+OnClickCancel="@(()=> showModal = false)" >
     @childContent
 </Dialog>
 <Dialog Title="@title" showModal="@showModal2" modalType="@modalType"
-        OnClickCallback="@(()=> Submit())" 
-        OnClickCancel="@(()=> showModal2 = false)" >
+OnClickCallback="@(()=> Submit())" 
+OnClickCancel="@(()=> showModal2 = false)" >
     @childContent
 </Dialog>
+
+<style>
+    .disabledDiv {
+    pointer-events: none;
+    opacity: 0.4;
+    }
+</style>
+
 @code
 {
     private ZAQA.SHARED.KeyPerformanceIndicator keyPerformanceIndicator = new SHARED.KeyPerformanceIndicator();
@@ -603,6 +493,7 @@ else
     private string firstname;
     private string lastname;
     bool loading = false;
+    string cssClass = "";
 
     protected override async void OnInitialized()
     {
@@ -758,30 +649,7 @@ else
                 toastService.ShowWarning($"Score for item ({item.KeyPerformanceIndicatorActivities.PlannedActivity}) can not exceed the weight of {item.KeyPerformanceIndicatorActivities.Weight}", "System Information");
                 return;
             }
-        }
-
-
-            /*foreach (var item in FinalAppraisals)
-            {
-            if (string.IsNullOrEmpty(item.AnswerSelf) && item.Type < 5)
-                {
-                toastService.ShowWarning($"Please provide a comment for appraisal item ({item.Question})", "System Information");
-            return;
-            }
-            if (item.RatingSelf == 0  && item.Type < 6)
-                {
-                toastService.ShowWarning($"Please select a rating for appraisal item ({item.Question})", "System Information");
-        return;
-        }
-        }
-        foreach (var item in SectionComments)
-            {
-            if (string.IsNullOrEmpty(item.CommentSelf))
-                {
-                toastService.ShowWarning($"Please add comments to all required sections", "System Information");
-            return;
-        }
-        }*/
+        }    
 
         foreach (var item in FinalAppraisals)
         {
@@ -973,11 +841,13 @@ else
         popup = false;
     }
 
-    private void OnChange(UploadChangeEventArgs args, UserKpi activity)
+    private async void OnChange(UploadChangeEventArgs args, UserKpi activity)
     {
         int counter = 1;
 
-        foreach (var file in args.Files)
+        try
+        {
+            foreach (var file in args.Files)
         {
             //var path = @"Uploads/" + file.FileInfo.Name;
             string fileName = $"kpi_{activity.KeyPerformanceIndicatorActivitiesId}_{file.FileInfo.Name}";
@@ -991,23 +861,30 @@ else
             }
 
             FileStream filestream = new FileStream(path, FileMode.Create, FileAccess.Write);
-            file.Stream.WriteTo(filestream);
+            await file.File.OpenReadStream(long.MaxValue).CopyToAsync(filestream);
             filestream.Close();
-            file.Stream.Close();
+
+            string fileLink = $"{UriHelper.BaseUri}\\Uploads\\{fileName}";
 
             if (counter == 1)
             {
-                activity.Link1 = path;
+                activity.Link1 = fileLink;
             }
             else if (counter == 2)
             {
-                activity.Link2 = path;
+                activity.Link2 = fileLink;
             }
+
             counter++;
+        }
+        }
+        catch(Exception ex)
+        {
+            Console.WriteLine(ex.Message);
         }
     }
 
-    private void OnChange(UploadChangeEventArgs args, FinalAppraisal activity)
+    private async void OnChange(UploadChangeEventArgs args, FinalAppraisal activity)
     {
         int counter = 1;
 
@@ -1025,18 +902,20 @@ else
             }
 
             FileStream filestream = new FileStream(path, FileMode.Create, FileAccess.Write);
-            file.Stream.WriteTo(filestream);
+            await file.File.OpenReadStream(long.MaxValue).CopyToAsync(filestream);
             filestream.Close();
-            file.Stream.Close();
+
+            string fileLink = $"{UriHelper.BaseUri}\\Uploads\\{fileName}";
 
             if (counter == 1)
             {
-                activity.Link1 = path;
+                activity.Link1 = fileLink;
             }
             else if (counter == 2)
             {
-                activity.Link2 = path;
+                activity.Link2 = fileLink;
             }
+
             counter++;
         }
     }

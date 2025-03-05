@@ -7,6 +7,7 @@ using Syncfusion.Blazor;
 using Blazored.SessionStorage;
 using System.Net;
 using Blazored.Toast;
+using Syncfusion.Blazor.Popups;
 
 IConfiguration configuration = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json")
@@ -33,6 +34,7 @@ builder.Services.AddFluentEmail(configuration.GetSection("MailSettings").GetValu
     );
 builder.Services.AddServerSideBlazor();
 builder.Services.AddBlazoredSessionStorage();
+builder.Services.AddScoped<SfDialogService>();
 builder.Services.AddSyncfusionBlazor();
 builder.Services.AddBlazoredToast();
 builder.Services.AddTransient<UserRepository>();

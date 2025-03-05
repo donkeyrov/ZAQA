@@ -14,242 +14,250 @@
 @inject SystemLogRepository logRepo;
 @inject MailRepository mailRepo;
 @using Syncfusion.XlsIO.Implementation.PivotAnalysis
+@inject AppraisalPeriodRepository appraisalPeriodRepo;
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
 <h3>Propose KPI Planned Activities</h3>
 <h4 class="superscript">create activities for all your objectives</h4>
 
-<div class="new-border3 blue-top">
-    
-    @if (popup)
-    {
-        <div class="modal modal2" tabindex="-1" style="display:block;">
-            <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        @if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
-                        {
-                            <h5 class="modal-title">Add New Activity</h5>
-                        }
-                        else
-                        {
-                            <h5 class="modal-title">Edit Activity</h5>
-                        }
-                    </div>
-                    <EditForm Model="keyPerformanceIndicatorActivity" OnValidSubmit="@Process">
-                        <div class="modal-body modal-body2">
-                            <DataAnnotationsValidator />
-                            <ValidationSummary />
-                            <div>
+@if (appraisalPeriods.Any())
+{
+    <div class="new-border3 blue-top">
 
-                                <div class="space">
-                                    <label for="Activity">Planned Activity</label>
-                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PlannedActivity" placeholder="Planned Activity" id="Activity" name="Activity" class="form-control" required />
-                                </div>
-                                <div class="space-md">
-                                    <label for="Description">Activity Description</label>
-                                    <InputTextArea @bind-Value="keyPerformanceIndicatorActivity.Description" placeholder="Activity Description" id="Description" name="Description" class="form-control" required />
-                                </div>
-                                <div class="space-md">
-                                    <label for="Outcome">Expected Outcome</label>
-                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.ExpectedOutcome" placeholder="Expected Outcome" id="Outcome" name="Outcome" class="form-control" required />
-                                </div>
-                                <div class="space-md">
-                                    <label for="Indicator">Performance Indicator</label>
-                                    <InputText @bind-Value="keyPerformanceIndicatorActivity.PerformanceIndicator" placeholder="Performance Indicator" id="Indicator" name="Indicator" class="form-control" required />
-                                </div>
-                                <div class="row col-md-12 col-lg-12 space-md">
-                                    <div class="col-lg-6 col-md-6">
-                                        <label for="weight">Weight</label>
-                                        <InputNumber @bind-Value="keyPerformanceIndicatorActivity.Weight" placeholder="Activity Weight" id="weight" name="weight" class="form-control" required />
-                                    </div>
-                                    <div class="col-lg-6 col-md-6">
-                                        <label for="details">Planned Delivery Date</label>
-                                        <InputDate @bind-Value="keyPerformanceIndicatorActivity.PlannedDeliveryDate" id="details" name="details" class="form-control" required />
-                                    </div>
-                                </div>
+        @if (popup)
+        {
+            <div class="modal modal2" tabindex="-1" style="display:block;">
+                <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            @if (keyPerformanceIndicatorActivity.KeyPerformanceIndicatorActivitiesId == 0)
+                            {
+                                <h5 class="modal-title">Add New Activity</h5>
+                            }
+                            else
+                            {
+                                <h5 class="modal-title">Edit Activity</h5>
+                            }
+                        </div>
+                        <EditForm Model="keyPerformanceIndicatorActivity" OnValidSubmit="@Process">
+                            <div class="modal-body modal-body2">
+                                <DataAnnotationsValidator />
+                                <ValidationSummary />
+                                <div>
 
+                                    <div class="space">
+                                        <label for="Activity">Planned Activity</label>
+                                        <InputText @bind-Value="keyPerformanceIndicatorActivity.PlannedActivity" placeholder="Planned Activity" id="Activity" name="Activity" class="form-control" required />
+                                    </div>
+                                    <div class="space-md">
+                                        <label for="Description">Activity Description</label>
+                                        <InputTextArea @bind-Value="keyPerformanceIndicatorActivity.Description" placeholder="Activity Description" id="Description" name="Description" class="form-control" required />
+                                    </div>
+                                    <div class="space-md">
+                                        <label for="Outcome">Expected Outcome</label>
+                                        <InputText @bind-Value="keyPerformanceIndicatorActivity.ExpectedOutcome" placeholder="Expected Outcome" id="Outcome" name="Outcome" class="form-control" required />
+                                    </div>
+                                    <div class="space-md">
+                                        <label for="Indicator">Performance Indicator</label>
+                                        <InputText @bind-Value="keyPerformanceIndicatorActivity.PerformanceIndicator" placeholder="Performance Indicator" id="Indicator" name="Indicator" class="form-control" required />
+                                    </div>
+                                    <div class="row col-md-12 col-lg-12 space-md">
+                                        <div class="col-lg-6 col-md-6">
+                                            <label for="weight">Weight</label>
+                                            <InputNumber @bind-Value="keyPerformanceIndicatorActivity.Weight" placeholder="Activity Weight" id="weight" name="weight" class="form-control" required />
+                                        </div>
+                                        <div class="col-lg-6 col-md-6">
+                                            <label for="details">Planned Delivery Date</label>
+                                            <InputDate @bind-Value="keyPerformanceIndicatorActivity.PlannedDeliveryDate" id="details" name="details" class="form-control" required />
+                                        </div>
+                                    </div>
+
+                                </div>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
-                            <button type="submit" class="btn btn-primary">Save changes</button>
-                        </div>
-                    </EditForm>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick="closeModal">Close</button>
+                                <button type="submit" class="btn btn-primary">Save changes</button>
+                            </div>
+                        </EditForm>
+                    </div>
                 </div>
             </div>
-        </div>
-    }
-    
-    @if (Comments.Any())
-    {
-        <h3>Supervisor Comments</h3>
-        <hr/>
-        int count = 0;
-        <div>
-            @foreach (var comment in Comments)
-            {
-                count++;
-                if (comment.EmployeeRead == false)
+        }
+
+        @if (Comments.Any())
+        {
+            <h3>Supervisor Comments</h3>
+            <hr/>
+            int count = 0;
+            <div>
+                @foreach (var comment in Comments)
                 {
-                    <div class="row">
-                        <div class="col-lg-1 col-md-1">
-                            @count -
-                        </div>
-                        <div class="col-lg-11 col-md-11">
-                            <div class="row">
-                                <div class="col-lg-12 col-md-12">
-                                    <h5>@comment.Commet</h5>
-                                </div>
-                                <div class="col-lg-12 col-md-12 superscript">
-                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                    count++;
+                    if (comment.EmployeeRead == false)
+                    {
+                        <div class="row">
+                            <div class="col-lg-1 col-md-1">
+                                @count -
+                            </div>
+                            <div class="col-lg-11 col-md-11">
+                                <div class="row">
+                                    <div class="col-lg-12 col-md-12">
+                                        <h5>@comment.Commet</h5>
+                                    </div>
+                                    <div class="col-lg-12 col-md-12 superscript">
+                                        <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="row">
-                        <div class="col-lg-1 col-md-1">
-                            @count -
-                        </div>
-                        <div class="col-lg-11 col-md-11">
-                            <div class="row">
-                                <div class="col-lg-12 col-md-12">
-                                    @comment.Commet
-                                </div>
-                                <div class="col-lg-12 col-md-12 superscript">
-                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                    }
+                    else
+                    {
+                        <div class="row">
+                            <div class="col-lg-1 col-md-1">
+                                @count -
+                            </div>
+                            <div class="col-lg-11 col-md-11">
+                                <div class="row">
+                                    <div class="col-lg-12 col-md-12">
+                                        @comment.Commet
+                                    </div>
+                                    <div class="col-lg-12 col-md-12 superscript">
+                                        <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    }
                 }
-            }
-        </div>
-        <br/>
-        <hr/>
-        <br/>
-    }
+            </div>
+            <br/>
+            <hr/>
+            <br/>
+        }
 
-    @if (keyPerformanceIndicators.Any())
-    {
-        int count = 0;
+        @if (keyPerformanceIndicators.Any())
+        {
+            int count = 0;
 
-        <div class="accordion" id="accordionTemplpate">
-            @foreach (var kpi in keyPerformanceIndicators)
-            {
-                count++;
-                string id = $"#collapse{@kpi.KeyPerformanceIndicatorId}";
-                string id2 = $"collapse{@kpi.KeyPerformanceIndicatorId}";
-                string id3 = $"headingOne{@kpi.KeyPerformanceIndicatorId}";
+            <div class="accordion" id="accordionTemplpate">
+                @foreach (var kpi in keyPerformanceIndicators)
+                {
+                    count++;
+                    string id = $"#collapse{@kpi.KeyPerformanceIndicatorId}";
+                    string id2 = $"collapse{@kpi.KeyPerformanceIndicatorId}";
+                    string id3 = $"headingOne{@kpi.KeyPerformanceIndicatorId}";
 
-                <div class="accordion-item">
-                    <h2 class="accordion-header" id="@id3">
-                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
-                            <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="@id3">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
+                                <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                    <div>
+                                        <h3>@count  - @kpi.Name | Weight: @kpi.Weight</h3>
+                                    </div>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
+                            <div class="accordion-body">
+                                <div style="margin-bottom: 10px;">
+                                    @if (activityStatus == 0)
+                                    {
+                                        <button class="btn btn-primary btn-sm" @onclick="() => Add(kpi.KeyPerformanceIndicatorId)"><span class="oi oi-plus" aria-hidden="true"></span> New</button>
+                                    }
+                                </div>
+                                <br/>
                                 <div>
-                                    <h3>@count  - @kpi.Name | Weight: @kpi.Weight</h3>
-                                </div>
-                            </div>
-                        </button>
-                    </h2>
-                    <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
-                        <div class="accordion-body">
-                            <div style="margin-bottom: 10px;">
-                                @if (activityStatus == 0)
-                                {
-                                    <button class="btn btn-primary btn-sm" @onclick="() => Add(kpi.KeyPerformanceIndicatorId)"><span class="oi oi-plus" aria-hidden="true"></span> New</button>
-                                }
-                            </div>
-                            <br/>
-                            <div>
-                                @if (KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == @kpi.KeyPerformanceIndicatorId).ToList().Any())
-                                {
-                                    <table class="table table-responsive">
-                                        <thead>
-                                        <th>Expected Outcome</th>
-                                        <th>Planned Activity</th>
-                                        <th>Performance Indicator</th>
-                                        <th>Planned delivery date</th>
-                                        <th>Weight</th>
-                                        @if (activityStatus == 0)
-                                        {
-                                            <th>Actions</th>
-                                        }
-
-                                        </thead>
-                                        <tbody>
-                                        @foreach (var kkpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == @kpi.KeyPerformanceIndicatorId).OrderBy(t => t.CreatedDate).ToList())
-                                        {
-                                            <tr>
-                                                <td>@kkpiActivity.ExpectedOutcome</td>
-                                                <td>@kkpiActivity.PlannedActivity</td>
-                                                <td>@kkpiActivity.PerformanceIndicator</td>
-                                                <td>@kkpiActivity.PlannedDeliveryDate</td>
-                                                <td>@kkpiActivity.Weight</td>
-
+                                    @if (KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == @kpi.KeyPerformanceIndicatorId).ToList().Any())
+                                    {
+                                        <table class="table table-responsive">
+                                            <thead>
+                                                <th>Expected Outcome</th>
+                                                <th>Planned Activity</th>
+                                                <th>Performance Indicator</th>
+                                                <th>Planned delivery date</th>
+                                                <th>Weight</th>
                                                 @if (activityStatus == 0)
                                                 {
-                                                    <td>
-                                                        <button type="button" @onclick="() => Edit(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" title="Edit" class="btn btn-sm btn-info"><span class="oi oi-pencil" aria-hidden="true"></span></button>
-
-                                                        <button type="button" @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" titale="Delete" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
-                                                    </td>
+                                                    <th>Actions</th>
                                                 }
-                                        @* else
+
+                                            </thead>
+                                            <tbody>
+                                                @foreach (var kkpiActivity in KeyPerformanceIndicatorActivities.Where(t => t.KeyPerformanceIndicatorId == @kpi.KeyPerformanceIndicatorId).OrderBy(t => t.CreatedDate).ToList())
+                                                {
+                                                    <tr>
+                                                        <td>@kkpiActivity.ExpectedOutcome</td>
+                                                        <td>@kkpiActivity.PlannedActivity</td>
+                                                        <td>@kkpiActivity.PerformanceIndicator</td>
+                                                        <td>@kkpiActivity.PlannedDeliveryDate</td>
+                                                        <td>@kkpiActivity.Weight</td>
+
+                                                        @if (activityStatus == 0)
+                                                        {
+                                                            <td>
+                                                                <button type="button" @onclick="() => Edit(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" title="Edit" class="btn btn-sm btn-info"><span class="oi oi-pencil" aria-hidden="true"></span></button>
+
+                                                                <button type="button" @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" titale="Delete" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
+                                                            </td>
+                                                        }
+                                                        @* else
                                         {
                                             <button type="button" disabled @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
                                         } *@
-                                            </tr>
-                                        }
-                                        </tbody>
-                                    </table>
-                                }
+                                                    </tr>
+                                                }
+                                            </tbody>
+                                        </table>
+                                    }
+                                </div>
                             </div>
                         </div>
+
+
                     </div>
 
+                }
+            </div>
 
-                </div>
-
-            }
-        </div>
-
-        <div class="space-lg" style="margin-bottom: 10px;">
-            @if (activityStatus == 0)
-            {
-                <h4 class="superscript">when submitted, activities will be sent to your supervisor for approval</h4>
-                <div class="row col-lg-12 col-md-12">
-                    <div class="col-md-12 col-lg-12">
-                        <button class="btn btn-success btn-lg" @onclick="Submit"><span class="oi oi-play-circle" aria-hidden="true"></span> Submit</button>
-                    </div>
-                    @if (loading)
-                    {
-                        <div class="col-md-11 col-lg-11">
-                            <img src="/images/loadingimage.gif" width="100px" height="100px" style="top:-15px;"/>
+            <div class="space-lg" style="margin-bottom: 10px;">
+                @if (activityStatus == 0)
+                {
+                    <h4 class="superscript">when submitted, activities will be sent to your supervisor for approval</h4>
+                    <div class="row col-lg-12 col-md-12">
+                        <div class="col-md-12 col-lg-12">
+                            <button class="btn btn-success btn-lg" @onclick="Submit"><span class="oi oi-play-circle" aria-hidden="true"></span> Submit</button>
                         </div>
-                    }
-                </div>
-            }
-            else if (activityStatus == 1)
-            {
-                <h5>Planned Objectives and Activities have been Submitted for Approval!!</h5>
-            }
-            else
-            {
-                <h5>Planned Objectives and Activities have been Approved..</h5>
-            }
-        </div>
-    }
-    else
-    {
-        <div>
-            No KPI Objectives Have Been Defined for your Position!!
-        </div>
-    }
-</div>
+                        @if (loading)
+                        {
+                            <div class="col-md-11 col-lg-11">
+                                <img src="/images/loadingimage.gif" width="100px" height="100px" style="top:-15px;"/>
+                            </div>
+                        }
+                    </div>
+                }
+                else if (activityStatus == 1)
+                {
+                    <h5>Planned Objectives and Activities have been Submitted for Approval!!</h5>
+                }
+                else
+                {
+                    <h5>Planned Objectives and Activities have been Approved..</h5>
+                }
+            </div>
+        }
+        else
+        {
+            <div>
+                No KPI Objectives Have Been Defined for your Position!!
+            </div>
+        }
+    </div>
+}
+else
+{
+    <NoAccess />
+}
 
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
         OnClickCallback="@(()=> DeletetActivity(kpiId))" OnClickCancel="@(()=> showModal = false)">
@@ -268,6 +276,7 @@
     private IEnumerable<ZAQA.SHARED.Branch> branches { get; set; } = new List<ZAQA.SHARED.Branch>();
     private IEnumerable<ZAQA.SHARED.Position> positions { get; set; } = new List<ZAQA.SHARED.Position>();
     private IEnumerable<ZAQA.SHARED.Comment> Comments { get; set; } = new List<ZAQA.SHARED.Comment>();
+    private List<ZAQA.SHARED.AppraisalPeriod> appraisalPeriods { get; set; } = new List<ZAQA.SHARED.AppraisalPeriod>();
 
     private bool showModal = false;
     private string title = "Default Title";
@@ -317,6 +326,8 @@
                 keyPerformanceIndicators = kpiRepo.GetAllComplete().Where(k => k.Position.ShortDesc == user.Position.ShortDesc && k.CreatedBy == user.Username).ToList();
 
             Comments = commentRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "ProposeKPIs").OrderBy(c => c.EmployeeRead);
+
+            appraisalPeriods = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).ToList();
         }
 
 
@@ -333,6 +344,10 @@
                 UriHelper.NavigateTo("/home");
             }
 
+            if (appraisalPeriods.Any() == false)
+            {
+                UriHelper.NavigateTo("/home");
+            }
         }
         catch(Exception ex)
         {
