@@ -9,7 +9,7 @@ using Microsoft.Extensions.Configuration;
 
 namespace ZAQA.PerformanceManagement.Data
 {
-    [Route("api/{controller}/{action}/{id?}")]
+    [Route("api/[controller]/[action]")]
     public class ReportsAPIController : ControllerBase, IReportController
     {
         // Report viewer requires a memory cache to store the information of consecutive client requests and
@@ -50,7 +50,7 @@ namespace ZAQA.PerformanceManagement.Data
 
             DataSourceCredentials dataSourceCredentials = new DataSourceCredentials();
 
-            string connectionString = _configuration.GetSection("DBSettings").GetValue<string>("connectionString");
+            string connectionString = _configuration.GetSection("ConnectionStrings").GetValue<string>("DefaultConnection");
 
             //You have to provide the shared data source name used with the report or the data source name available with the report.
             dataSourceCredentials.Name = "DataSource1";

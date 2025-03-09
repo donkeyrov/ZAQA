@@ -1,19 +1,30 @@
-﻿@page "/reporting"
-@page "/reporting/{ReportName}"
-
+﻿@page "/reportviewer"
+@page "/reportviewer/{ReportName}"
 @using Microsoft.JSInterop
 @using Microsoft.AspNetCore.Components
-@inject IJSRuntime JSRuntime
 @using ZAQA.PerformanceManagement.Data;
 @using BoldReports.Web.ReportViewer;
+@inject IToastService toastService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager UriHelper
+@inject IJSRuntime JSRuntime
+@inject UserRepository userRepo
+@inject SystemLogRepository logRepo;
 
-<h3>Report Viewer</h3>
 
-<div id="reportViewerControl" style="width: 100%;height:800px" />
+<div id="report-viewer" style="width: 100%;height:950px"></div>
 
 @code {
     [Parameter]
     public string ReportName { get; set; }
+    private ZAQA.SHARED.User user = new SHARED.User();
+    private SystemLog log = new SystemLog();
+    private int userId;
+    int loggedInUser = 0;
+    private string username;
+    private string email;
+    private string firstname;
+    private string lastname;
 
     // ReportViewer options
     ReportOptions viewerOptions = new ReportOptions();
@@ -23,11 +34,53 @@
     {
         viewerOptions.ReportName = ReportName;
         viewerOptions.ServiceURL = "/api/ReportsAPI";
-        await JSRuntime.InvokeVoidAsync("BoldReports.RenderViewer", "reportViewerControl", viewerOptions);
+        await JSRuntime.InvokeVoidAsync("BoldReports.RenderViewer", "report-viewer", viewerOptions);        
     }
+
     // Initial rendering of Bold Report Viewer
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            userId = await sessionStorage.GetItemAsync<int>("userId");
+            email = await sessionStorage.GetItemAsync<string>("email");
+            username = await sessionStorage.GetItemAsync<string>("username");
+            firstname = await sessionStorage.GetItemAsync<string>("firstname");
+            lastname = await sessionStorage.GetItemAsync<string>("lastname");
+
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+        }
+
+        #region Security check
+        try
+        {
+            bool found = false;
+
+            found = userRepo.HasAccess(userId, UriHelper.Uri.Replace(UriHelper.BaseUri, ""));
+
+            if (found == false)
+            {
+                //UriHelper.NavigateTo("/home");
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            log = new SystemLog()
+                {
+                    SystemLogId = 0,
+                    UserID = user.Username,
+                    LogDate = DateTime.Now,
+                    LogType = "Error",
+                    ComputerID = Environment.MachineName,
+                    Process = "OnAfterRenderAsync",
+                    Data = ex.Message,
+                    Source = "Branches"
+                };
+            logRepo.Add(log);
+        }
+        #endregion
         RenderReportViewer();
     }
 }
