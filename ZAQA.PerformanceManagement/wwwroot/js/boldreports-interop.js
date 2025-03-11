@@ -4,6 +4,7 @@ window.BoldReports = {
         $("#" + elementID).boldReportViewer({
             reportPath: reportViewerOptions.reportName,
             reportServiceUrl: reportViewerOptions.serviceURL
+            //zoomFactor: 1.25
         });
     }
 }
