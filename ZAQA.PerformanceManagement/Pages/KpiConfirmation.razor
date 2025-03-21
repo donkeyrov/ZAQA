@@ -118,426 +118,464 @@ else
     <br />
     <hr />
     <div class="row col-lg-12 col-md-12">
-       
-           
-            @if (templates.Any())
+
+
+        @if (templates.Any())
+        {
+            @if (appraisee != null)
             {
-                @if (appraisee != null)
+                <div class="text-center">
+                    <h2>@appraisee.Firstname @appraisee.Surname</h2>
+                    <h4>@appraisee.Position.ShortDesc</h4>
+                </div>
+            }
+            <div class="accordion" id="accordionTemplpate">
+                @foreach (var template in templates)
                 {
-                    <div class="text-center">
-                        <h2>@appraisee.Firstname @appraisee.Surname</h2>
-                        <h4>@appraisee.Position.ShortDesc</h4>
-                    </div>
-                }
-                <div class="accordion" id="accordionTemplpate">
-                    @foreach (var template in templates)
-                    {
-                        string id = $"#collapse{@template.TemplateId}";
-                        string id2 = $"collapse{@template.TemplateId}";
-                        string id3 = $"headingOne{@template.TemplateId}";
+                    string id = $"#collapse{@template.TemplateId}";
+                    string id2 = $"collapse{@template.TemplateId}";
+                    string id3 = $"headingOne{@template.TemplateId}";
 
-                        <div class="accordion-item">
-                            <h2 class="accordion-header" id="@id3">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
-                                    <div style="display: flex; flex-direction: column; padding-left: 20px;">
-                                        <div>
-                                            @template.Name
-                                        </div>
-                                        <div class="superscript space-md">
-                                            @template.Description
-                                        </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="@id3">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
+                                <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                    <div>
+                                        @template.Name
                                     </div>
-                                </button>
-                            </h2>
-                            <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
-                                <div class="accordion-body">
+                                    <div class="superscript space-md">
+                                        @template.Description
+                                    </div>
+                                </div>
+                            </button>
+                        </h2>
+                        <div id="@id2" class="accordion-collapse collapse show" aria-labelledby="@id3" data-bs-parent="#accordionTemplpate">
+                            <div class="accordion-body">
 
-                                    @foreach (var tmpCategory in templateCategories.Where(t => t.TemplateId == @template.TemplateId).OrderBy(t => t.OrderNo).ToList())
-                                    {
-                                        <div class="panel panel-default">
-                                            <div class="panel-heading" role="tab" id="headingOne">
-                                                <h5 class="panel-title">
-                                                    <div style="display: flex; flex-direction: column; padding-left: 20px;">
-                                                        <div>
-                                                            @tmpCategory.Name
-                                                        </div>
-                                                        <div class="superscript space-md">
-                                                            @tmpCategory.Details
-                                                        </div>
+                                @foreach (var tmpCategory in templateCategories.Where(t => t.TemplateId == @template.TemplateId).OrderBy(t => t.OrderNo).ToList())
+                                {
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingOne">
+                                            <h5 class="panel-title">
+                                                <div style="display: flex; flex-direction: column; padding-left: 20px;">
+                                                    <div>
+                                                        @tmpCategory.Name
                                                     </div>
-                                                </h5>
-                                            </div>
-                                            <div class="panel-body">
-                                                @if (tmpCategory.Type == 1)
+                                                    <div class="superscript space-md">
+                                                        @tmpCategory.Details
+                                                    </div>
+                                                </div>
+                                            </h5>
+                                        </div>
+                                        <div class="panel-body">
+                                            @if (tmpCategory.Type == 1)
+                                            {
+                                                int counter = 1;
+
+                                                foreach (var kpi in keyPerformanceIndicators)
                                                 {
-                                                    int counter = 1;
+                                                    <div class="gray" style="min-height: 40px; padding: 10px 10px 10px 10px;">
+                                                        <p style="font-size: large; font-weight: bold; padding-bottom: 10px;">
+                                                            Objective @counter: @kpi.Name
+                                                        </p>
+                                                    </div>
 
-                                                    foreach (var kpi in keyPerformanceIndicators)
-                                                    {
-                                                        <div class="gray" style="min-height: 40px; padding: 10px 10px 10px 10px;">
-                                                            <p style="font-size: large; font-weight: bold; padding-bottom: 10px;">
-                                                                Objective @counter: @kpi.Name
-                                                            </p>
-                                                        </div>
-
-                                                        <table class="space-lg table table-bordered" style="border: 1px solid #000000;">
-                                                            <tr>
-                                                                <th class="col-md-1 text-center">S/N</th>
-                                                                <th>Expected Outcome</th>
-                                                                <th>Planned Activity</th>
-                                                                <th>Performance Indicator</th>
-                                                                <th>Weighted Score</th>
-                                                                <th>Achieved Score</th>
-                                                                <th>Supervisor Score</th>
-                                                                <th>Comments / Observations</th>
-                                                            </tr>
-                                                            @{
-                                                                int counter2 = 1;
-                                                            }
-                                                            @foreach (UserKpi activity in UserKpis)
-                                                            {
-                                                                @if (activity.KeyPerformanceIndicatorId == kpi.KeyPerformanceIndicatorId)
-                                                                {
-                                                                    <tr>
-                                                                        <td class="col-md-1 text-center">@counter2</td>
-                                                                        <td>@activity.KeyPerformanceIndicatorActivities.ExpectedOutcome</td>
-                                                                        <td>@activity.KeyPerformanceIndicatorActivities.PlannedActivity</td>
-                                                                        <td>@activity.KeyPerformanceIndicatorActivities.PerformanceIndicator</td>
-                                                                        <td>@activity.KeyPerformanceIndicatorActivities.Weight</td>
-                                                                        <td>
-                                                                            @activity.WeightedScoreSelf
-                                                                        </td>
-                                                                        <td>
-                                                                            <EditForm Model="activity" OnValidSubmit="@Process">
-                                                                                <InputNumber @bind-Value="activity.WeightedScoreSupervisor" readonly max="@activity.KeyPerformanceIndicatorActivities.Weight" class="form-control" placeholder="Achieved Score" id="score" name="score" />
-                                                                            </EditForm>
-                                                                        </td>
-                                                                        <td>
-                                                                            <EditForm Model="activity" OnValidSubmit="@Process">
-                                                                                <InputText @bind-Value="activity.CommentSupervisor" readonly class="form-control" placeholder="Comments" id="comment" name="comment" />
-                                                                            </EditForm>
-
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr>
-                                                                        <td colspan="8">
-                                                                            <div class="col-md-6 col-lg-6">
-                                                                                <b>Planned Date Delivered:</b> @activity.KeyPerformanceIndicatorActivities.PlannedDeliveryDate, <b>Date Delivered:</b> @activity.DateDelivered
-                                                                            </div>
-                                                                            <div class="col-md-6 col-lg-6">
-                                                                                <b>Comment:</b> @activity.CommentSelf
-                                                                            </div>
-                                                                            <div class="col-md-12 col-lg-12">
-                                                                                @if (!string.IsNullOrEmpty(activity.Link1))
-                                                                                {
-                                                                                    <a href="@activity.Link1" target="_blank"> File 1</a>
-                                                                                }
-                                                                                @if (!string.IsNullOrEmpty(activity.Link2))
-                                                                                {
-                                                                                    <a href="@activity.Link2" target="_blank"> File 2</a>
-                                                                                }
-                                                                            </div>
-                                                                        </td>
-                                                                    </tr>
-
-                                                                    counter2++;
-
-                                                                }
-                                                            }
-                                                        </table>
-                                                        counter++;
-                                                    } //end foreach
-                                                    @*show section comments*@
-                                                    @foreach (var comment in SectionComments)
-                                                    {
-                                                        if (comment.CategoryId == tmpCategory.TemplateCategoryId)
-                                                        {
-                                                            <div style="margin-bottom: 10px;">
-                                                                <label for="commentself"><b>Comment by Employee on Part A:</b></label>
-                                                                <div>
-                                                                    @comment.CommentSelf
-                                                                </div>
-                                                            </div>
-                                                            <div>
-                                                                <label for="commentself"><b>Comment by Supervisor on Part A:</b></label>
-                                                                <EditForm Model="comment" OnValidSubmit="@Process">
-                                                                    <InputTextArea @bind-Value="comment.CommentSupervisor" readonly placeholder="Supervisor Comment" id="commentself" name="commentself" class="form-control" />
-                                                                </EditForm>
-                                                            </div>
-                                                        }
-                                                    }
-                                                }
-                                                else if (tmpCategory.Type == 2 || tmpCategory.Type == 3 || tmpCategory.Type == 4)
-                                                {
-                                                    <table class="space-lg table table-bordered">
+                                                    <table class="space-lg table table-bordered" style="border: 1px solid #000000;">
                                                         <tr>
                                                             <th class="col-md-1 text-center">S/N</th>
-
-                                                            @if (tmpCategory.Type == 3)
-                                                            {
-                                                                <th>ZAQA Values</th>
-                                                            }
-                                                            else if (tmpCategory.Type == 4)
-                                                            {
-                                                                <th>Leadership Competences</th>
-                                                            }
-                                                            else
-                                                            {
-                                                                <th></th>
-                                                            }
-
-                                                            <th class="text-center">Rating</th>
-                                                            <th>Comments</th>
+                                                            <th>Expected Outcome</th>
+                                                            <th>Planned Activity</th>
+                                                            <th>Performance Indicator</th>
+                                                            <th>Weighted Score</th>
+                                                            <th>Achieved Score</th>
+                                                            <th>Supervisor Score</th>
+                                                            <th>Comments / Observations</th>
                                                         </tr>
-                                                        @foreach (FinalAppraisal det in FinalAppraisals)
+                                                        @{
+                                                            int counter2 = 1;
+                                                            float totalWeight = 0;
+                                                            float totalScore = 0;
+                                                            float totalScoreSupervisor = 0;
+                                                        }
+                                                        @foreach (UserKpi activity in UserKpis)
                                                         {
-                                                            if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
+                                                            @if (activity.KeyPerformanceIndicatorId == kpi.KeyPerformanceIndicatorId)
                                                             {
-                                                                var scoreObj = Scores.Where(s => s.TemplateDetailId == det.TemplateDetailId).FirstOrDefault();
-
-                                                                int score = 0;
-                                                                if (scoreObj != null)
-                                                                {
-                                                                    score = scoreObj.Score;
-                                                                    det.RatingSupervisor = scoreObj.Score;
-                                                                }
+                                                                totalWeight = totalWeight + activity.KeyPerformanceIndicatorActivities.Weight;
+                                                                totalScore = totalScore + activity.WeightedScoreSelf;
+                                                                totalScoreSupervisor = totalScoreSupervisor + activity.WeightedScoreSupervisor;
 
                                                                 <tr>
-                                                                    <td class="col-md-1 text-center">@det.OrderNo </td>
+                                                                    <td class="col-md-1 text-center">@counter2</td>
+                                                                    <td>@activity.KeyPerformanceIndicatorActivities.ExpectedOutcome</td>
+                                                                    <td>@activity.KeyPerformanceIndicatorActivities.PlannedActivity</td>
+                                                                    <td>@activity.KeyPerformanceIndicatorActivities.PerformanceIndicator</td>
+                                                                    <td>@activity.KeyPerformanceIndicatorActivities.Weight</td>
                                                                     <td>
-                                                                        <b>@det.Question</b>
-                                                                        <p class="superscript">@det.SubQuestion</p>
+                                                                        @activity.WeightedScoreSelf
                                                                     </td>
-                                                                    <td class="col-md-2 text-center" style="max-width: 70px;">
-                                                                        <b>@score</b>
+                                                                    <td>
+                                                                        <EditForm Model="activity" OnValidSubmit="@Process">
+                                                                            <InputNumber @bind-Value="activity.WeightedScoreSupervisor" readonly max="@activity.KeyPerformanceIndicatorActivities.Weight" class="form-control" placeholder="Achieved Score" id="score" name="score" />
+                                                                        </EditForm>
                                                                     </td>
-                                                                    <td class="col-md-4">
-                                                                        <EditForm Model="det" OnValidSubmit="@Process">
-                                                                        <InputText @bind-Value="det.AnswerSupervisor" readonly class="form-control" placeholder="Comments" id="comment" name="comment" />
+                                                                    <td>
+                                                                        <EditForm Model="activity" OnValidSubmit="@Process">
+                                                                            <InputText @bind-Value="activity.CommentSupervisor" readonly class="form-control" placeholder="Comments" id="comment" name="comment" />
                                                                         </EditForm>
 
                                                                     </td>
                                                                 </tr>
-                                                                <tr style="background-color: whitesmoke;">
-                                                                    <td colspan="2">
+                                                                <tr>
+                                                                    <td colspan="8">
                                                                         <div class="col-md-6 col-lg-6">
-                                                                            <b>Supervisee Rating: </b>@det.RatingSelf
+                                                                            <b>Planned Date Delivered:</b> @activity.KeyPerformanceIndicatorActivities.PlannedDeliveryDate, <b>Date Delivered:</b> @activity.DateDelivered
                                                                         </div>
                                                                         <div class="col-md-6 col-lg-6">
-                                                                            <b>Supervisee Comment: </b>@det.AnswerSelf
+                                                                            <b>Comment:</b> @activity.CommentSelf
                                                                         </div>
                                                                         <div class="col-md-12 col-lg-12">
-                                                                            @if (!string.IsNullOrEmpty(det.Link1))
+                                                                            @if (!string.IsNullOrEmpty(activity.Link1))
                                                                             {
-                                                                                <a href="@det.Link1" target="_blank"> File 1</a>
+                                                                                <a href="@activity.Link1" target="_blank"><span class="oi oi-file" aria-hidden="true"></span> <b>Attachment 1</b></a>
                                                                             }
-                                                                            @if (!string.IsNullOrEmpty(det.Link2))
+                                                                            @if (!string.IsNullOrEmpty(activity.Link2))
                                                                             {
-                                                                                <a href="@det.Link2" target="_blank"> File 2</a>
+                                                                                <a href="@activity.Link2" target="_blank"><span class="oi oi-file" aria-hidden="true"></span> <b>Attachment 2</b></a>
                                                                             }
                                                                         </div>
                                                                     </td>
-                                                                    <td colspan="2">
-                                                                        @foreach (var comment in FeedbackForms)
-                                                                        {
-                                                                            if (comment.TemplateDetailId == det.TemplateDetailId && !string.IsNullOrEmpty(comment.Comment))
-                                                                            {
-                                                                                <div>
-                                                                                    <b> @comment.UserFeedback.Firstname @comment.UserFeedback.Surname</b> comment :-<br /> @comment.Comment
-                                                                                </div>
-                                                                            }
-                                                                        }
-                                                                    </td>
                                                                 </tr>
-                                                            }
-                                                        }
-                                                    </table>
-                                                }
-                                                else if (tmpCategory.Type == 5)
-                                                {
-                                                    //consolidated scores
-                                                    <div class="text-left">
-                                                        @* <button type="button" @onclick="() => UpdateScores()" class="btn btn-sm btn-info">Calculate Scores</button> *@
-                                                    </div>
-                                                    <table class="space-lg table table-bordered">
-                                                        <tr>
-                                                            <th class="col-md-1 text-center">S/N</th>
-                                                            <th class="col-md-4"></th>
-                                                            <th>FORMULA</th>
-                                                            <th class="col-md-2 text-center">AGREED SCORES</th>
-                                                        </tr>
 
-                                                        @foreach (FinalAppraisal det in FinalAppraisals)
-                                                        {
-                                                            if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
-                                                            {
-                                                                <tr>
-                                                                    <td class="col-md-1 text-center">@det.OrderNo </td>
-                                                                    <td class="col-md-4">
-                                                                        @det.Question
-                                                                    </td>
-                                                                    <td>
-                                                                        @det.SubQuestion
-                                                                    </td>
-                                                                    <td class="col-md-2 text-center">
-                                                                        @if (det.OrderNo == 1)
-                                                                        {
-                                                                            sectionAPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+                                                                counter2++;
 
-                                                                            det.RatingSupervisor = sectionATotal;
-                                                                            sectionATotalSef = det.RatingSelf;
-                                                                        }
-                                                                        else if (det.OrderNo == 2)
-                                                                        {
-                                                                            sectionBPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                            det.RatingSupervisor = sectionBTotal;
-                                                                            sectionBTotalSelf = det.RatingSelf;
-                                                                        }
-                                                                        else if (det.OrderNo == 3)
-                                                                        {
-                                                                            sectionCPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                            det.RatingSupervisor = sectionCTotal;
-                                                                            sectionCTotalSelf = det.RatingSelf;
-                                                                        }
-                                                                        else if (det.OrderNo == 4)
-                                                                        {
-                                                                            sectionDPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
-
-                                                                            det.RatingSupervisor = sectionDTotal;
-                                                                            sectionDTotalSelf = det.RatingSelf;
-                                                                        }
-
-                                                                        <EditForm Model="det" OnValidSubmit="@Process">
-                                                                            <InputNumber @bind-Value="det.RatingSupervisor" readonly class="form-control text-center" placeholder="0" disabled />
-                                                                        </EditForm>
-                                                                    </td>
-                                                                </tr>
                                                             }
                                                         }
                                                         <tr>
-                                                            <th colspan="3"><b>OVERALL TOTAL</b></th>
-                                                            <th class="col-md-2 text-center">@sectionTotal</th>
+                                                            <td colspan="5">
+                                                                <b>Total Score Out of @totalWeight </b>
+                                                            </td>
+                                                            <td style="padding-left:10px;">
+                                                                <b>@totalScore</b>
+                                                            </td>
+                                                            <td style="padding-left:10px;">
+                                                                <b>@totalScoreSupervisor</b>
+                                                            </td>
+                                                            <td>
+                                                            </td>                                                                
                                                         </tr>
                                                     </table>
-                                                }
-                                                else if (tmpCategory.Type == 6)
+                                                    counter++;
+                                                } //end foreach
+                                                @*show section comments*@
+                                                @foreach (var comment in SectionComments)
                                                 {
-                                                    <div>
-                                                       @*  <button type="button" @onclick="() => Add(tmpCategory.TemplateCategoryId)" class="btn btn-outline-secondary btn-sm" title="Add New"><span class="oi oi-plus"></span></button> *@
-                                                    </div>
-                                                    //training and development
-                                                    <table class="space-lg table table-bordered">
-                                                        <tr>
-                                                            <th class="col-md-1 text-center">S/N</th>
-                                                            <th class="col-md-3">Weakness</th>
-                                                            <th>Proposed corrective action</th>
-                                                            <th class="col-md-2">Proposed review date</th>
-                                                            <th class="col-md-2">Actions</th>
-                                                        </tr>
-                                                        @foreach (var item in trainingAndDevelopments)
-                                                        {
-                                                            if (item.CategoryId == @tmpCategory.TemplateCategoryId)
-                                                            {
-                                                                <tr>
-                                                                    <td class="col-md-1 text-center">1 </td>
-                                                                    <td class="col-md-3">
-                                                                        @item.Weakness
-                                                                    </td>
-                                                                    <td>
-                                                                        @item.CorrectiveAction
-                                                                    </td>
-                                                                    <td class="col-md-2 text-center">
-                                                                        @item.ReviewDate
-                                                                    </td>
-                                                                    <td class="col-md-2">
-                                                                        @if (activityStatus == 2)
-                                                                        {
-                                                                            <button type="button" @onclick="() => Edit(item.TrainingAndDevelopmentId)" class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                                                            <button type="button" @onclick="() => ShowDelete(item.TrainingAndDevelopmentId)" class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <button type="button" disabled class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                                                            <button type="button" disabled class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
-                                                                        }
-                                                                    </td>
-                                                                </tr>
-                                                            }
-                                                        }
-                                                    </table>
-                                                }
-                                                else if (tmpCategory.Type == 7)
-                                                {
-                                                    //recommendation
-                                                    //@*show section comments*@
-                                                    @foreach (var comment in SectionComments)
+                                                    if (comment.CategoryId == tmpCategory.TemplateCategoryId)
                                                     {
-                                                        if (comment.CategoryId == tmpCategory.TemplateCategoryId)
-                                                        {
-                                                            <div style="border: 1px solid #000000; padding: 10px 10px;">
-                                                                <label for="commentself"><b>Overall Comments By Employee: -</b></label>
-                                                                <EditForm Model="comment" OnValidSubmit="@Process">
-                                                                    <InputTextArea @bind-Value="comment.CommentSelf" readonly disabled id="commentself" name="commentself" class="form-control" />
-                                                                </EditForm>
+                                                        <div style="margin-bottom: 10px;">
+                                                            <label for="commentself"><b>Comment by Employee on Part A:</b></label>
+                                                            <div>
+                                                                @comment.CommentSelf
                                                             </div>
-                                                            <div style="border: 1px solid #000000; padding: 10px 10px;">
-                                                                <label for="commentself"><b>Overall Comments By Supervisor: -</b></label>
-                                                                <EditForm Model="comment" OnValidSubmit="@Process">
-                                                                <InputTextArea @bind-Value="comment.CommentSupervisor" readonly id="commentself" name="commentself" class="form-control" />
-                                                                </EditForm>
-                                                            </div>
-                                                        }
+                                                        </div>
+                                                        <div>
+                                                            <label for="commentself"><b>Comment by Supervisor on Part A:</b></label>
+                                                            <EditForm Model="comment" OnValidSubmit="@Process">
+                                                                <InputTextArea @bind-Value="comment.CommentSupervisor" readonly placeholder="Supervisor Comment" id="commentself" name="commentself" class="form-control" />
+                                                            </EditForm>
+                                                        </div>
                                                     }
                                                 }
+                                            }
+                                            else if (tmpCategory.Type == 2 || tmpCategory.Type == 3 || tmpCategory.Type == 4)
+                                            {
+                                                <table class="space-lg table table-bordered">
+                                                    <tr>
+                                                        <th class="col-md-1 text-center">S/N</th>
 
-                                            </div>
+                                                        @if (tmpCategory.Type == 3)
+                                                        {
+                                                            <th>ZAQA Values</th>
+                                                        }
+                                                        else if (tmpCategory.Type == 4)
+                                                        {
+                                                            <th>Leadership Competences</th>
+                                                        }
+                                                        else
+                                                        {
+                                                            <th></th>
+                                                        }
+
+                                                        <th class="text-center">Rating</th>
+                                                        <th>Comments</th>
+                                                    </tr>
+                                                    @{
+                                                        float totalWeight = 0;
+                                                        float totalScore = 0;
+                                                    }
+                                                    @foreach (FinalAppraisal det in FinalAppraisals)
+                                                    {
+                                                        if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
+                                                        {
+                                                            var scoreObj = Scores.Where(s => s.TemplateDetailId == det.TemplateDetailId).FirstOrDefault();
+
+                                                            int score = 0;
+                                                            if (scoreObj != null)
+                                                            {
+                                                                score = scoreObj.Score;
+                                                                det.RatingSupervisor = scoreObj.Score;
+                                                                totalScore = totalScore + score;
+                                                                totalWeight = totalWeight + 5;
+                                                            }
+
+                                                            <tr>
+                                                                <td class="col-md-1 text-center">@det.OrderNo </td>
+                                                                <td>
+                                                                    <b>@det.Question</b>
+                                                                    <p class="superscript">@det.SubQuestion</p>
+                                                                </td>
+                                                                <td class="col-md-2 text-center" style="max-width: 70px;">
+                                                                    <b>@score</b>
+                                                                </td>
+                                                                <td class="col-md-4">
+                                                                    <EditForm Model="det" OnValidSubmit="@Process">
+                                                                        <InputText @bind-Value="det.AnswerSupervisor" readonly class="form-control" placeholder="Comments" id="comment" name="comment" />
+                                                                    </EditForm>
+
+                                                                </td>
+                                                            </tr>
+                                                            <tr style="background-color: whitesmoke;">
+                                                                <td colspan="2">
+                                                                    <div class="col-md-6 col-lg-6">
+                                                                        <b>Supervisee Rating: </b>@det.RatingSelf
+                                                                    </div>
+                                                                    <div class="col-md-6 col-lg-6">
+                                                                        <b>Supervisee Comment: </b>@det.AnswerSelf
+                                                                    </div>
+                                                                    <div class="col-md-12 col-lg-12">
+                                                                        @if (!string.IsNullOrEmpty(det.Link1))
+                                                                        {
+                                                                            <a href="@det.Link1" target="_blank"> File 1</a>
+                                                                        }
+                                                                        @if (!string.IsNullOrEmpty(det.Link2))
+                                                                        {
+                                                                            <a href="@det.Link2" target="_blank"> File 2</a>
+                                                                        }
+                                                                    </div>
+                                                                </td>
+                                                                <td colspan="2">
+                                                                    @foreach (var comment in FeedbackForms)
+                                                                    {
+                                                                        if (comment.TemplateDetailId == det.TemplateDetailId && !string.IsNullOrEmpty(comment.Comment))
+                                                                        {
+                                                                            <div>
+                                                                                <b> @comment.UserFeedback.Firstname @comment.UserFeedback.Surname</b> comment :-<br /> @comment.Comment
+                                                                            </div>
+                                                                        }
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    <tr>
+                                                        <td colspan="2">
+                                                            <b>Total Score Out Of @totalWeight</b>
+                                                        </td>
+                                                        <td>
+                                                            <b>@totalScore</b>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            }
+                                            else if (tmpCategory.Type == 5)
+                                            {
+                                                //consolidated scores
+                                                <div class="text-left">
+                                                    @* <button type="button" @onclick="() => UpdateScores()" class="btn btn-sm btn-info">Calculate Scores</button> *@
+                                                </div>
+                                                <table class="space-lg table table-bordered">
+                                                    <tr>
+                                                        <th class="col-md-1 text-center">S/N</th>
+                                                        <th class="col-md-4"></th>
+                                                        <th>FORMULA</th>
+                                                        <th class="col-md-2 text-center">AGREED SCORES</th>
+                                                    </tr>
+
+                                                    @foreach (FinalAppraisal det in FinalAppraisals)
+                                                    {
+                                                        if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-md-1 text-center">@det.OrderNo </td>
+                                                                <td class="col-md-4">
+                                                                    @det.Question
+                                                                </td>
+                                                                <td>
+                                                                    @det.SubQuestion
+                                                                </td>
+                                                                <td class="col-md-2 text-center">
+                                                                    @if (det.OrderNo == 1)
+                                                                    {
+                                                                        sectionAPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                        det.RatingSupervisor = sectionATotal;
+                                                                        sectionATotalSef = det.RatingSelf;
+                                                                    }
+                                                                    else if (det.OrderNo == 2)
+                                                                    {
+                                                                        sectionBPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                        det.RatingSupervisor = sectionBTotal;
+                                                                        sectionBTotalSelf = det.RatingSelf;
+                                                                    }
+                                                                    else if (det.OrderNo == 3)
+                                                                    {
+                                                                        sectionCPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                        det.RatingSupervisor = sectionCTotal;
+                                                                        sectionCTotalSelf = det.RatingSelf;
+                                                                    }
+                                                                    else if (det.OrderNo == 4)
+                                                                    {
+                                                                        sectionDPercentage = !string.IsNullOrEmpty(Service.Get(det.TemplateDetailId).Formula) ? float.Parse(Service.Get(det.TemplateDetailId).Formula) : 0;
+
+                                                                        det.RatingSupervisor = sectionDTotal;
+                                                                        sectionDTotalSelf = det.RatingSelf;
+                                                                    }
+
+                                                                    <EditForm Model="det" OnValidSubmit="@Process">
+                                                                        <InputNumber @bind-Value="det.RatingSupervisor" readonly class="form-control text-center" placeholder="0" disabled />
+                                                                    </EditForm>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                    <tr>
+                                                        <th colspan="3"><b>OVERALL TOTAL</b></th>
+                                                        <th class="col-md-2 text-center">@sectionTotal</th>
+                                                    </tr>
+                                                </table>
+                                            }
+                                            else if (tmpCategory.Type == 6)
+                                            {
+                                                <div>
+                                                    @*  <button type="button" @onclick="() => Add(tmpCategory.TemplateCategoryId)" class="btn btn-outline-secondary btn-sm" title="Add New"><span class="oi oi-plus"></span></button> *@
+                                                </div>
+                                                //training and development
+                                                <table class="space-lg table table-bordered">
+                                                    <tr>
+                                                        <th class="col-md-1 text-center">S/N</th>
+                                                        <th class="col-md-3">Weakness</th>
+                                                        <th>Proposed corrective action</th>
+                                                        <th class="col-md-2">Proposed review date</th>
+                                                        <th class="col-md-2">Actions</th>
+                                                    </tr>
+                                                    @foreach (var item in trainingAndDevelopments)
+                                                    {
+                                                        if (item.CategoryId == @tmpCategory.TemplateCategoryId)
+                                                        {
+                                                            <tr>
+                                                                <td class="col-md-1 text-center">1 </td>
+                                                                <td class="col-md-3">
+                                                                    @item.Weakness
+                                                                </td>
+                                                                <td>
+                                                                    @item.CorrectiveAction
+                                                                </td>
+                                                                <td class="col-md-2 text-center">
+                                                                    @item.ReviewDate
+                                                                </td>
+                                                                <td class="col-md-2">
+                                                                    @if (activityStatus == 2)
+                                                                    {
+                                                                        <button type="button" @onclick="() => Edit(item.TrainingAndDevelopmentId)" class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
+                                                                        <button type="button" @onclick="() => ShowDelete(item.TrainingAndDevelopmentId)" class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <button type="button" disabled class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
+                                                                        <button type="button" disabled class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                </table>
+                                            }
+                                            else if (tmpCategory.Type == 7)
+                                            {
+                                                //recommendation
+                                                //@*show section comments*@
+                                                @foreach (var comment in SectionComments)
+                                                {
+                                                    if (comment.CategoryId == tmpCategory.TemplateCategoryId)
+                                                    {
+                                                        <div style="border: 1px solid #000000; padding: 10px 10px;">
+                                                            <label for="commentself"><b>Overall Comments By Employee: -</b></label>
+                                                            <EditForm Model="comment" OnValidSubmit="@Process">
+                                                                <InputTextArea @bind-Value="comment.CommentSelf" readonly disabled id="commentself" name="commentself" class="form-control" />
+                                                            </EditForm>
+                                                        </div>
+                                                        <div style="border: 1px solid #000000; padding: 10px 10px;">
+                                                            <label for="commentself"><b>Overall Comments By Supervisor: -</b></label>
+                                                            <EditForm Model="comment" OnValidSubmit="@Process">
+                                                                <InputTextArea @bind-Value="comment.CommentSupervisor" readonly id="commentself" name="commentself" class="form-control" />
+                                                            </EditForm>
+                                                        </div>
+                                                    }
+                                                }
+                                            }
+
                                         </div>
-                                    }
+                                    </div>
+                                }
 
-                                </div>
                             </div>
-
                         </div>
-                    }
-                </div>
 
-                <div style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
-                    @if (activityStatus == 3)
-                    {
-                        <button type="button" @onclick="() => ShowSubmit(6)" class="btn btn-lg btn-success">Confirm Appraisal</button>
-                        <button type="button" @onclick="() => ShowSubmit(7)" class="btn btn-lg btn-danger">Dispute Appraisal</button>  
-                    }
-                    else if (activityStatus == 6)
-                    {
-                        <h3>Appraisal Confirmed!!</h3>
-                    }
+                    </div>
+                }
+            </div>
+
+            <div style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
+                @if (activityStatus == 3)
+                {
+                    <button type="button" @onclick="() => ShowSubmit(6)" class="btn btn-lg btn-success">Confirm Appraisal</button>
+                    <button type="button" @onclick="() => ShowSubmit(7)" class="btn btn-lg btn-danger">Dispute Appraisal</button>  
+                }
+                else if (activityStatus == 6)
+                {
+                    <div class="alert alert-info" role="alert">
+                        Appraisal Confirmed!
+                    </div>
+                }
                 else if (activityStatus == 7)
                 {
-                    <h3>Appraisal Disputed!!</h3>
+                    <div class="alert alert-danger" role="alert">
+                        Appraisal Disputed!
+                    </div>
                 }
-                </div>
-            }
-            else
-            {
-                <div>
-                    No Appraisal Templates Have Been Defined!!
-                </div>
-            }
-            
-        
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning" role="alert">
+                No Appraisal Templates Have Been Defined!!
+            </div>
+        }
+
+
     </div>
 
 }
 <Dialog Title="@title" showModal="@showModal" modalType="@modalType"
-        OnClickCallback="@(()=> DeleteTraining(TrainingId))"
-        OnClickCancel="@(()=> showModal = false)">
+OnClickCallback="@(()=> DeleteTraining(TrainingId))"
+OnClickCancel="@(()=> closeModal())">
     @childContent
 </Dialog>
 <Dialog Title="@title" showModal="@showModal2" modalType="@modalType"
-        OnClickCallback="@(()=> Submit())"
-        OnClickCancel="@(()=> showModal2 = false)">
+OnClickCallback="@(()=> Submit())"
+OnClickCancel="@(()=> closeModal())">
     @childContent
 </Dialog>
 @code
@@ -633,6 +671,17 @@ else
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.UserId == user.UserId && u.Status == 3).ToList();
+
+            Users = new List<SHARED.User>();
+            foreach (var item in UserKpis)
+            {
+                if (!Users.Contains(item.User))
+                    Users.Add(item.User);
+            }
+
+            this.Select(user.UserId);
         }
 
         #region Security check
@@ -672,16 +721,7 @@ else
             return;
         }
 
-        UserKpis = userKpiRepo.GetAllComplate().Where(u => u.UserId == user.UserId && u.Status == 3).ToList();
-
-        Users = new List<SHARED.User>();
-        foreach (var item in UserKpis)
-        {
-            if (!Users.Contains(item.User))
-                Users.Add(item.User);
-        }
-
-        this.Select(user.UserId);
+        
 
         loading = false;
         StateHasChanged();
@@ -726,55 +766,6 @@ else
     protected void Submit()
     {
         showModal2 = false;
-
-        foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
-        {
-            if (string.IsNullOrEmpty(item.CommentSupervisor))
-            {
-                ErrorSection = item.UserKpiId;
-                toastService.ShowWarning($"Please provide a comment for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
-                return;
-            }
-            if (item.WeightedScoreSupervisor == 0)
-            {
-                ErrorSection = item.UserKpiId;
-                toastService.ShowWarning($"Please provide a score for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
-                return;
-            }
-            if (item.WeightedScoreSupervisor > item.KeyPerformanceIndicatorActivities.Weight)
-            {
-                ErrorSection = item.UserKpiId;
-                item.WeightedScoreSupervisor = 0;
-                toastService.ShowWarning($"Score for item ({item.KeyPerformanceIndicatorActivities.PlannedActivity}) can not exceed the weight of {item.KeyPerformanceIndicatorActivities.Weight}", "System Information");
-                return;
-            }
-        }
-
-        foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
-        {
-            if (string.IsNullOrEmpty(item.AnswerSupervisor) && item.Type < 5)
-            {
-                ErrorSection = item.FinalAppraisalId;
-                toastService.ShowWarning($"Please provide a comment for appraisal item ({item.Question})", "System Information");
-                return;
-            }
-            if (item.RatingSupervisor == 0 && item.Type < 6)
-            {
-                ErrorSection = item.FinalAppraisalId;
-                toastService.ShowWarning($"Please select a rating for appraisal item ({item.Question})", "System Information");
-                return;
-            }
-        }
-
-        foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
-        {
-            if (string.IsNullOrEmpty(item.CommentSupervisor))
-            {
-                ErrorSection = item.SectionCommentsId;
-                toastService.ShowWarning($"Please add comments to all required sections", "System Information");
-                return;
-            }
-        }
 
         if (status == 7)
         {
@@ -872,6 +863,7 @@ else
             sendBack = true;
         }
 
+        StateHasChanged();
     }
 
     private void ShowDelete(int id)
@@ -936,8 +928,10 @@ else
 
     void closeModal()
     {
-        tmpCategoryId = 0;
+        showModal = false;
+        showModal2 = false;
         popup = false;
+        StateHasChanged();
     }
 
     private void UpdateScores()

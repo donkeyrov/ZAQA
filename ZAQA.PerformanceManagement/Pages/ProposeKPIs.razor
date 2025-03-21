@@ -223,7 +223,9 @@
             <div class="space-lg" style="margin-bottom: 10px;">
                 @if (activityStatus == 0)
                 {
-                    <h4 class="superscript">when submitted, activities will be sent to your supervisor for approval</h4>
+                    <div class="alert alert-info superscript" role="alert">
+                        when submitted, activities will be sent to your supervisor for approval
+                    </div>
                     <div class="row col-lg-12 col-md-12">
                         <div class="col-md-12 col-lg-12">
                             <button class="btn btn-success btn-lg" @onclick="Submit"><span class="oi oi-play-circle" aria-hidden="true"></span> Submit</button>
@@ -238,17 +240,21 @@
                 }
                 else if (activityStatus == 1)
                 {
-                    <h5>Planned Objectives and Activities have been Submitted for Approval!!</h5>
+                    <div class="alert alert-info" role="alert">
+                        Planned Objectives and Activities have been Submitted for Approval!!
+                    </div>
                 }
                 else
                 {
-                    <h5>Planned Objectives and Activities have been Approved..</h5>
+                    <div class="alert alert-info" role="alert">
+                        Planned Objectives and Activities have been Approved..
+                    </div>
                 }
             </div>
         }
         else
         {
-            <div>
+            <div class="alert alert-warning" role="alert" >
                 No KPI Objectives Have Been Defined for your Position!!
             </div>
         }

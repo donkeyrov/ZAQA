@@ -295,11 +295,17 @@ else
                                                                 </tr>
                                                                 @{
                                                                     int counter2 = 1;
+                                                                    float totalWeight = 0;
+                                                                    float totalScore = 0;
+                                                                    float totalScoreSupervisor = 0;
                                                                 }
                                                                 @foreach (UserKpi activity in UserKpis)
                                                                 {
                                                                     @if (activity.KeyPerformanceIndicatorId == kpi.KeyPerformanceIndicatorId)
                                                                     {
+                                                                        totalWeight = totalWeight + activity.KeyPerformanceIndicatorActivities.Weight;
+                                                                        totalScore = totalScore + activity.WeightedScoreSelf;
+                                                                        totalScoreSupervisor = totalScoreSupervisor + activity.WeightedScoreSupervisor;
 
                                                                         <tr>
                                                                             <td class="col-md-1 text-center">@counter2</td>
@@ -343,6 +349,19 @@ else
 
                                                                     }
                                                                 }
+                                                                <tr>
+                                                                    <td colspan="5">
+                                                                        <b>Total Score Out of @totalWeight </b>
+                                                                    </td>
+                                                                    <td style="padding-left:10px;">
+                                                                        <b>@totalScore</b>
+                                                                    </td>
+                                                                    <td style="padding-left:10px;">
+                                                                        <b>@totalScoreSupervisor</b>
+                                                                    </td>
+                                                                    <td>
+                                                                    </td>
+                                                                </tr>
                                                             </table>
                                                             counter++;
                                                         } //end foreach
@@ -386,6 +405,10 @@ else
                                                                 <th class="text-center">Rating</th>
                                                                 <th>Comments</th>
                                                             </tr>
+                                                            @{
+                                                                float totalWeight = 0;
+                                                                float totalScore = 0;
+                                                            }
                                                             @foreach (FinalAppraisal det in FinalAppraisals)
                                                             {
                                                                 if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
@@ -397,6 +420,8 @@ else
                                                                     {
                                                                         score = scoreObj.Score;
                                                                         det.RatingSupervisor = scoreObj.Score;
+                                                                        totalScore = totalScore + score;
+                                                                        totalWeight = totalWeight + 5;
                                                                     }
 
                                                                     <tr>
@@ -446,6 +471,14 @@ else
                                                                     </tr>
                                                                 }
                                                             }
+                                                            <tr>
+                                                                <td colspan="2">
+                                                                    <b>Total Score Out Of @totalWeight</b>
+                                                                </td>
+                                                                <td>
+                                                                    <b>@totalScore</b>
+                                                                </td>
+                                                            </tr>
                                                         </table>
                                                     }
                                                     else if (tmpCategory.Type == 5)

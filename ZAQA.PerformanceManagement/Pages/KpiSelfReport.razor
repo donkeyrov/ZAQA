@@ -251,11 +251,18 @@ else
                                 </tr>
                                 @{
                                     int counter2 = 1;
+                                    float totalWeight = 0;
+                                    float totalScore = 0;
+                                    float totalScoreSupervisor = 0;
                                 }
                                 @foreach (UserKpi activity in UserKpis)
                                 {
                                     @if (activity.KeyPerformanceIndicatorId == kpi.KeyPerformanceIndicatorId)
                                     {
+                                        totalWeight = totalWeight + activity.KeyPerformanceIndicatorActivities.Weight;
+                                        totalScore = totalScore + activity.WeightedScoreSelf;
+                                        totalScoreSupervisor = totalScoreSupervisor + activity.WeightedScoreSupervisor;
+
                                         if (activity.DateDelivered.Year < DateTime.Now.Year)
                                         {
                                             activity.DateDelivered = DateTime.Now;
@@ -285,6 +292,19 @@ else
 
                                     }
                                 }
+                                <tr>
+                                    <td colspan="5">
+                                        <b>Total Score Out of @totalWeight </b>
+                                    </td>
+                                    <td style="padding-left:10px;">
+                                        <b>@totalScore</b>
+                                    </td>
+                                    <td style="padding-left:10px;">
+                                        <b>@totalScoreSupervisor</b>
+                                    </td>
+                                    <td>
+                                    </td>
+                                </tr>
                             </table>
                             counter++;
                         } //end foreach
@@ -330,10 +350,17 @@ else
                                 <th style="border: 1px solid #000000;">Rating</th>
                                 <th style="border: 1px solid #000000;">Comments</th>
                             </tr>
+                            @{
+                                float totalWeight = 0;
+                                float totalScore = 0;
+                            }
                             @foreach (FinalAppraisal det in FinalAppraisals)
                             {
                                 if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
                                 {
+                                    totalScore = totalScore + det.RatingSupervisor;
+                                    totalWeight = totalWeight + 5;
+
                                     <tr style="border: 1px solid #000000;">
                                         <td class="col-md-1 text-center" style="border: 1px solid #000000;">@det.OrderNo </td>
                                         <td style="border: 1px solid #000000;">
@@ -358,6 +385,14 @@ else
                                     
                                 }
                             }
+                            <tr>
+                                <td colspan="2">
+                                    <b>Total Score Out Of @totalWeight</b>
+                                </td>
+                                <td>
+                                    <b>@totalScore</b>
+                                </td>
+                            </tr>
                         </table>
                     }
                     else if (tmpCategory.Type == 5)

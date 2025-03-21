@@ -88,11 +88,11 @@ else
                     <div class="modal-header">
                         @if(processType == 1)
                         {
-                            <h5 class="modal-title">Add CEO Comment</h5>
+                            <h5 class="modal-title">Add DG Comment</h5>
                         }
                         else
                         {
-                            <h5 class="modal-title">CEO Send Back Comment</h5>
+                            <h5 class="modal-title">DG Send Back Comment</h5>
                         }
                     </div>
                     <EditForm Model="comment" OnValidSubmit="@Submit">
@@ -101,8 +101,8 @@ else
                             <ValidationSummary />
                             <div>
                                 <div class="space">
-                                    <label for="Activity">CEO Comment</label>
-                                    <InputTextArea @bind-Value="comment.Commet" placeholder="Ceo comment" id="comment" name="comment" class="form-control" required />
+                                    <label for="Activity">DG Comment</label>
+                                    <InputTextArea @bind-Value="comment.Commet" placeholder="Director general comment" id="comment" name="comment" class="form-control" required />
                                 </div>
                             </div>
                         </div>
@@ -128,7 +128,7 @@ else
     <div class="text-center">
         <img src="images/Full zqaq logo.png" />
         <h3>PERFORMANCE MANAGEMENT</h3>
-        <h3>CEO REVIEW</h3>
+        <h3>DG REVIEW</h3>
     </div>
     <br />
     <hr />
@@ -255,11 +255,17 @@ else
                                                                 </tr>
                                                                 @{
                                                                     int counter2 = 1;
+                                                                    float totalWeight = 0;
+                                                                    float totalScore = 0;
+                                                                    float totalScoreSupervisor = 0;
                                                                 }
                                                                 @foreach (UserKpi activity in UserKpis)
                                                                 {
                                                                     @if (activity.KeyPerformanceIndicatorId == kpi.KeyPerformanceIndicatorId)
                                                                     {
+                                                                        totalWeight = totalWeight + activity.KeyPerformanceIndicatorActivities.Weight;
+                                                                        totalScore = totalScore + activity.WeightedScoreSelf;
+                                                                        totalScoreSupervisor = totalScoreSupervisor + activity.WeightedScoreSupervisor;
 
                                                                         <tr>
                                                                             <td class="col-md-1 text-center">@counter2</td>
@@ -289,11 +295,11 @@ else
                                                                                 <div class="col-md-12 col-lg-12">
                                                                                     @if (!string.IsNullOrEmpty(activity.Link1))
                                                                                     {
-                                                                                        <a href="@activity.Link1" target="_blank"> File 1</a>
+                                                                                        <a href="@activity.Link1" target="_blank"><span class="oi oi-file" aria-hidden="true"></span> <b>Attachment 1</b></a>
                                                                                     }
                                                                                     @if (!string.IsNullOrEmpty(activity.Link2))
                                                                                     {
-                                                                                        <a href="@activity.Link2" target="_blank"> File 2</a>
+                                                                                        <a href="@activity.Link2" target="_blank"><span class="oi oi-file" aria-hidden="true"></span> <b>Attachment 2</b></a>
                                                                                     }
                                                                                 </div>
                                                                             </td>
@@ -303,6 +309,19 @@ else
 
                                                                     }
                                                                 }
+                                                                <tr>
+                                                                    <td colspan="5">
+                                                                        <b>Total Score Out of @totalWeight </b>
+                                                                    </td>
+                                                                    <td style="padding-left:10px;">
+                                                                        <b>@totalScore</b>
+                                                                    </td>
+                                                                    <td style="padding-left:10px;">
+                                                                        <b>@totalScoreSupervisor</b>
+                                                                    </td>
+                                                                    <td>
+                                                                    </td>
+                                                                </tr>
                                                             </table>
                                                             counter++;
                                                         } //end foreach
@@ -346,6 +365,11 @@ else
                                                                 <th class="text-center">Rating</th>
                                                                 <th>Comments</th>
                                                             </tr>
+                                                            @{
+                                                                float totalWeight = 0;
+                                                                float totalScore = 0;                                                
+                                                            }
+
                                                             @foreach (FinalAppraisal det in FinalAppraisals)
                                                             {
                                                                 if (det.TemplateCategoryId == @tmpCategory.TemplateCategoryId)
@@ -357,6 +381,8 @@ else
                                                                     {
                                                                         score = scoreObj.Score;
                                                                         det.RatingSupervisor = scoreObj.Score;
+                                                                        totalScore = totalScore + score;
+                                                                        totalWeight = totalWeight + 5;
                                                                     }
 
                                                                     <tr>
@@ -406,6 +432,14 @@ else
                                                                     </tr>
                                                                 }
                                                             }
+                                                            <tr>
+                                                                <td colspan="2">
+                                                                    <b>Total Score Out Of @totalWeight</b>
+                                                                </td>
+                                                                <td>
+                                                                    <b>@totalScore</b>
+                                                                </td>
+                                                            </tr>
                                                         </table>
                                                     }
                                                     else if (tmpCategory.Type == 5)
@@ -578,12 +612,16 @@ else
 
                     <div style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
                         @if (activityStatus == 2)
-                        {
-                            <h3>Appraisal Submitted To Supervisor!!</h3>
+                        {                            
+                            <div class="alert alert-info" role="alert">
+                                <h4>Appraisal Submitted To Supervisor!!</h4>
+                            </div>
                         }
                         else if (activityStatus == 3)
                         {
-                            <h3>Appraisal Completed By Supervisor!!</h3>
+                            <div class="alert alert-info" role="alert">
+                                <h4>Appraisal Completed By Supervisor!!</h4>
+                            </div>
                         }
                         else if (activityStatus == 4)
                         {
@@ -598,19 +636,23 @@ else
                         }
                         else if (activityStatus == 5)
                         {
-                            <h3>Review Completed By CEO!!</h3>
+                            <div class="alert alert-info" role="alert">
+                                <h4>Review Completed By DG!!</h4>
+                            </div>
                         }
                         else if (activityStatus < 2)
                         {
-                            <h3>Appraisal Not Yet Done By Appraisee!!</h3>
+                            <div class="alert alert-info" role="alert">
+                                <h4>Appraisal Not Yet Done By Appraisee!!</h4>
+                            </div>
                         }
 
                     </div>
                 }
                 else
                 {
-                    <div>
-                        No Appraisal Templates Have Been Defined!!
+                    <div class="alert alert-warning" role="alert">
+                        No Appraisal Templates Have Been Defined!
                     </div>
                 }
             }
@@ -934,18 +976,18 @@ else
             
             if(processType == 1)
             {
-                msg = msg + $"The CEO has reviewed your appraisal, the process is now complete. <br/><br/> System Admin";
+                msg = msg + $"The Director General has reviewed your appraisal, the process is now complete. <br/><br/> System Admin";
             }
             else
             {
-                msg = msg + $"The CEO has reviewed your appraisal and sent it back to your Head of Department for further processing. <br/><br/> System Admin";
+                msg = msg + $"The Director General has reviewed your appraisal and sent it back to your Head of Department for further processing. <br/><br/> System Admin";
             }
 
             mail = new Mail()
                 {
                     MailId = 0,
                     Message = msg,
-                    Subject = "ZAQA PMS - CEO Review",
+                    Subject = "ZAQA PMS - Director General Review",
                     ReceiverEmailAddress = appraisee.Email,
                     SendEmailAddress = "ZAQA Admin",
                     Deleted = false,
@@ -961,13 +1003,13 @@ else
             {
                 msg = $"Dear {hod.Firstname} {hod.Surname} <br/><br/>";
                 //----------------------- Email supervisor ----------------------
-                msg = msg + $"The CEO has reviewed the appraisal for {appraisee.Firstname} {appraisee.Surname} and sent it back to you for further action, please review the comments from the CEO. <br/><br/> System Admin";
+                msg = msg + $"The Director General has reviewed the appraisal for {appraisee.Firstname} {appraisee.Surname} and sent it back to you for further action, please review the comments from the Director General. <br/><br/> System Admin";
 
                 mail = new Mail()
                     {
                         MailId = 0,
                         Message = msg,
-                        Subject = "ZAQA PMS - CEO Review",
+                        Subject = "ZAQA PMS - Director General Review",
                         ReceiverEmailAddress = hod.Email,
                         SendEmailAddress = "ZAQA Admin",
                         Deleted = false,
