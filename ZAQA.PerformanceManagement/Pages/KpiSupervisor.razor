@@ -567,7 +567,7 @@ else
                                                             }
 
                                                             <EditForm Model="det" OnValidSubmit="@Process">
-                                                                <InputNumber @bind-Value="det.RatingSupervisor" class="form-control text-center" placeholder="0" disabled />
+                                                                <InputNumber @bind-Value="det.RatingSupervisor" @onchange="()=>UpdateScores()" class="form-control text-center" placeholder="0" disabled />
                                                             </EditForm>
                                                         </td>
                                                     </tr>
@@ -836,6 +836,7 @@ else
                 Users.Add(item.User);
         }
 
+        UpdateScores();
         loading = false;
         StateHasChanged();
     }
@@ -1131,15 +1132,15 @@ else
         }
 
         if (sectionBTotal > 0)
-            sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString());
+            sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString("n2"));
         if(sectionCTotal > 0)
-            sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString());
+            sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString("n2"));
         if(sectionDTotal > 0)
-            sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString());
+            sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString("n2"));
 
         
         
-        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal, 1).ToString());
+        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal, 1).ToString("n2"));
 
         StateHasChanged();
     }

@@ -5,7 +5,15 @@
 @inject UserRepository userRepo
 @inherits OwningComponentBase<GenderRepository>
 
-<h3>Employee Kpi</h3>
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-window"></i>Employee KPI<br />
+        @* <small>
+            This module tracks and manages organizational assets assigned to employees, such as laptops, uniforms, ID cards, and medical equipment.
+        </small> *@
+    </h1>
+</div>
 
 @code {
     private ZAQA.SHARED.User user = new SHARED.User();

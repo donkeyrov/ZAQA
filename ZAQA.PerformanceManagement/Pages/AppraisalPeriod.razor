@@ -10,8 +10,15 @@
 
 
 @if (loggedInUser > 0)
-{
-    <h3>Appraisal Period(s)</h3>
+{    
+    <div class="subheader">
+        <h1 class="subheader-title">
+            <i class="subheader-icon fal fa-window"></i> Appraisal Period(s)<br />
+            @* <small>
+                This module tracks and manages organizational assets assigned to employees, such as laptops, uniforms, ID cards, and medical equipment.
+            </small> *@
+        </h1>
+    </div>
 
     <div style="margin-bottom:10px;">
         <button class="btn btn-primary" @onclick="openModal">Add New Record</button>

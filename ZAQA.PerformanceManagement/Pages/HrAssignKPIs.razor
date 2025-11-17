@@ -15,9 +15,16 @@
 @inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
 @if (loggedInUser > 0)
-{
-    <h3>HR Assign Objectives</h3>
-    <h4 class="superscript">you can create objectives for any available position</h4>
+{    
+    <div class="subheader">
+        <h1 class="subheader-title">
+            <i class="subheader-icon fal fa-window"></i>HR Assign Objectives<br />
+           @*  <small>
+                you can create objectives for any available position
+            </small> *@
+        </h1>
+    </div>
+    
 
     @if (appraisalPeriods.Any())
     {

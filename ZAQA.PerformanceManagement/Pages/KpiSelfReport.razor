@@ -1186,11 +1186,11 @@ else
             }
         }
 
-        sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString());
-        sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString());
-        sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString());
+        sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString("n2"));
+        sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString("n2"));
+        sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString("n2"));
 
-        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal,1).ToString());
+        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal, 1).ToString("n2"));
 
         StateHasChanged();
     }

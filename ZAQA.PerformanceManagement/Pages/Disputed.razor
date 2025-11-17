@@ -821,6 +821,8 @@ else
                 Users.Add(item.User);
         }
 
+        UpdateScores();
+
         loading = false;
         StateHasChanged();
     }
@@ -865,48 +867,48 @@ else
     {
         showModal2 = false;
 
-        foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
-        {
-            if (string.IsNullOrEmpty(item.CommentSupervisor))
-            {
-                toastService.ShowWarning($"Please provide a comment for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
-                return;
-            }
-            if (item.WeightedScoreSupervisor == 0)
-            {
-                toastService.ShowWarning($"Please provide a score for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
-                return;
-            }
-            if (item.WeightedScoreSupervisor > item.KeyPerformanceIndicatorActivities.Weight)
-            {
-                item.WeightedScoreSupervisor = 0;
-                toastService.ShowWarning($"Score for item ({item.KeyPerformanceIndicatorActivities.PlannedActivity}) can not exceed the weight of {item.KeyPerformanceIndicatorActivities.Weight}", "System Information");
-                return;
-            }
-        }
+        // foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
+        // {
+        //     if (string.IsNullOrEmpty(item.CommentSupervisor))
+        //     {
+        //         toastService.ShowWarning($"Please provide a comment for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
+        //         return;
+        //     }
+        //     if (item.WeightedScoreSupervisor == 0)
+        //     {
+        //         toastService.ShowWarning($"Please provide a score for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
+        //         return;
+        //     }
+        //     if (item.WeightedScoreSupervisor > item.KeyPerformanceIndicatorActivities.Weight)
+        //     {
+        //         item.WeightedScoreSupervisor = 0;
+        //         toastService.ShowWarning($"Score for item ({item.KeyPerformanceIndicatorActivities.PlannedActivity}) can not exceed the weight of {item.KeyPerformanceIndicatorActivities.Weight}", "System Information");
+        //         return;
+        //     }
+        // }
 
-        foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
-        {
-            if (string.IsNullOrEmpty(item.AnswerSupervisor) && item.Type < 5)
-            {
-                toastService.ShowWarning($"Please provide a comment for appraisal item ({item.Question})", "System Information");
-                return;
-            }
-            if (item.RatingSupervisor == 0 && item.Type < 6)
-            {
-                toastService.ShowWarning($"Please select a rating for appraisal item ({item.Question})", "System Information");
-                return;
-            }
-        }
+        // foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
+        // {
+        //     if (string.IsNullOrEmpty(item.AnswerSupervisor) && item.Type < 5)
+        //     {
+        //         toastService.ShowWarning($"Please provide a comment for appraisal item ({item.Question})", "System Information");
+        //         return;
+        //     }
+        //     if (item.RatingSupervisor == 0 && item.Type < 6)
+        //     {
+        //         toastService.ShowWarning($"Please select a rating for appraisal item ({item.Question})", "System Information");
+        //         return;
+        //     }
+        // }
 
-        foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
-        {
-            if (string.IsNullOrEmpty(item.CommentSupervisor))
-            {
-                toastService.ShowWarning($"Please add comments to all required sections", "System Information");
-                return;
-            }
-        }
+        // foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
+        // {
+        //     if (string.IsNullOrEmpty(item.CommentSupervisor))
+        //     {
+        //         toastService.ShowWarning($"Please add comments to all required sections", "System Information");
+        //         return;
+        //     }
+        // }
 
         //process send back comment
         sendBack = false;
@@ -1153,11 +1155,11 @@ else
             }
         }
 
-        sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString());
-        sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString());
-        sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString());
+        sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString("n2"));
+        sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString("n2"));
+        sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString("n2"));
 
-        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal, 1).ToString());
+        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal, 1).ToString("n2"));
 
         StateHasChanged();
     }

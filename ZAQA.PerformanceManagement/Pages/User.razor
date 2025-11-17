@@ -21,13 +21,20 @@
 
 @if(loggedInUserId > 0)
 {
-    <h3>
-        User Profile: 
-        @if (user.UserId > 0)
-         {
-             @( $"{user.Firstname} {user.Surname}" );
-         }
-    </h3>
+   
+    <div class="subheader">
+        <h1 class="subheader-title">
+            <i class="subheader-icon fal fa-window"></i> User Profile:
+            @if (user.UserId > 0)
+            {
+                @( $"{user.Firstname} {user.Surname}" );
+            }
+            <br />
+            @* <small>
+                This module tracks and manages organizational assets assigned to employees, such as laptops, uniforms, ID cards, and medical equipment.
+            </small> *@
+        </h1>
+    </div>
 
     <div class="back-link">
         <NavLink href="/useroverview">Back to System Users</NavLink>

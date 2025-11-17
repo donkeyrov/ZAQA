@@ -10,8 +10,15 @@
 
 
 @if (loggedInUser > 0)
-{
-    <h3>Template Categories</h3>
+{    
+    <div class="subheader">
+        <h1 class="subheader-title">
+            <i class="subheader-icon fal fa-window"></i>Template Categories<br />
+            @* <small>
+                create activities for all your objectives
+            </small> *@
+        </h1>
+    </div>
 
     <div style="margin-bottom:10px;">
         <button class="btn btn-primary" @onclick="AddRecord">Add New Record</button>

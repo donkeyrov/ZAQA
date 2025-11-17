@@ -8,7 +8,15 @@
 @inherits OwningComponentBase<JobTitleRepository>
 
 @if(loggedInUser>0){
-<h3>Create Job Title</h3>
+
+    <div class="subheader">
+        <h1 class="subheader-title">
+            <i class="subheader-icon fal fa-window"></i>Create Job Title<br />
+            @* <small>
+                you can create objectives for any available position
+            </small> *@
+        </h1>
+    </div>
 
 <div style="margin-bottom:10px;">
     <button class="btn btn-primary" @onclick="openModal">Add New Record</button>

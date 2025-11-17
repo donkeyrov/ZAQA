@@ -10,8 +10,17 @@
 @inject SystemLogRepository logRepo;
 @inject MailRepository mailRepo;
 @inherits OwningComponentBase<PositionRepository>
+
 @if(loggedInUser>0){
-<h3>Create Position</h3>
+
+    <div class="subheader">
+        <h1 class="subheader-title">
+            <i class="subheader-icon fal fa-window"></i>Create Position<br />
+            @* <small>
+                you can create objectives for any available position
+            </small> *@
+        </h1>
+    </div>
 
 <div style="margin-bottom:10px;">
     <button class="btn btn-primary" @onclick="openModal">Add New Record</button>

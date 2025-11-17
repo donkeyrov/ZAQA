@@ -7,8 +7,14 @@
 @inject MailRepository mailRepo;
 @inherits OwningComponentBase<RoleRepository>
 
-
-<h3>User Profiles</h3>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-window"></i>User Profiles<br />
+        @* <small>
+            you can create objectives for any available position
+        </small> *@
+    </h1>
+</div>
 
 @if (loggedInUser > 0)
 {

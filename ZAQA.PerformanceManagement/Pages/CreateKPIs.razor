@@ -15,10 +15,15 @@
 @inherits OwningComponentBase<KeyPerformanceIndicatorRepository>
 
 @if (loggedInUser > 0)
-{
-
-    <h3>Create KPI Objectives</h3>
-    <h4 class="superscript">only objectives related to your position will be visible</h4>
+{        
+    <div class="subheader">
+        <h1 class="subheader-title">
+            <i class="subheader-icon fal fa-window"></i>Create KPI Objectives<br />
+            <small>
+                only objectives related to your position will be visible
+            </small>
+        </h1>
+    </div>
 
     @if (appraisalPeriods.Any())
     {

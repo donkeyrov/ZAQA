@@ -10,7 +10,15 @@
 @inject AppraisalPeriodRepository appraisalPeriodRepo;
 @inherits OwningComponentBase<SectionRepository>
 
-<h3>Assign KPIs</h3>
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-window"></i>Assign KPIs<br />
+        @* <small>
+            This module tracks and manages organizational assets assigned to employees, such as laptops, uniforms, ID cards, and medical equipment.
+        </small> *@
+    </h1>
+</div>
 
 @if (appraisalPeriods.Any())
 {

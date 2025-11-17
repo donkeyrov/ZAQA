@@ -5,7 +5,15 @@
 @inject UserRepository userRepo
 @inherits OwningComponentBase<GenderRepository>
 
-<h3>Meetings</h3>
+
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-window"></i>Meetings<br />
+        @* <small>
+            you can create objectives for any available position
+        </small> *@
+    </h1>
+</div>
 
 @code {
     private ZAQA.SHARED.User user = new SHARED.User();

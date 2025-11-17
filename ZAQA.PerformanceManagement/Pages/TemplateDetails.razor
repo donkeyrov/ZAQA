@@ -11,8 +11,15 @@
 
 
 @if (loggedInUser > 0)
-{
-    <h3>Template Details</h3>
+{    
+    <div class="subheader">
+        <h1 class="subheader-title">
+            <i class="subheader-icon fal fa-window"></i>Template Details<br />
+            @* <small>
+                create activities for all your objectives
+            </small> *@
+        </h1>
+    </div>
 
     <div style="margin-bottom:10px;">
         <button class="btn btn-primary" @onclick="()=>openModal(0)">Add New Record</button>

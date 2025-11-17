@@ -25,7 +25,14 @@
 @inject AppraisalPeriodRepository appraisalPeriodRepo;
 @inherits OwningComponentBase<KeyPerformanceIndicatorActivitiesRepository>
 
-<h3>Approve Planned Activities</h3>
+<div class="subheader">
+    <h1 class="subheader-title">
+        <i class="subheader-icon fal fa-window"></i> Approve Planned Activities<br />
+        @* <small>
+            This module tracks and manages organizational assets assigned to employees, such as laptops, uniforms, ID cards, and medical equipment.
+        </small> *@
+    </h1>
+</div>
 <h4 class="superscript">Approve activities for employees that report to you</h4>
 
 @if (appraisalPeriods.Any())

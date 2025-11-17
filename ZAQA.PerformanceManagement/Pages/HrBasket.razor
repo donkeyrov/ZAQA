@@ -765,7 +765,7 @@ else
         positions = positionRepo.GetAllComplete();
         ratings = ratingRepo.GetAll();
     }
-     
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -828,7 +828,7 @@ else
         loading = false;
         StateHasChanged();
     }
-   
+
     protected void Process()
     {
         //get appraisal
@@ -1088,12 +1088,12 @@ else
         }
         trainingRepo.UpdateRange(trainingAndDevelopments);
 
-       
+
         string msg = $"Dear {appraisee.Firstname} {appraisee.Surname} <br/><br/>";
         //----------------------- Email Appraisee ----------------------
         try
         {
-            
+
             msg = $"Dear {supervisor.Firstname} {supervisor.Surname} <br/><br/>";
             //----------------------- Email supervisor ----------------------
             msg = msg + $"The HOD has reviewed the appraisal for {appraisee.Firstname} {appraisee.Surname} and sent it back to you for further action, please review the comments from the Head of department. <br/><br/> System Admin";
@@ -1113,7 +1113,7 @@ else
                     DateCreated = DateTime.Now
                 };
             mailRepo.Add(mail);
-            
+
 
         }
         catch (Exception ex)
@@ -1195,7 +1195,7 @@ else
                 Data = obj,
                 Source = "HrBasket"
             };
-        logRepo.Add(log);
+            logRepo.Add(log);
 
             TrainingId = 0;
             trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == appraisee.UserId).ToList();
@@ -1256,11 +1256,11 @@ else
             }
         }
 
-        sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString());
-        sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString());
-        sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString());
+        sectionBTotal = float.Parse(Math.Round((sectionBTotal / secBTotal) * sectionBPercentage, 1).ToString("n2"));
+        sectionCTotal = float.Parse(Math.Round((sectionCTotal / SecCTotal) * sectionCPercentage, 1).ToString("n2"));
+        sectionDTotal = float.Parse(Math.Round((sectionDTotal / secDTotal) * sectionDPercentage, 1).ToString("n2"));
 
-        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal, 1).ToString());
+        sectionTotal = float.Parse(Math.Round(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal, 1).ToString("n2"));
 
         StateHasChanged();
     }
@@ -1271,7 +1271,7 @@ else
         var user = userRepo.GetAllComplete().Where(u => u.UserId == id).FirstOrDefault();
         appraisee = user;
         supervisor = userRepo.GetAllComplete().Where(u => u.UserId == user.SupervisorId).FirstOrDefault();
-        
+
         FinalAppraisals = finalAppraisalRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
         KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAllComplete().Where(a => a.UserId == user.UserId).ToList();
 
@@ -1302,6 +1302,7 @@ else
                 feedbackUsers.Add(form.UserFeedback);
         }
 
+        UpdateScores();
         StateHasChanged();
     }
 }
