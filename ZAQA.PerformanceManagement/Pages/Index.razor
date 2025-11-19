@@ -94,6 +94,9 @@
         logginIn = true;
         StateHasChanged();
 
+        //generate password hash
+        //currentUser.Password = Component.CreatePassword(currentUser.Password);
+
         var user = Service.Login(currentUser.Username, currentUser.Password);
 
         if (user != null)

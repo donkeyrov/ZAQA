@@ -120,15 +120,15 @@
                 </td>
             </tr>
             <tr>
-                <td class="text-center"><b>Senior Nominees</b></td>
-                <td class="text-center"><b>Peer Group</b></td>
+                <td class="text-center"><b>Senior Nominee</b></td>
+            <td class="text-center"><b>Peer Nominee</b></td>
                 @if (user.IsSupervisor)
                 {
-                <td class="text-center"><b>Junior Nominees</b></td>
+                <td class="text-center"><b>Junior Nominee</b></td>
                 }
                 else
                 {
-                <td class="text-center"><b>Peer Nominees</b></td>
+                <td class="text-center"><b>Peer Nominee</b></td>
                 }
                 
             </tr>
@@ -199,7 +199,7 @@
                                 {
                                     if(juniorNominee == item.UserId)
                                     {
-                                        <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    <option value="@item.UserId" selected="selected">@item.Firstname @item.Surname</option>
                                     }
                                     else
                                     {
@@ -230,7 +230,7 @@
                                 {
                                     if(juniorNominee == item.UserId)
                                     {
-                                        <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    <option value="@item.UserId" selected="selected">@item.Firstname @item.Surname</option>
                                     }
                                     else
                                     {
@@ -375,7 +375,15 @@
         feedbackRequest = Service.GetAll().Where(u => u.UserId == user.UserId).FirstOrDefault();
 
         if (feedbackRequest == null)
+        {
             feedbackRequest = new FeedbackRequest();
+        }
+        else
+        {
+            seniorNominee = feedbackRequest.SeniorNomineeId;
+            peerNominee = feedbackRequest.PeerNomineeId;
+            juniorNominee = feedbackRequest.JuniorNomineeId;  
+        }
 
         loading = false;
         StateHasChanged();

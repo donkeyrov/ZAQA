@@ -11,16 +11,13 @@ namespace ZAQA.PerformanceManagement.Components
             Delete
         }
 
-        public static string CreatePassword(int length)
+        public static string CreatePassword(string pwd)
         {
-            const string valid = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#";
-            StringBuilder res = new StringBuilder();
-            Random rnd = new Random();
-            while (0 < length--)
-            {
-                res.Append(valid[rnd.Next(valid.Length)]);
-            }
-            return res.ToString();
+            byte[] data = System.Text.Encoding.ASCII.GetBytes(pwd);
+            data = new System.Security.Cryptography.SHA256Managed().ComputeHash(data);
+            String hash = System.Text.Encoding.ASCII.GetString(data);
+
+            return hash;
         }
     }
 }

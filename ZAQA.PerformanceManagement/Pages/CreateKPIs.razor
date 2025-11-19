@@ -18,7 +18,7 @@
 {        
     <div class="subheader">
         <h1 class="subheader-title">
-            <i class="subheader-icon fal fa-window"></i>Create KPI Objectives<br />
+            <i class="subheader-icon fal fa-window"></i>Create Objectives<br />
             <small>
                 only objectives related to your position will be visible
             </small>
@@ -39,7 +39,7 @@
                     <div class="modal-dialog modal-dialog2 modal-dialog-centered modal-lg">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title">Add New KPI Objective</h5>
+                                <h5 class="modal-title">Add New Objective</h5>
                             </div>
                             <EditForm Model="keyPerformanceIndicator" OnValidSubmit="@Process">
                                 <div class="modal-body modal-body2">
@@ -181,7 +181,10 @@
     }
     else
     {
-        <NoAccess />
+       <div class="no-data-content text-center">
+            <img src="./images/No Data.jpg" class="no-data" />
+            <p class="header-text">No Data Found</p>
+        </div>
     }
 }
 else
@@ -359,8 +362,8 @@ else
 
             if (keyPerformanceIndicator.Weight < activityTotal)
             {
-                toastService.ShowWarning($"Objective weight {keyPerformanceIndicator.Weight} can not be less the existing activities weight {activityTotal}, can not edit objective.", "System Information");
-                UriHelper.NavigateTo(UriHelper.Uri, true);
+                toastService.ShowWarning($"Objective weight {keyPerformanceIndicator.Weight} can not be less than the existing activities weight {activityTotal}, can not edit objective.", "System Information");
+                StateHasChanged();
                 return;
             }
         }

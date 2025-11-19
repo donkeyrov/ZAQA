@@ -239,9 +239,9 @@ else
                                                                 <th>Planned Activity</th>
                                                                 <th>Performance Indicator</th>
                                                                 <th>Planned delivery date</th>
-                                                                <th>Weighted Score</th>
+                                                                <th>Planned Score</th>
                                                                 <th>Date Delivered</th>
-                                                                <th>Achieved Score</th>
+                                                                <th>Appraisee Score</th>
                                                                 <th>Comments / Observations</th>
                                                             </tr>
                                                             @{
@@ -277,7 +277,7 @@ else
                                                                         </td>
                                                                         <td>
                                                                             <EditForm Model="activity" OnValidSubmit="@Process">
-                                                                                <InputNumber @bind-Value="activity.WeightedScoreSelf" max="@activity.KeyPerformanceIndicatorActivities.Weight" class="form-control" placeholder="Achieved Score" id="score" name="score"/>
+                                                                                <InputNumber @bind-Value="activity.WeightedScoreSelf" max="@activity.KeyPerformanceIndicatorActivities.Weight" class="form-control" placeholder="Appraisee Score" id="score" name="score"/>
                                                                             </EditForm>
                                                                         </td>
                                                                         <td>

@@ -96,6 +96,12 @@
                             <span class="oi oi-minus"></span> Appraisal Confirmation
                         </NavLink>
                     }
+                    @if (userRoles.Contains("Supervisor Basket"))
+                    {
+                        <NavLink class="nav-link sub-menu" href="/supbasket" @onclick="() => { clickedMenu = 120; }">
+                            <span class="oi oi-minus"></span> Supervisor Basket
+                        </NavLink>
+                    }
                     @if (userRoles.Contains("HOD Basket"))
                     {
                         <NavLink class="nav-link sub-menu" href="/hodbasket" @onclick="() => { clickedMenu = 57; }">

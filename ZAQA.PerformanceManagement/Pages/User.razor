@@ -467,7 +467,7 @@ else{
 
         profiles = roleRepo.GetAll().Where(r => r.Active == true).OrderBy(r => r.Name).ToList();
         userRoles = userRoleRepo.GetAllComplete().Where(u => u.UserId == userId).OrderBy(u => u.Role.Name).ToList();
-        
+
         loading = false;
         StateHasChanged();
     }
@@ -507,6 +507,9 @@ else{
             user.Position = null;
             user.Section = null;
 
+            //generate password hash
+            user.Password = Component.CreatePassword(confirmPassword);
+
             bool added = Service.Add(user);
 
             if(added)
@@ -521,6 +524,8 @@ else{
         }
         else
         {
+            //generate password hash
+            user.Password = Component.CreatePassword(confirmPassword);
 
             string obj = FileUtil.SerializeJson<SHARED.User>(user);
             bool updated = Service.Update(user);
