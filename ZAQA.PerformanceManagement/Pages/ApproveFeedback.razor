@@ -69,24 +69,32 @@
 <br />
 <hr />
 <div class="row col-lg-12 col-md-12">
-    <div class="col-md-3 col-lg-3" style="border-right: 1px solid #808080; padding-right: 5px;">
+    <div class="col-md-2 col-lg-2" style="padding-right: 5px;">
         @if (FeedbackRequests.Any())
         {
-            <h4>Submitted nominations</h4>
-            <br />
-            @foreach (var item in FeedbackRequests)
-            {
-                <div style="margin-bottom: 10px; border-bottom: 1px solid #808080; padding-top: 5px; padding-left: 6px; padding-right: 6px; padding-bottom: 10px;">
-                    <a class="btn btn-outline-secondary" @onclick="() => Select(item.FeedbackRequestId)">
-                    <h5>@item.User.Firstname @item.User.Surname</h5>
-                    <div class="superscript">Position: @item.User.Position.ShortDesc</div>
-                    </a>
-                </div>
-            }
+            <div class="employee-list">
+                <p class="header-text">Submitted Appraisal</p>
+                <EditForm Model="search">
+                    <InputText type="text" @bind-Value="search.SearchText" @oninput="HandleInputChange" class="form-control space-sm" placeholder="Search text" style="width:100%;" />
+                </EditForm>                    
+                <table class="table table-bordered table-striped table-hover">
+                    <tbody>
+                    @foreach (var item in FeedbackRequests)
+                    {
+                        <tr @onclick="() => Select(item.FeedbackRequestId)" title="@item.User.Position.ShortDesc">
+                            <td style="font-size:x-small;"> @item.User.ManNumber - @item.User.Firstname @item.User.Surname</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
         }
         else
-        {
-            <h4>No nominations submitted for approval!!</h4>
+        {            
+            <div class="no-data-content text-center">
+                <img src="./images/No Data.jpg" class="no-data" />
+                <p class="header-text">No nomination Data Found</p>
+            </div>
         }
     </div>
     <div class="accordion col-md-9 col-lg-9">
@@ -274,6 +282,8 @@
     private int juniorNominee = 0;
     private Mail mail = new Mail();
     private SystemLog log = new SystemLog();
+    private SearchObject search = new SearchObject();
+
 
     protected override async void OnInitialized()
     {
@@ -293,6 +303,13 @@
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
+
+            supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
+            //get feedback nominations
+            FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 1).ToList();
+
         }
 
         #region Security check
@@ -331,12 +348,7 @@
             return;
         }
 
-        Users = userRepo.GetAllComplete().Where(u => u.UserId != userId).ToList();
-
-        supervisor = userRepo.GetAllComplete().Where(u => u.PositionId == user.Position.ReportsToPosition).FirstOrDefault();
-        //get feedback nominations
-        FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 1).ToList();
-
+        
         if (feedbackRequest == null)
             feedbackRequest = new FeedbackRequest();
 
@@ -649,6 +661,32 @@
         }
     }
 
+    public async Task HandleInputChange(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        string newValue = e.Value?.ToString();
+        
+
+        // if (string.IsNullOrEmpty(newValue))
+        // {
+        //     UserKpis = userKpiRepo.GetAllComplate().ToList();
+        // }
+        // else
+        // {
+        //     UserKpis = userKpiRepo.GetAllComplate(newValue).ToList();
+        // }
+
+        // Users = new List<SHARED.User>();
+        // foreach (var item in UserKpis)
+        // {
+        //     if (!Users.Contains(item.User))
+        //         Users.Add(item.User);
+        // }
+
+        StateHasChanged();
+
+    }
+
+
     private void ShowConfirm()
     {
 
@@ -666,5 +704,10 @@
         juniorNominee = feedbackRequest.JuniorNomineeId;
         selectedUser = userRepo.Get(feedbackRequest.UserId);
         StateHasChanged();
+    }
+
+    class SearchObject
+    {
+        public string SearchText { get; set; }
     }
 }

@@ -126,7 +126,7 @@
 
             if (userId == 0)
             {
-                UriHelper.NavigateTo("/");
+                UriHelper.NavigateTo("/",true);
             }
 
             StateHasChanged();
@@ -137,7 +137,7 @@
     {        
         await sessionStorage.ClearAsync();
             
-        UriHelper.NavigateTo("/");
+        UriHelper.NavigateTo("/",true);
         
     }
 

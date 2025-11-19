@@ -39,7 +39,7 @@ namespace ZAQA.PerformanceManagement.Repositories
             {
                 logger.Log(LogLevel.Information, "Before Querying the user table");
                 user = dbContext.Set<User>()
-                .Where(u => u.Username == username && u.Password == password)
+                .Where(u => u.Username == username && u.Password == password && u.Active == true)
                 .Include(e => e.EmployeeType)
                 .Include(b => b.Branch)
                 .Include(d => d.Department)

@@ -91,6 +91,9 @@
             <tbody>
                 @foreach (var item in appraisalPeriods)
                 {
+                    @* var usr = userRepo.Get(item.user); *@
+                    @* string selUsers = item.AppliesTo.plit(",");
+ *@
                     <tr>
                         <td>@item.Description</td>
                         <td>@item.Start</td>
@@ -178,7 +181,7 @@ else
             {
                 UriHelper.NavigateTo("/home");
             }
-
+            
         }
         catch(Exception ex)
         {

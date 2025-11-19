@@ -282,3 +282,73 @@ body .accordion table {
   margin-bottom: 0;
   font-size: 0.875rem;
 }
+
+.btn-edit {
+  background-color: orange !important;
+  transform: scale(1);
+  font-size: small;
+}
+
+.btn-edit:hover {
+  background-color: orange;
+  border: 1px solid black;
+  transform: scale(0.9);
+  font-size: small;
+}
+
+.btn-delete {
+  background-color: red !important;
+  transform: scale(1);
+  font-size: small;
+}
+
+.btn-delete:hover {
+  background-color: red;
+  border: 1px solid black;
+  transform: scale(0.9);
+  font-size: small;
+}
+
+.div .employee-list {
+  overflow-y: auto;
+  height: 893px;
+}
+.div .employee-list table:hover {
+  cursor: pointer;
+}
+.div .employee-list tr {
+  font-size: small;
+}
+.div .employee-list .header-text {
+  font-size: medium;
+  font-family: Calibri, "Times New Roman", Times, serif;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+.div .employee-list p {
+  text-transform: uppercase;
+}
+
+.no-data-content {
+  width: 100%;
+  margin: auto;
+}
+.no-data-content p {
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.no-data {
+  width: 200px;
+  height: 200px;
+}
+
+.no-data-sm {
+  width: 150px;
+  height: 150px;
+}
+
+.no-data-x-sm {
+  width: 50px;
+  height: 50px;
+}

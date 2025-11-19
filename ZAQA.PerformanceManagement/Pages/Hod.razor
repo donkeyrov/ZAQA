@@ -123,58 +123,7 @@ else
         </div>
     }
 
-    @if (Comments.Any())
-    {
-        <h3>Comments</h3>
-        <hr />
-        int count = 0;
-        <div>
-            @foreach (var comment in Comments)
-            {
-                count++;
-                if (comment.EmployeeRead == false)
-                {
-                    <div class="row">
-                        <div class="col-lg-1 col-md-1">
-                            @count -
-                        </div>
-                        <div class="col-lg-11 col-md-11">
-                            <div class="row">
-                                <div class="col-lg-12 col-md-12">
-                                    <h5>@comment.Commet</h5>
-                                </div>
-                                <div class="col-lg-12 col-md-12 superscript">
-                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="row">
-                        <div class="col-lg-1 col-md-1">
-                            @count -
-                        </div>
-                        <div class="col-lg-11 col-md-11">
-                            <div class="row">
-                                <div class="col-lg-12 col-md-12">
-                                    @comment.Commet
-                                </div>
-                                <div class="col-lg-12 col-md-12 superscript">
-                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                }
-            }
-        </div>
-        <br />
-        <hr />
-        <br />
-    }
-
+   
     <div class="text-center">
         <img src="images/Full zqaq logo.png" />
         <h3>PERFORMANCE MANAGEMENT</h3>
@@ -183,25 +132,28 @@ else
     <br />
     <hr />
     <div class="row col-lg-12 col-md-12">
-        <div class="col-md-2 col-lg-2" style="border-right: 1px solid #808080; padding-right: 5px;">
-            <h4>Submitted Appraisal</h4>
-            <br />
+        <div class="col-md-2 col-lg-2" style="padding-right: 5px;">
+
             @if (Users.Any())
             {
-                @foreach (var item in Users)
-                {
-                    <div style="margin-bottom: 10px; border-bottom: 1px solid #808080; padding-top: 5px; padding-left: 2px; padding-right: 2px; padding-bottom: 5px;">
-                        <a class="btn btn-outline-secondary" @onclick="() => Select(item.UserId)">
-                            <b>@item.Firstname @item.Surname</b>
-                            <div class="superscript">Position: @item.Position.ShortDesc</div>
-                        </a>
-                    </div>
-                }
+                <div class="employee-list">
+                    <p class="header-text">Submitted Appraisal</p>
+                    <EditForm Model="search">
+                        <InputText type="text" @bind-Value="search.SearchText" @oninput="HandleInputChange" class="form-control space-sm" placeholder="Search text" style="width:100%;" />
+                    </EditForm>
+                    <table class="table table-bordered table-striped table-hover">
+                        <tbody>
+                            @foreach (var item in Users)
+                            {
+                                <tr @onclick="() => Select(item.UserId)" title="@item.Position.ShortDesc">
+                                    <td style="font-size:x-small;"> @item.ManNumber - @item.Firstname @item.Surname</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
-            else
-            {
-                <h3>No Appraisal Submitted for Review.</h3>
-            }
+
         </div>
         <div class="accordion col-md-10 col-lg-10">
             @if (feedbackUsers.Any())
@@ -241,6 +193,59 @@ else
                             <h4>@appraisee.Position.ShortDesc</h4>
                         </div>
                     }
+                    <br/>
+                    @if (Comments.Any())
+                    {
+                        <h3>Comments</h3>
+                        <hr />
+                        int count = 0;
+                        <div>
+                            @foreach (var comment in Comments)
+                            {
+                                count++;
+                                if (comment.EmployeeRead == false)
+                                {
+                                    <div class="row">
+                                        <div class="col-lg-1 col-md-1">
+                                            @count -
+                                        </div>
+                                        <div class="col-lg-11 col-md-11">
+                                            <div class="row">
+                                                <div class="col-lg-12 col-md-12">
+                                                    <h5>@comment.Commet</h5>
+                                                </div>
+                                                <div class="col-lg-12 col-md-12 superscript">
+                                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="row">
+                                        <div class="col-lg-1 col-md-1">
+                                            @count -
+                                        </div>
+                                        <div class="col-lg-11 col-md-11">
+                                            <div class="row">
+                                                <div class="col-lg-12 col-md-12">
+                                                    @comment.Commet
+                                                </div>
+                                                <div class="col-lg-12 col-md-12 superscript">
+                                                    <b>Sent By: </b>@comment.CreatedBy <b>Date Sent: </b>@comment.DateCreated
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                        </div>
+                        <br />
+                        <hr />
+                        <br />
+                    }
+                    <br/>
                     <div class="accordion" id="accordionTemplpate">
                         @foreach (var template in templates)
                         {
@@ -686,8 +691,9 @@ else
                 }
                 else
                 {
-                    <div class="alert alert-warning" role="alert">
-                        No Appraisal Templates Have Been Defined!!
+                    <div class="no-data-content text-center">
+                        <img src="./images/No Data.jpg" class="no-data" />
+                        <p class="header-text">No Appraisal Data Found</p>
                     </div>
                 }
             }
@@ -770,6 +776,7 @@ else
     private float sectionBTotalSelf = 0;
     private float sectionCTotalSelf = 0;
     private float sectionDTotalSelf = 0;
+    private SearchObject search = new SearchObject();
 
 
     protected override async void OnInitialized()
@@ -797,6 +804,18 @@ else
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
             user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();
+
+            if (user != null)
+            {
+                UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true).ToList();
+
+                Users = new List<SHARED.User>();
+                foreach (var item in UserKpis)
+                {
+                    if (!Users.Contains(item.User))
+                        Users.Add(item.User);
+                }
+            }
         }
 
         #region Security check
@@ -835,24 +854,13 @@ else
             UriHelper.NavigateTo("/");
             return;
         }
-
-        if (user != null)
-        {
-            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true).ToList();
-
-            Users = new List<SHARED.User>();
-            foreach (var item in UserKpis)
-            {
-                if (!Users.Contains(item.User))
-                    Users.Add(item.User);
-            }
-        }
-
+                
         UpdateScores();
 
         loading = false;
         StateHasChanged();
     }
+
     protected void Process()
     {
         //get appraisal
@@ -1080,7 +1088,16 @@ else
         }
 
         
-        toastService.ShowWarning("Appraisal has been submitted to HR", "System Information");
+        
+        if(processType == 1)
+        {
+            toastService.ShowWarning("Appraisal has been submitted to HR", "System Information");
+        }
+        else
+        {
+            toastService.ShowWarning("Appraisal has been sent back to the supervisor", "System Information");
+        }
+
         UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 4).ToList();
 
         Users = new List<SHARED.User>();
@@ -1091,6 +1108,31 @@ else
         }
         activityStatus = status;
         StateHasChanged();
+    }
+
+    public async Task HandleInputChange(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        string newValue = e.Value?.ToString();
+        
+
+        if (string.IsNullOrEmpty(newValue))
+        {
+            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true).ToList();
+        }
+        else
+        {
+            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true).ToList();
+        }
+
+        Users = new List<SHARED.User>();
+        foreach (var item in UserKpis)
+        {
+            if (!Users.Contains(item.User))
+                Users.Add(item.User);
+        }
+
+        StateHasChanged();
+
     }
 
     private void ShowSubmit()
@@ -1181,7 +1223,7 @@ else
 
         if (sectionATotal > 0)
         {
-            sectionATotal = (sectionATotal / 100) * sectionAPercentage;
+            sectionATotal = float.Parse(((sectionATotal / 100) * sectionAPercentage).ToString("n2"));
         }
 
         foreach (var item in FinalAppraisals)
@@ -1250,5 +1292,10 @@ else
         }
         Comments = sendCommentRepo.GetAll().Where(c => c.UserId == appraisee.UserId && c.Module == "HODReview").OrderBy(c => c.EmployeeRead);
         StateHasChanged();
+    }
+
+    class SearchObject
+    {
+        public string SearchText { get; set; }
     }
 }

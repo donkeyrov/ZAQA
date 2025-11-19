@@ -307,21 +307,19 @@
                         <div>
                             <table class="table ">
                                 <thead class="thead-dark">
-                                    <tr>
-                                        <th>Profile Code</th>
-                                        <th>Profile Name</th>
+                                    <tr>                                        
+                                        <th>Role Name</th>
                                         <th>Action</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                 @foreach (var item in userRoles)
                                 {
-                                    <tr>
-                                        <th>@item.Role.RoleId</th>
-                                        <th>@item.Role.Name</th>
-                                        <th>
+                                    <tr>                                        
+                                        <td>@item.Role.Name</td>
+                                        <td class="align-content-end">
                                              <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => DeletetProfile(item.UserRoleId))"><span class="oi oi-trash" aria-hidden="true"></span>Delete</button>
-                                        </th>
+                                        </td>
                                     </tr>
                                 }
                                 </tbody>

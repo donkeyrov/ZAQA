@@ -140,25 +140,28 @@ else
     <br />
     <hr />
     <div class="row col-lg-12 col-md-12">
-        <div class="col-md-2 col-lg-2" style="border-right: 1px solid #808080; padding-right: 5px;">
-            <h4>Submitted Appraisal</h4>
-            <br />
+        <div class="col-md-2 col-lg-2" style="padding-right: 5px;">
+
             @if (Users.Any())
             {
-                @foreach (var item in Users)
-                {
-                    <div style="margin-bottom: 10px; border-bottom: 1px solid #808080; padding-top: 5px; padding-left: 2px; padding-right: 2px; padding-bottom: 5px;">
-                        <a class="btn btn-outline-secondary" @onclick="() => Select(item.UserId)">
-                            <b>@item.Firstname @item.Surname</b>
-                            <div class="superscript">Position: @item.Position.ShortDesc</div>
-                        </a>
-                    </div>
-                }
+                <div class="employee-list">
+                    <p class="header-text">Submitted Appraisal(s)</p>
+                    <EditForm Model="search">
+                        <InputText type="text" @bind-Value="search.SearchText" @oninput="HandleInputChange" class="form-control space-sm" placeholder="Search text" style="width:100%;" />
+                    </EditForm>
+                    <table class="table table-bordered table-striped table-hover">
+                        <tbody>
+                            @foreach (var item in Users)
+                            {
+                                <tr @onclick="() => Select(item.UserId)" title="@item.Position.ShortDesc">
+                                    <td style="font-size:x-small;"> @item.ManNumber - @item.Firstname @item.Surname</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             }
-            else
-            {
-                <h3>No Appraisal Submitted for Assessment.</h3>
-            }
+
         </div>
         <div class="accordion col-md-10 col-lg-10">
             @if (feedbackUsers.Any())
@@ -337,7 +340,7 @@ else
                                                                             </td>
                                                                             <td>
                                                                                 <EditForm Model="activity" OnValidSubmit="@Process">
-                                                                                    <InputNumber @bind-Value="activity.WeightedScoreSupervisor" max="@activity.KeyPerformanceIndicatorActivities.Weight" class="form-control" placeholder="Achieved Score" id="score" name="score"/>
+                                                                                    <InputNumber @bind-Value="activity.WeightedScoreSupervisor" @oninput="HandleInputChangeValue" max="@activity.KeyPerformanceIndicatorActivities.Weight" class="form-control" placeholder="Achieved Score" id="score" name="score" />
                                                                                 </EditForm>
                                                                             </td>
                                                                             <td>
@@ -611,13 +614,13 @@ else
                                                         <td class="col-md-2">
                                                             @if (activityStatus == 2)
                                                             {
-                                                                <button type="button" @onclick="() => Edit(item.TrainingAndDevelopmentId)" class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                                                <button type="button" @onclick="() => ShowDelete(item.TrainingAndDevelopmentId)" class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
+                                                                <button type="button" @onclick="() => Edit(item.TrainingAndDevelopmentId)" class="btn btn-edit" title="Edit"><span class="oi oi-pencil"></span>edit</button>
+                                                                <button type="button" @onclick="() => ShowDelete(item.TrainingAndDevelopmentId)" class="btn btn-delete" title="Delete"><span class="oi oi-trash"></span>del</button>
                                                             }
                                                             else
                                                             {
-                                                                <button type="button" disabled class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                                                <button type="button" disabled class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
+                                                                <button type="button" disabled class="btn btn-edit" title="Edit"><span class="oi oi-pencil"></span>edit</button>
+                                                                <button type="button" disabled class="btn btn-delete" title="Delete"><span class="oi oi-trash"></span>del</button>
                                                             }
                                                         </td>
                                                     </tr>
@@ -664,7 +667,7 @@ else
             }
             </div>
 
-            <div style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
+                    <div style="margin-top: 15px; margin-bottom: 10px; text-align: start;">
                 @if (activityStatus == 2)
                 {
                     <button type="button" @onclick="() => ShowSubmit()" class="btn btn-lg btn-success">Complete Appraisal</button>
@@ -676,14 +679,15 @@ else
                     </div>
                 }
             </div>
-        }
-        else
-        {
-            <div class="alert alert-warning" role="alert" >
-                No Appraisal Templates Have Been Defined!!
-            </div>
-        }
-    }
+                }
+                else
+                {
+                    <div class="no-data-content text-center">
+                        <img src="./images/No Data.jpg" class="no-data" />
+                        <p class="header-text">No Appraisal Data Found</p>
+                    </div>            
+                }
+            }
     </div>
     </div>
 
@@ -761,6 +765,7 @@ else
     private float sectionCTotalSelf = 0;
     private float sectionDTotalSelf = 0;
     private int ErrorSection = 0;
+    private SearchObject search = new SearchObject();
 
 
     protected override async void OnInitialized()
@@ -787,7 +792,16 @@ else
             firstname = await sessionStorage.GetItemAsync<string>("firstname");
             lastname = await sessionStorage.GetItemAsync<string>("lastname");
 
-            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();            
+            user = userRepo.GetAllComplete().Where(u => u.UserId == userId).FirstOrDefault();  
+
+            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.User.SupervisorId == user.UserId && u.Status == 2).ToList();
+
+            Users = new List<SHARED.User>();
+            foreach (var item in UserKpis)
+            {
+                if (!Users.Contains(item.User))
+                    Users.Add(item.User);
+            }
         }
 
         #region Security check
@@ -827,7 +841,31 @@ else
             return;
         }
 
-        UserKpis = userKpiRepo.GetAllComplate().Where(u => u.User.SupervisorId == user.UserId && u.Status == 2).ToList();
+
+        UpdateScores();
+        loading = false;
+        StateHasChanged();
+    }
+
+    private void HandleInputChangeValue(ChangeEventArgs e)
+    {
+        string value = e.Value?.ToString();
+        UpdateScores();
+    }
+
+    public async Task HandleInputChange(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        string newValue = e.Value?.ToString();
+
+
+        if (string.IsNullOrEmpty(newValue))
+        {
+            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.User.SupervisorId == user.UserId && u.Status == 2).ToList();
+        }
+        else
+        {
+            UserKpis = userKpiRepo.GetAllComplate(newValue).Where(u => u.User.SupervisorId == user.UserId && u.Status == 2).ToList();
+        }
 
         Users = new List<SHARED.User>();
         foreach (var item in UserKpis)
@@ -836,9 +874,8 @@ else
                 Users.Add(item.User);
         }
 
-        UpdateScores();
-        loading = false;
         StateHasChanged();
+
     }
 
     protected void Process()
@@ -901,6 +938,17 @@ else
                 ErrorSection = item.UserKpiId;
                 item.WeightedScoreSupervisor = 0;
                 toastService.ShowWarning($"Score for item ({item.KeyPerformanceIndicatorActivities.PlannedActivity}) can not exceed the weight of {item.KeyPerformanceIndicatorActivities.Weight}", "System Information");
+                return;
+            }
+        }
+
+
+        foreach (var item in SectionComments)
+        {
+            if (string.IsNullOrEmpty(item.CommentSupervisor))
+            {
+                var cat = tempCategoryRepo.Get(item.CategoryId);
+                toastService.ShowWarning($"Comment for section {cat.Name} has not been entered, please review your form before submitting", "System Information");
                 return;
             }
         }
@@ -1026,6 +1074,7 @@ else
         title = "Submit Record";
         childContent = "Do You Want To Submit This Appraisal Form?";
         showModal2 = true;
+        StateHasChanged();
     }
 
     private void ShowDelete(int id)
@@ -1036,6 +1085,7 @@ else
         title = "Delete Record";
         childContent = "Do You Want To Delete This Training(" + trainingAndDevelopment.Weakness + ")?";
         showModal = true;
+        StateHasChanged();
     }
 
     protected void Add(int id)
@@ -1086,12 +1136,14 @@ else
     void openModal(int id = 0)
     {
         popup = true;
+        StateHasChanged();
     }
 
     void closeModal()
     {
         tmpCategoryId = 0;
         popup = false;
+        StateHasChanged();
     }
 
     private void UpdateScores()
@@ -1109,7 +1161,7 @@ else
 
         if (sectionATotal > 0)
         {
-            sectionATotal = (sectionATotal / 100) * sectionAPercentage;
+            sectionATotal = float.Parse(((sectionATotal / 100) * sectionAPercentage).ToString("n2"));
         }
 
         foreach (var item in FinalAppraisals)
@@ -1183,5 +1235,10 @@ else
         Comments = commentsRepo.GetAll().Where(c => c.UserId == appraisee.UserId && c.Module == "SupervisorKPI").OrderBy(c => c.EmployeeRead);
         
         StateHasChanged();
+    }
+
+    class SearchObject
+    {
+        public string SearchText { get; set; }
     }
 }

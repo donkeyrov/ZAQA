@@ -375,14 +375,14 @@ else
                                                                     <td class="col-md-2">
                                                                         @if (activityStatus == 1)
                                                                         {
-                                                                            <button type="button" @onclick="() => Edit(item.TrainingAndDevelopmentId)" class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                                                            <button type="button" @onclick="() => ShowDelete(item.TrainingAndDevelopmentId)" class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
+                                                                            <button type="button" @onclick="() => Edit(item.TrainingAndDevelopmentId)" class="btn btn-edit" title="Edit"><span class="oi oi-pencil"></span>edit</button>
+                                                                            <button type="button" @onclick="() => ShowDelete(item.TrainingAndDevelopmentId)" class="btn btn-delete" title="Delete"><span class="oi oi-trash"></span>del</button>
                                                                         }
                                                                         else
                                                                         {
-                                                                            <button type="button" disabled class="btn btn-warning btn-sm" title="Edit"><span class="oi oi-pencil"></span></button>
-                                                                            <button type="button" disabled class="btn btn-danger btn-sm" title="Delete"><span class="oi oi-trash"></span></button>
-                                                                        }
+                                                                            <button type="button" disabled class="btn btn-edit" title="Edit"><span class="oi oi-pencil"></span>edit</button>
+                                                                            <button type="button" disabled class="btn btn-delete" title="Delete"><span class="oi oi-trash"></span>del</button>
+                                                                        }                                                                        
                                                                     </td>
                                                                 </tr>
                                                             }
@@ -680,6 +680,16 @@ OnClickCancel="@(()=> showModal2 = false)" >
             }
         }    
 
+        foreach (var item in SectionComments)
+        {
+            if(string.IsNullOrEmpty(item.CommentSelf))
+            {
+                var cat = tempCategoryRepo.Get(item.CategoryId);
+                toastService.ShowWarning($"Comment for section {cat.Name} has not been entered, please review your form before submitting", "System Information");
+                return;
+            }
+        }
+
         foreach (var item in FinalAppraisals)
         {
             item.Status = 2;
@@ -961,9 +971,10 @@ OnClickCancel="@(()=> showModal2 = false)" >
         {
             sectionATotal = sectionATotal + item.WeightedScoreSelf;
         }
+
         if (sectionATotal > 0)
         {
-            sectionATotal = (sectionATotal / 100) * sectionAPercentage;
+            sectionATotal = float.Parse(((sectionATotal / 100) * sectionAPercentage).ToString("n2"));
         }
         
 

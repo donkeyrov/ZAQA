@@ -174,7 +174,7 @@
             @if (userRoles.Contains("Appraisal Report"))
             {
                 string link = $"/kpiselfreport/{@userId}";
-                <NavLink class="nav-link nav-link sub-menu"  href=@link >
+                    <NavLink class="nav-link nav-link sub-menu" target="_blank" href=@link>
                         <span class="oi oi-file" aria-hidden="true"></span> Appraisal Report
                 </NavLink>
             }
@@ -234,7 +234,7 @@
                 {
                         string link = $"/reportviewer/Approved Nominations Report";
                     <NavLink class="nav-link nav-link sub-menu2"  href=@link >
-                        <span class="oi oi-file"></span> Approve Nominations
+                        <span class="oi oi-file"></span> Approved Nominations
                     </NavLink>
                 }
                 @if (userRoles.Contains("360 Degree Feedback Report"))

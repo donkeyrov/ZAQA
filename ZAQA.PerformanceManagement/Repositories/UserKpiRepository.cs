@@ -27,5 +27,19 @@ namespace ZAQA.PerformanceManagement.Repositories
                 .ThenInclude(p=>p.Position)
                 .ToList();
         }
+
+        public IEnumerable<UserKpi> GetAllComplate(string search)
+        {
+            var results = dbContext.Set<UserKpi>()
+                .Include(p => p.KeyPerformanceIndicator)
+                .Include(k => k.KeyPerformanceIndicatorActivities)
+                .Include(u => u.User )
+                .ThenInclude(p => p.Position)
+                .Where(u => u.User.Firstname.Contains(search) || u.User.Surname.Contains(search) || u.User.ManNumber.Contains(search))
+                .ToList();
+
+           // var res = results.Where(u => u.User.ManNumber.Contains(search) || u.User.Firstname.Contains(search) || u.User.Surname.Contains(search));
+            return results;
+        }
     }
 }

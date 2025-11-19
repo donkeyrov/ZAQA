@@ -145,7 +145,14 @@
                             <option value="0"> -- select -- </option>
                             @foreach (var item in Users)
                             {
-                                <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                if(seniorNominee == item.UserId)
+                                {
+                                    <option value="@item.UserId" selected="selected">@item.Firstname @item.Surname</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                }                            
                                 <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
                             }
                         </select>
@@ -164,7 +171,15 @@
                             <option value="0"> -- select -- </option>
                             @foreach (var item in Users)
                             {
-                                <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                if(peerNominee == item.UserId)
+                                {
+                                    <option value="@item.UserId" selected="selected" >@item.Firstname @item.Surname</option>
+                                }
+                                else
+                                {
+                                    <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                }
+                            
                                 <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
                             }
                         </select>
@@ -178,11 +193,19 @@
                             <ol>
                                 <li>Any Employee that one is supervising or lower in rank to employee</li>
                             </ol>
-                            <select @onchange="(ChangeEventArgs e) => Select(e, 3)" placeholder="Junior Nominee" id="junior" name="junior" class="form-control">
+                            <select @onchange="(ChangeEventArgs e) => Select(e, 3)" placeholder="senior Nominee" id="junior" name="junior" class="form-control">
                                 <option value="0"> -- select -- </option>
                                 @foreach (var item in Users)
                                 {
-                                    <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    if(juniorNominee == item.UserId)
+                                    {
+                                        <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    }
+                                
                                     <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
                                 }
                             </select>
@@ -205,7 +228,15 @@
                                 <option value="0"> -- select -- </option>
                                 @foreach (var item in Users)
                                 {
-                                    <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    if(juniorNominee == item.UserId)
+                                    {
+                                        <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@item.UserId">@item.Firstname @item.Surname</option>
+                                    }
+                                
                                     <option disabled="" class="superscript">Position : @item.Position.ShortDesc</option>
                                 }
                             </select>
