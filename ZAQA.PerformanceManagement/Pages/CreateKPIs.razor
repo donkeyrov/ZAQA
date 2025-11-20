@@ -332,6 +332,11 @@ else
         //check total weight is less than 100
         foreach (var kpi in keyPerformanceIndicators.Where(t => t.PositionId == positionId && t.CreatedBy == user.Username).ToList())
         {
+            if(kpi.Weight == 0)
+            {
+                toastService.ShowWarning($"Weight for objective '{kpi.Name}' can not be zero, please review the objective weight", "System Information");
+                return;
+            }
             total += kpi.Weight;
         }
 

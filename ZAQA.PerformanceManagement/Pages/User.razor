@@ -387,6 +387,7 @@ else{
     private string email;
     private string firstname;
     private string lastname;
+    private string oldPassword;
     bool loading = false;
 
     [Parameter]
@@ -403,6 +404,7 @@ else{
         {
             user = Service.Get(userId);
             confirmPassword = user.Password;
+            oldPassword = user.Password;
         }
         else
         {
@@ -524,8 +526,22 @@ else{
         }
         else
         {
-            //generate password hash
-            user.Password = Component.CreatePassword(confirmPassword);
+            if (confirmPassword != oldPassword)
+            {
+                if (user.Password != confirmPassword)
+                {
+                    toastService.ShowError("Entered password do not match! please comfirn the password", "System Information");
+                    return;
+                }
+
+                if (user.Password == confirmPassword)
+                {
+                    //generate password hash
+                    user.Password = Component.CreatePassword(confirmPassword);
+                    oldPassword = user.Password;
+                }
+
+            }
 
             string obj = FileUtil.SerializeJson<SHARED.User>(user);
             bool updated = Service.Update(user);

@@ -95,7 +95,7 @@
         StateHasChanged();
 
         //generate password hash
-        //currentUser.Password = Component.CreatePassword(currentUser.Password);
+        currentUser.Password = Component.CreatePassword(currentUser.Password);
 
         var user = Service.Login(currentUser.Username, currentUser.Password);
 
