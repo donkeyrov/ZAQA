@@ -160,8 +160,8 @@
                         <h2 class="accordion-header" id="@id3">
                             <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="@id" aria-expanded="true" aria-controls="collapseOne">
                                 <div style="display: flex; flex-direction: column; padding-left: 20px;">
-                                    <div>
-                                        <h3>@count  - @kpi.Name | Weight: @kpi.Weight</h3>
+                                    <div class="title-header">
+                                        @count.  <b>Objective</b>: @kpi.Name | <b>Weight</b>: @kpi.Weight
                                     </div>
                                 </div>
                             </button>
@@ -204,9 +204,9 @@
                                                         @if (activityStatus == 0)
                                                         {
                                                             <td>
-                                                                <button type="button" @onclick="() => Edit(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" title="Edit" class="btn btn-sm btn-info"><span class="oi oi-pencil" aria-hidden="true"></span></button>
+                                                                <button type="button" @onclick="() => Edit(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" title="Edit" class="btn btn-sm btn-warning"><span class="oi oi-pencil" aria-hidden="true"></span></button>
 
-                                                                <button type="button" @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" titale="Delete" class="btn btn-sm btn-warning"><span class="oi oi-trash" aria-hidden="true"></span></button>
+                                                                <button type="button" @onclick="() => ShowDelete(kkpiActivity.KeyPerformanceIndicatorActivitiesId)" titale="Delete" class="btn btn-sm btn-danger"><span class="oi oi-trash" aria-hidden="true"></span></button>
                                                             </td>
                                                         }
                                                         @* else

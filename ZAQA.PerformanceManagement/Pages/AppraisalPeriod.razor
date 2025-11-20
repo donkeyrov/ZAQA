@@ -242,6 +242,8 @@ else
 
         appraisalPeriod = new SHARED.AppraisalPeriod();
         appraisalPeriods = Service.GetAll();
+
+        UriHelper.NavigateTo(UriHelper.Uri, forceLoad: true);
     }
 
     private void ShowDelete(int id)
