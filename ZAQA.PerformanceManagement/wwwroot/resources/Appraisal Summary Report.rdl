@@ -965,7 +965,7 @@ from FinalAppraisals a inner join TemplateCategories b on a.TemplateCategoryId =
 inner join Users c on a.UserId = c.UserId
 left join Positions d on c.PositionId = d.PositionId
 left join Departments e on c.DepartmentId = e.DepartmentId
-where b.Name='PART E: CONSOLIDATED SCORES' and a.Status='5'
+where (b.Name='PART E: CONSOLIDATED SCORES' or b.Name='PART D: CONSOLIDATED SCORES') and a.Status='5'
 group by c.Username,c.Email,c.Firstname,c.Surname,d.ShortDesc,e.[Name]
 ) I
 ) N</CommandText>

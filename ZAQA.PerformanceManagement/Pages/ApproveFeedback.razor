@@ -537,13 +537,13 @@
                 try
                 {
                     msg = msg + $"You have been nominated to give 360 feedback for {feedbackRequest.User.Firstname} {feedbackRequest.User.Surname} <br/><br/> System Admin";
-
+                    string emailAddress = sub.Email;
                     mail = new Mail()
                         {
                             MailId = 0,
                             Message = msg,
                             Subject = "ZAQA PMS - 360 Degree Feedback",
-                            ReceiverEmailAddress = sub.Email,
+                            ReceiverEmailAddress = emailAddress,
                             SendEmailAddress = "ZAQA Admin",
                             Deleted = false,
                             Forwarded = false,

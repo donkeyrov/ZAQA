@@ -275,7 +275,8 @@
             </div>
         </div>
             
-            
+         @if(user.UserId > 0)
+         {
             <div class="gray new-border3 space-md">
                 <p><b>User Roles</b></p>
             </div>
@@ -330,6 +331,7 @@
                            
                 </div>
             </div>
+        }
             <br />
         <div class="text-right space-md">
             <button type="button"@onclick="NewUser"  class="btn btn-info">New User</button> &nbsp;
@@ -510,12 +512,14 @@ else{
             user.Section = null;
 
             //generate password hash
-            user.Password = Component.CreatePassword(confirmPassword);
+            //user.Password = Component.CreatePassword(confirmPassword);
 
             bool added = Service.Add(user);
 
             if(added)
             {
+                userId = user.UserId;
+                StateHasChanged();
                 toastService.ShowSuccess("User has been created", "System Information");
             }
             else
@@ -534,12 +538,13 @@ else{
                     return;
                 }
 
-                if (user.Password == confirmPassword)
-                {
-                    //generate password hash
-                    user.Password = Component.CreatePassword(confirmPassword);
-                    oldPassword = user.Password;
-                }
+                // if (user.Password == confirmPassword)
+                // {
+                //     //generate password hash
+                //     user.Password = Component.CreatePassword(confirmPassword);
+                //     oldPassword = user.Password;
+                //     confirmPassword = user.Password;
+                // }
 
             }
 
