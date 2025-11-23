@@ -46,20 +46,48 @@ namespace ZAQA.PerformanceManagement.Data
             inputStream.CopyTo(reportStream);
             reportStream.Position = 0;
             inputStream.Close();
-            reportOption.ReportModel.Stream = reportStream;
-
-            DataSourceCredentials dataSourceCredentials = new DataSourceCredentials();
+            reportOption.ReportModel.Stream = reportStream;            
 
             string connectionString = _configuration.GetSection("ConnectionStrings").GetValue<string>("DefaultConnection");
 
-            //You have to provide the shared data source name used with the report or the data source name available with the report.
-            dataSourceCredentials.Name = "DataSource1";
-            dataSourceCredentials.IntegratedSecurity = false;
-            dataSourceCredentials.UserId = _configuration.GetSection("DBSettings").GetValue<string>("username");
-            dataSourceCredentials.Password = _configuration.GetSection("DBSettings").GetValue<string>("pwd");
+            DataSourceCredentials dataSourceCredentials1 = new DataSourceCredentials();
+            DataSourceCredentials dataSourceCredentials2 = new DataSourceCredentials();
+            DataSourceCredentials dataSourceCredentials3 = new DataSourceCredentials();
 
-            dataSourceCredentials.ConnectionString = connectionString;
-            reportOption.ReportModel.DataSourceCredentials = new List<DataSourceCredentials> { dataSourceCredentials };
+            //You have to provide the shared data source name used with the report or the data source name available with the report.                
+            dataSourceCredentials1.Name = "DataSet1";
+            dataSourceCredentials1.IntegratedSecurity = false;
+            dataSourceCredentials1.UserId = _configuration.GetSection("DBSettings").GetValue<string>("username");
+            dataSourceCredentials1.Password = _configuration.GetSection("DBSettings").GetValue<string>("pwd");
+            dataSourceCredentials1.ConnectionString = connectionString;
+
+            dataSourceCredentials2.Name = "DataSet2";
+            dataSourceCredentials2.IntegratedSecurity = false;
+            dataSourceCredentials2.UserId = _configuration.GetSection("DBSettings").GetValue<string>("username");
+            dataSourceCredentials2.Password = _configuration.GetSection("DBSettings").GetValue<string>("pwd");
+            dataSourceCredentials2.ConnectionString = connectionString;
+
+            dataSourceCredentials3.Name = "DataSet3";
+            dataSourceCredentials3.IntegratedSecurity = false;
+            dataSourceCredentials3.UserId = _configuration.GetSection("DBSettings").GetValue<string>("username");
+            dataSourceCredentials3.Password = _configuration.GetSection("DBSettings").GetValue<string>("pwd");
+            dataSourceCredentials3.ConnectionString = connectionString;
+
+            reportOption.ReportModel.DataSourceCredentials = new List<DataSourceCredentials> { dataSourceCredentials1, dataSourceCredentials2, dataSourceCredentials3 };
+
+            if (reportOption.SubReportModel != null)
+            {
+                string[] subReportPath = reportOption.SubReportModel.ReportPath.Split('\\');
+
+                System.IO.FileStream inputSubStream = new System.IO.FileStream(basePath + @"\resources\" + subReportPath[subReportPath.Length - 1], System.IO.FileMode.Open, System.IO.FileAccess.Read);
+                MemoryStream reportSubStream = new MemoryStream();
+                inputSubStream.CopyTo(reportSubStream);
+                reportSubStream.Position = 0;
+                inputSubStream.Close();
+                reportOption.SubReportModel.Stream = reportSubStream;
+
+                reportOption.SubReportModel.DataSourceCredentials = new List<DataSourceCredentials> { dataSourceCredentials1 };
+            }
         }
 
         // Method will be called when report is loaded internally to start the layout process with ReportHelper.

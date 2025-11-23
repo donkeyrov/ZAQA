@@ -960,10 +960,10 @@
             </Border>
           </Style>
         </PageFooter>
-        <LeftMargin>72.00011pt</LeftMargin>
-        <RightMargin>72.00011pt</RightMargin>
-        <TopMargin>72.00011pt</TopMargin>
-        <BottomMargin>72.00011pt</BottomMargin>
+        <LeftMargin>0pt</LeftMargin>
+        <RightMargin>0pt</RightMargin>
+        <TopMargin>0pt</TopMargin>
+        <BottomMargin>0pt</BottomMargin>
         <ColumnSpacing>36.00005pt</ColumnSpacing>
         <Style>
           <FontFamily>Arial</FontFamily>
@@ -981,7 +981,7 @@
       <rd:SecurityType>Integrated</rd:SecurityType>
       <ConnectionProperties>
         <DataProvider>SQL</DataProvider>
-        <ConnectString>Data Source=MMUMBA;Initial Catalog=ZAQAPMS2;Encrypt=false;TrustServerCertificate=true;</ConnectString>
+        <ConnectString>Data Source=.\;Initial Catalog=ZAQAPMS;Encrypt=false;TrustServerCertificate=true;</ConnectString>
         <IntegratedSecurity>true</IntegratedSecurity>
       </ConnectionProperties>
     </DataSource>

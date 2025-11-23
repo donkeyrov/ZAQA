@@ -40,8 +40,8 @@
                     <TablixCell>
                       <CellContents>
                         <Rectangle Name="Rectangle2">
-                          <Left>0pt</Left>
-                          <Top>0pt</Top>
+                          <Left>0in</Left>
+                          <Top>0in</Top>
                           <Height>36pt</Height>
                           <Width>611.2965pt</Width>
                           <Style>
@@ -146,8 +146,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox11">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>64.5pt</Width>
                                             <Style>
@@ -188,8 +188,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox12">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>91.5pt</Width>
                                             <Style>
@@ -230,8 +230,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox13">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>97.5pt</Width>
                                             <Style>
@@ -272,8 +272,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox17">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>168.75pt</Width>
                                             <Style>
@@ -314,8 +314,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox24">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>132.0465pt</Width>
                                             <Style>
@@ -405,8 +405,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox14">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>64.5pt</Width>
                                             <Style>
@@ -447,8 +447,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox15">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>91.5pt</Width>
                                             <Style>
@@ -489,8 +489,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox16">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>97.5pt</Width>
                                             <Style>
@@ -531,8 +531,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox18">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>168.75pt</Width>
                                             <Style>
@@ -573,8 +573,8 @@
                                       <TablixCell>
                                         <CellContents>
                                           <Textbox Name="TextBox31">
-                                            <Left>0pt</Left>
-                                            <Top>0pt</Top>
+                                            <Left>0in</Left>
+                                            <Top>0in</Top>
                                             <Height>18pt</Height>
                                             <Width>132.0465pt</Width>
                                             <Style>
@@ -788,10 +788,10 @@
             </Border>
           </Style>
         </PageFooter>
-        <LeftMargin>72.00011pt</LeftMargin>
-        <RightMargin>72.00011pt</RightMargin>
-        <TopMargin>72.00011pt</TopMargin>
-        <BottomMargin>72.00011pt</BottomMargin>
+        <LeftMargin>0pt</LeftMargin>
+        <RightMargin>0pt</RightMargin>
+        <TopMargin>0pt</TopMargin>
+        <BottomMargin>0pt</BottomMargin>
         <ColumnSpacing>36.00005pt</ColumnSpacing>
         <Style>
           <FontFamily>Arial</FontFamily>
@@ -809,7 +809,7 @@
       <rd:SecurityType>Integrated</rd:SecurityType>
       <ConnectionProperties>
         <DataProvider>SQL</DataProvider>
-        <ConnectString>Data Source=MMUMBA;Initial Catalog=ZAQAPMS2;Encrypt=false;TrustServerCertificate=true;</ConnectString>
+        <ConnectString>Data Source=.\;Initial Catalog=ZAQAPMS;Encrypt=false;TrustServerCertificate=true;</ConnectString>
         <IntegratedSecurity>true</IntegratedSecurity>
       </ConnectionProperties>
     </DataSource>
