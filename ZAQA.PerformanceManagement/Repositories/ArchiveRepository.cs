@@ -26,10 +26,10 @@ namespace ZAQA.PerformanceManagement.Repositories
                     //Final Appraisal Arches
                     cmd.CommandText = "INSERT INTO [FinalAppraisalArches]([FinalAppraisalId],[AppraisalId],[UserId],[SupervisorId],[TemplateCategoryId],[Question],[SubQuestion],[OrderNo],[Type] "+
                         ",[AnswerSelf],[AnswerSupervisor],[RatingSelf],[RatingSupervisor],[Color],[Weight],[Status],[Link1],[Link2],[CreatedBy]"+
-                        ",[CreatedDate],[TemplateDetailId])"+
+                        ",[CreatedDate],[TemplateDetailId],[AppraisalPeriodId])" +
                         " SELECT [FinalAppraisalId],[AppraisalId],[UserId],[SupervisorId],[TemplateCategoryId],[Question],[SubQuestion],[OrderNo],[Type] "+
                         ",[AnswerSelf],[AnswerSupervisor],[RatingSelf],[RatingSupervisor],[Color],[Weight],[Status],[Link1],[Link2],[CreatedBy] "+
-                        ",[CreatedDate],[TemplateDetailId] FROM [FinalAppraisals]";
+                        ",[CreatedDate],[TemplateDetailId],[AppraisalPeriodId] FROM [FinalAppraisals]";
                     cmd.ExecuteNonQuery();
 
                     cmd.CommandText = "delete from FinalAppraisals";
@@ -38,10 +38,10 @@ namespace ZAQA.PerformanceManagement.Repositories
                     //AppraisalArches
                     cmd.CommandText = "insert into AppraisalArches([AppraisalId],[UserId],[Description],[StartDate],[EndDate],[Status], " +
                         " [FinalScoreSelf],[FinalScoreSupervisor],[ConFinalScoreSelft],[ConFinalScoreSupervisor],[MidYearScoreSelf], "+
-                        " [MidYearScoreSupervisor],[ConMidYearScoreSelf],[ConMidYearScoreSupervisor]) "+
+                        " [MidYearScoreSupervisor],[ConMidYearScoreSelf],[ConMidYearScoreSupervisor],[AppraisalPeriodId]) " +
                         " select [AppraisalId],[UserId],[Description],[StartDate],[EndDate],[Status],[FinalScoreSelf],[FinalScoreSupervisor], " +
                         " [ConFinalScoreSelft],[ConFinalScoreSupervisor],[MidYearScoreSelf],[MidYearScoreSupervisor],"+
-                        " [ConMidYearScoreSelf],[ConMidYearScoreSupervisor] from Appraisals";
+                        " [ConMidYearScoreSelf],[ConMidYearScoreSupervisor],[AppraisalPeriodId] from Appraisals";
                     cmd.ExecuteNonQuery();
 
                     cmd.CommandText = "delete from Appraisals";
@@ -150,6 +150,10 @@ namespace ZAQA.PerformanceManagement.Repositories
                     cmd.ExecuteNonQuery();
 
                     cmd.CommandText = "delete from TrainingAndDevelopments";
+                    cmd.ExecuteNonQuery();
+
+                    //CLEAR EMAIL NOTIFICATION
+                    cmd.CommandText = "delete from Mails";
                     cmd.ExecuteNonQuery();
 
                     cmd.Dispose();

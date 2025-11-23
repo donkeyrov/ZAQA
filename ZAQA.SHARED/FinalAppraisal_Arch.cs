@@ -12,6 +12,7 @@ namespace ZAQA.SHARED
     {
         public int FinalAppraisalId { get; set; }
         public int AppraisalId { get; set; }
+        public int AppraisalPeriodId { get; set; }
         public int UserId { get; set; }
         public int SupervisorId { get; set; }
         public int TemplateCategoryId { get; set; }

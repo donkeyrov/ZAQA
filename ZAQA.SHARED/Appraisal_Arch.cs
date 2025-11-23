@@ -12,6 +12,7 @@ namespace ZAQA.SHARED
     public class Appraisal_Arch
     {        
         public int AppraisalId { get; set; }
+        public int AppraisalPeriodId { get; set; }
         public int UserId { get; set; }
 
         public string Description { get; set; }
