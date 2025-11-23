@@ -662,6 +662,7 @@ else
                 appraisal.StartDate = appraisalPeriod.Start;
                 appraisal.EndDate = appraisalPeriod.End;
                 appraisal.Status = 1;
+                appraisal.AppraisalPeriodId = appraisalPeriod.AppriasalPeriodId;
 
                 appraisalRepo.Add(appraisal);
             }
@@ -702,6 +703,7 @@ else
             finalAppraisal.CeoName = "";
             finalAppraisal.HodName = "";
             finalAppraisal.SupervisorName = "";
+            finalAppraisal.AppraisalPeriodId = appraisalPeriod.AppriasalPeriodId;
             finalAppraisal.CreatedBy = user.UserId.ToString();
             finalAppraisal.CreatedDate = DateTime.Now;
 
