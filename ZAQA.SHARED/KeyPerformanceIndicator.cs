@@ -14,7 +14,7 @@ namespace ZAQA.SHARED
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int KeyPerformanceIndicatorId { get; set; }
-
+        public int AppraisalPeriodId { get; set; }
         public string Name { get; set; }
         public float Weight { get; set; }
         public int BranchId { get; set; }

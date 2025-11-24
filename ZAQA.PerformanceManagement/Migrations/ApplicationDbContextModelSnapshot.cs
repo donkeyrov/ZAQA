@@ -253,6 +253,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<int>("AppraisalId")
                         .HasColumnType("int");
 
+                    b.Property<int>("AppraisalPeriodId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Commet")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -435,6 +438,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<int>("AppraisalId")
                         .HasColumnType("int");
 
+                    b.Property<int>("AppraisalPeriodId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Comment")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -535,6 +541,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("FeedbackRequestId"), 1L, 1);
 
                     b.Property<int>("AppraisalId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AppraisalPeriodId")
                         .HasColumnType("int");
 
                     b.Property<string>("CreatedBy")
@@ -963,6 +972,9 @@ namespace ZAQA.PerformanceManagement.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KeyPerformanceIndicatorId"), 1L, 1);
 
+                    b.Property<int>("AppraisalPeriodId")
+                        .HasColumnType("int");
+
                     b.Property<int>("BranchId")
                         .HasColumnType("int");
 
@@ -1054,6 +1066,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KeyPerformanceIndicatorActivitiesId"), 1L, 1);
+
+                    b.Property<int>("AppraisalPeriodId")
+                        .HasColumnType("int");
 
                     b.Property<string>("ApprovedBy")
                         .HasColumnType("nvarchar(max)");
@@ -1584,6 +1599,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<int>("AppraisalId")
                         .HasColumnType("int");
 
+                    b.Property<int>("AppraisalPeriodId")
+                        .HasColumnType("int");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
@@ -2111,6 +2129,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<int>("AppraisalId")
                         .HasColumnType("int");
 
+                    b.Property<int>("AppraisalPeriodId")
+                        .HasColumnType("int");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
@@ -2325,6 +2346,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                     b.Property<int>("AppraisalId")
                         .HasColumnType("int");
 
+                    b.Property<int>("AppraisalPeriodId")
+                        .HasColumnType("int");
+
                     b.Property<float>("SelfRating")
                         .HasColumnType("real");
 
@@ -2397,6 +2421,9 @@ namespace ZAQA.PerformanceManagement.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("UserKpiId"), 1L, 1);
+
+                    b.Property<int>("AppraisalPeriodId")
+                        .HasColumnType("int");
 
                     b.Property<string>("CommentSelf")
                         .IsRequired()

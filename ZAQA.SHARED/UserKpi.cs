@@ -16,9 +16,8 @@ namespace ZAQA.SHARED
 
         public int UserId { get; set; }
         public int SupervisorId { get; set; }
-
+        public int AppraisalPeriodId { get; set; }
         public int KeyPerformanceIndicatorId { get; set; }
-
         public int KeyPerformanceIndicatorActivitiesId { get; set; }
         public DateTime DateDelivered { get; set; }
         public int WeightedScoreSelf { get; set; }

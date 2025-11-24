@@ -12,7 +12,7 @@ namespace ZAQA.PerformanceManagement.Repositories
         {
             _context = db;
         }
-        public bool Archive()
+        public bool Archive(int appraisalPeriodId = 0)
         {
             bool done = false;
 
@@ -58,8 +58,8 @@ namespace ZAQA.PerformanceManagement.Repositories
                     //FeedbackRequestArches
                     cmd.CommandText = "insert into FeedbackRequestArches([FeedbackRequestId],[AppraisalId],[UserId],[SeniorNomineeId],[PeerNomineeId],"+
                         " [JuniorNomineeId],[Status],[SupervisorId],[SupervisorApproveDate],[DirectorId],[DirectorApproveDate],[CreatedBy],"+
-                        " [CreatedDate]) select [FeedbackRequestId],[AppraisalId],[UserId],[SeniorNomineeId],[PeerNomineeId],[JuniorNomineeId],[Status]"+
-                        " ,[SupervisorId],[SupervisorApproveDate],[DirectorId],[DirectorApproveDate],[CreatedBy],[CreatedDate] "+
+                        " [CreatedDate],[AppraisalPeriodId]) select [FeedbackRequestId],[AppraisalId],[UserId],[SeniorNomineeId],[PeerNomineeId],[JuniorNomineeId],[Status]" +
+                        $" ,[SupervisorId],[SupervisorApproveDate],[DirectorId],[DirectorApproveDate],[CreatedBy],[CreatedDate],'{appraisalPeriodId}' "+
                         " from FeedbackRequests";
                     cmd.ExecuteNonQuery();
 
@@ -71,9 +71,9 @@ namespace ZAQA.PerformanceManagement.Repositories
 
                     //KeyPerformanceIndicatorActivities_Arches
                     cmd.CommandText = "insert into KeyPerformanceIndicatorActivities_Arches([KeyPerformanceIndicatorActivitiesId],[UserId],[KeyPerformanceIndicatorId],[PlannedActivity],[Description],[ExpectedOutcome]"+
-                        " ,[PerformanceIndicator],[Weight],[PlannedDeliveryDate],[Status],[CreatedBy],[CreatedDate],[ApprovedBy],[ApprovedDate])"+ 
+                        " ,[PerformanceIndicator],[Weight],[PlannedDeliveryDate],[Status],[CreatedBy],[CreatedDate],[ApprovedBy],[ApprovedDate],[AppraisalPeriodId])" + 
                         " select [KeyPerformanceIndicatorActivitiesId],[UserId],[KeyPerformanceIndicatorId],[PlannedActivity],[Description],[ExpectedOutcome]"+
-                        " ,[PerformanceIndicator],[Weight],[PlannedDeliveryDate],[Status],[CreatedBy],[CreatedDate],[ApprovedBy],[ApprovedDate] "+
+                        $" ,[PerformanceIndicator],[Weight],[PlannedDeliveryDate],[Status],[CreatedBy],[CreatedDate],[ApprovedBy],[ApprovedDate],'{appraisalPeriodId}' "+
                         " from KeyPerformanceIndicatorActivities";
                     cmd.ExecuteNonQuery();
 
@@ -82,9 +82,9 @@ namespace ZAQA.PerformanceManagement.Repositories
 
                     //KeyPerformanceIndicatorArches
                     cmd.CommandText = "insert into KeyPerformanceIndicatorArches([KeyPerformanceIndicatorId],[Name],[Weight],[BranchId]"+
-                        " ,[DepartmentId],[SectionId],[PositionId],[CreatedBy],[DateCreated])"+
+                        " ,[DepartmentId],[SectionId],[PositionId],[CreatedBy],[DateCreated],[AppraisalPeriodId])" +
                         " select [KeyPerformanceIndicatorId],[Name],[Weight],[BranchId]"+ 
-                        " ,[DepartmentId],[SectionId],[PositionId],[CreatedBy],[DateCreated] from KeyPerformanceIndicators";
+                        $" ,[DepartmentId],[SectionId],[PositionId],[CreatedBy],[DateCreated],'{appraisalPeriodId}' from KeyPerformanceIndicators";
                     cmd.ExecuteNonQuery();
 
                     //cmd.CommandText = "delete from KeyPerformanceIndicators";
@@ -96,8 +96,8 @@ namespace ZAQA.PerformanceManagement.Repositories
 
                     //UserAppraisalArches
                     cmd.CommandText = "insert into UserAppraisalArches([UserAppraisalId],[AppraisalId],[UserKpiId],[SelfRating],[SuervisorRating],[SelfScore],[SupervisorScore],[SelftComment]"+
-                        " ,[SupervisorComment]) select [UserAppraisalId],[AppraisalId],[UserKpiId],[SelfRating],[SuervisorRating],[SelfScore],[SupervisorScore],[SelftComment] "+
-                        " ,[SupervisorComment] from UserAppraisals";
+                        " ,[SupervisorComment],[AppraisalPeriodId]) select [UserAppraisalId],[AppraisalId],[UserKpiId],[SelfRating],[SuervisorRating],[SelfScore],[SupervisorScore],[SelftComment] " +
+                        $" ,[SupervisorComment],'{appraisalPeriodId}' from UserAppraisals";
                     cmd.ExecuteNonQuery();
 
                     cmd.CommandText = "delete from UserAppraisals";
@@ -105,17 +105,17 @@ namespace ZAQA.PerformanceManagement.Repositories
 
                     //UserKpiArches
                     cmd.CommandText = "insert into UserKpiArches([UserKpiId],[UserId],[SupervisorId],[KeyPerformanceIndicatorId],[KeyPerformanceIndicatorActivitiesId],[DateDelivered] "+
-                        " ,[WeightedScoreSelf],[WeightedScoreSupervisor],[Status],[CommentSelf],[CommentSupervisor],[Link1],[Link2],[CreatedBy],[DateCreated]) "+
+                        " ,[WeightedScoreSelf],[WeightedScoreSupervisor],[Status],[CommentSelf],[CommentSupervisor],[Link1],[Link2],[CreatedBy],[DateCreated],[AppraisalPeriodId]) " +
                         " select [UserKpiId],[UserId],[SupervisorId],[KeyPerformanceIndicatorId],[KeyPerformanceIndicatorActivitiesId],[DateDelivered] "+
-                        " ,[WeightedScoreSelf],[WeightedScoreSupervisor],[Status],[CommentSelf],[CommentSupervisor],[Link1],[Link2],[CreatedBy],[DateCreated] from UserKpis";
+                        $" ,[WeightedScoreSelf],[WeightedScoreSupervisor],[Status],[CommentSelf],[CommentSupervisor],[Link1],[Link2],[CreatedBy],[DateCreated],'{appraisalPeriodId}' from UserKpis";
                     cmd.ExecuteNonQuery();
 
                     cmd.CommandText = "delete from UserKpis";
                     cmd.ExecuteNonQuery();
 
                     //feedback forms
-                    cmd.CommandText = " INSERT INTO [FeedbackFormsArches]([FeedbackFormId],[AppraisalId],[UserId],[UserCategory],[Link],[Status],[UserFeedbackId],[FeedbackDate],[TemplateDetailId],[Comment],[Score],[FeedbackRequestId])  " +
-                                      " SELECT [FeedbackFormId],[AppraisalId],[UserId],[UserCategory],[Link],[Status],[UserFeedbackId],[FeedbackDate],[TemplateDetailId],[Comment],[Score],[FeedbackRequestId] " +
+                    cmd.CommandText = " INSERT INTO [FeedbackFormsArches]([FeedbackFormId],[AppraisalId],[UserId],[UserCategory],[Link],[Status],[UserFeedbackId],[FeedbackDate],[TemplateDetailId],[Comment],[Score],[FeedbackRequestId],[AppraisalPeriodId])  " +
+                                      $" SELECT [FeedbackFormId],[AppraisalId],[UserId],[UserCategory],[Link],[Status],[UserFeedbackId],[FeedbackDate],[TemplateDetailId],[Comment],[Score],[FeedbackRequestId],'{appraisalPeriodId}' " +
                                       " FROM [FeedbackForms]";
                     cmd.ExecuteNonQuery();
 
@@ -124,9 +124,9 @@ namespace ZAQA.PerformanceManagement.Repositories
 
                     //ARCHIVE COMMENTS
                     cmd.CommandText = " INSERT INTO [CommentArches]([CommentId], [AppraisalId], [EmployeeKPIId], [FeedbackId], [Commet], [EmployeeCreated], [SupervisorCreated] " +
-                                      ", [EmployeeRead], [SupervisorRead], [DateCreated], [CreatedBy], [Module],[UserId]) "+
+                                      ", [EmployeeRead], [SupervisorRead], [DateCreated], [CreatedBy], [Module],[UserId],[AppraisalPeriodId]) " +
                                       " SELECT[CommentId],[AppraisalId],[EmployeeKPIId],[FeedbackId],[Commet],[EmployeeCreated],[SupervisorCreated],[EmployeeRead] "+
-                                      " ,[SupervisorRead],[DateCreated],[CreatedBy],[Module],[UserId] FROM [Comments]";
+                                      $" ,[SupervisorRead],[DateCreated],[CreatedBy],[Module],[UserId],'{appraisalPeriodId}' FROM [Comments]";
                     cmd.ExecuteNonQuery();
 
                     cmd.CommandText = "delete from Comments";
@@ -134,8 +134,8 @@ namespace ZAQA.PerformanceManagement.Repositories
 
                     //ARCHIVE SECTION COMMENTS
                     cmd.CommandText = " INSERT INTO [SectionCommentsArches]([SectionCommentsId],[AppraisalId],[UserId],[TemplateId],[CategoryId],[CommentSelf],[CommentSupervisor],"+
-                                      "[Status],[CreatedBy],[CreatedDate])  "+
-                                      " SELECT [SectionCommentsId],[AppraisalId],[UserId],[TemplateId],[CategoryId],[CommentSelf],[CommentSupervisor],[Status],[CreatedBy],[CreatedDate] "+
+                                      "[Status],[CreatedBy],[CreatedDate],[AppraisalPeriodId])  " +
+                                      $" SELECT [SectionCommentsId],[AppraisalId],[UserId],[TemplateId],[CategoryId],[CommentSelf],[CommentSupervisor],[Status],[CreatedBy],[CreatedDate],'{appraisalPeriodId}' "+
                                       "  FROM [SectionComments]";
                     cmd.ExecuteNonQuery();
 
@@ -144,9 +144,9 @@ namespace ZAQA.PerformanceManagement.Repositories
 
                     //ARCHIVE TRAINING AND DEVELOPMENT
                     cmd.CommandText = " INSERT INTO [TrainingAndDevelopmentArches]([TrainingAndDevelopmentId],[AppraisalId],[UserId],[TemplateId],[CategoryId],[Weakness],[CorrectiveAction] "+
-                                      " ,[ReviewDate],[Status],[CreatedBy],[CreatedDate]) "+
+                                      " ,[ReviewDate],[Status],[CreatedBy],[CreatedDate],[AppraisalPeriodId]) " +
                                       " SELECT [TrainingAndDevelopmentId],[AppraisalId],[UserId],[TemplateId],[CategoryId],[Weakness],[CorrectiveAction] "+
-                                      " ,[ReviewDate],[Status],[CreatedBy],[CreatedDate] FROM [TrainingAndDevelopments]";
+                                      $" ,[ReviewDate],[Status],[CreatedBy],[CreatedDate],'{appraisalPeriodId}' FROM [TrainingAndDevelopments]";
                     cmd.ExecuteNonQuery();
 
                     cmd.CommandText = "delete from TrainingAndDevelopments";

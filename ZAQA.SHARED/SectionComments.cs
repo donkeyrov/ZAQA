@@ -15,6 +15,7 @@ namespace ZAQA.SHARED
         public int SectionCommentsId { get; set; }
 
         public int AppraisalId { get; set; }
+        public int AppraisalPeriodId { get; set; }
         public int UserId { get; set; }
         public int TemplateId { get; set; }
         public int CategoryId { get; set; }

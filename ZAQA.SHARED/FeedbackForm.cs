@@ -14,6 +14,7 @@ namespace ZAQA.SHARED
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int FeedbackFormId { get; set; }
         public int AppraisalId { get; set; }
+        public int AppraisalPeriodId { get; set; }
         public int UserId { get; set; }
         public string UserCategory { get; set; }
         public string Link { get; set; }
