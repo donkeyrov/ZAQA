@@ -339,7 +339,7 @@
                     </NavLink>
                 }                
             } *@
-           @*  @if (userRoles.Contains("Historical Reports"))
+             @if (userRoles.Contains("Historical Reports"))
             {
                 <NavLink class="nav-link nav-link sub-menu" @onclick="() => { clickedSubMenu = 115; }">
                     <span class="oi oi-document"></span> Historical Reports
@@ -349,12 +349,19 @@
             {
                 @if (userRoles.Contains("Appraisal History Report"))
                 {
-                    string link = $"/rptappraisalhistory/{@userId}";
+                    string link = $"/rptappraisalhistory";
                     <NavLink class="nav-link nav-link sub-menu2"  href=@link >
                         <span class="oi oi-file"></span> Appraisal History
                     </NavLink>
                 }
-                @if (userRoles.Contains("360 Degree Nominations History Report"))
+                    @if (userRoles.Contains("Completed Appraisals Report"))
+                    {
+                        string link = $"/reportviewer/Appraisal Summary Archive Report";
+                        <NavLink class="nav-link nav-link sub-menu2" href=@link>
+                            <span class="oi oi-file"></span> Appraisal Summary Hist
+                        </NavLink>
+                    }
+                @* @if (userRoles.Contains("360 Degree Nominations History Report"))
                 {
                     string link = $"/rptnominationshistory/{@userId}";
                     <NavLink class="nav-link nav-link sub-menu2"  href=@link >
@@ -367,8 +374,8 @@
                     <NavLink class="nav-link nav-link sub-menu2"  href=@link >
                         <span class="oi oi-file"></span> Objectives and Activites History
                     </NavLink>
-                }
-            } *@
+                } *@
+            } 
         }
     </div>
     <div class="nav-item px-2">

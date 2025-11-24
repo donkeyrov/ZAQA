@@ -3,7 +3,7 @@ using ZAQA.SHARED;
 
 namespace ZAQA.PerformanceManagement.Repositories
 {
-	public interface ISectionCommentsRepository: IGenericRepository<SectionComments>
+	public interface ISectionCommentArchRepository: IGenericRepository<SectionComments_Arch>
 	{
 
 	}

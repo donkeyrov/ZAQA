@@ -520,8 +520,11 @@ else
                                                                 }
                                                             }
                                                             <tr>
+                                                                @{
+                                                                    float finalTotal = sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal;
+                                                                }
                                                                 <th colspan="3"><b>OVERALL TOTAL</b></th>
-                                                                <th class="col-md-2 text-center">@(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal)</th>
+                                                                <th class="col-md-2 text-center">@finalTotal.ToString("n2")</th>
                                                             </tr>
                                                         </table>
                                                     }

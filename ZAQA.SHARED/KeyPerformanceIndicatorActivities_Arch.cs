@@ -14,7 +14,7 @@ namespace ZAQA.SHARED
     public class KeyPerformanceIndicatorActivities_Arch
     {   
         public int KeyPerformanceIndicatorActivitiesId { get; set; }
-
+        public int AppraisalPeriodId { get; set; }
         public int UserId { get; set; }
         public int KeyPerformanceIndicatorId { get; set; }
 

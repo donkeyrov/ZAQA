@@ -7,5 +7,6 @@ namespace ZAQA.PerformanceManagement.Repositories
     ///</summary>
     public interface IKeyPerformanceIndicator_ArchRepository: IGenericRepository<KeyPerformanceIndicator_Arch>
     {
+        public IEnumerable<KeyPerformanceIndicator_Arch> GetAllComplete();
     }
 }

@@ -12,6 +12,7 @@ namespace ZAQA.SHARED
     public class TemplateCategory_Arch
     {
         public int TemplateCategoryId { get; set; }
+        public int AppraisalPeriodId { get; set; }
         public int TemplateId { get; set; }
         public string Name { get; set; }
         public string Details { get; set; }

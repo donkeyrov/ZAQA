@@ -3174,7 +3174,7 @@ group by TD.Question,a.OrderNo,a.RatingSupervisor,C.Code,c.Description,A.UserId
 union all
 select 'Initiative' [Question],'3' [OrderNo],Code [RatingSupervisor],CONCAT(Code,' - ',Description) [Desc],'0' [Total],'0' [UserId] 
 from Ratings
-) N inner join Users U ON N.UserId = U.UserId
+) N 
 GROUP BY N.Question,N.OrderNo,N.RatingSupervisor,N.[Desc]</CommandText>
         <QueryParameters>
           <QueryParameter Name="@Period">
@@ -3219,7 +3219,7 @@ group by TD.Question,a.OrderNo,a.RatingSupervisor,C.Code,c.Description,A.UserId
 union all
 select 'Integrity:' [Question],'3' [OrderNo],Code [RatingSupervisor],CONCAT(Code,' - ',Description) [Desc],'0' [Total], '0' UserId 
 from Ratings
-) N INNER JOIN Users U ON N.UserId = U.UserId
+) N 
 GROUP BY N.Question,N.OrderNo,N.RatingSupervisor,N.[Desc]</CommandText>
         <QueryParameters>
           <QueryParameter Name="@Period">
@@ -3265,7 +3265,6 @@ union all
 select 'Staff development' [Question],'3' [OrderNo],Code [RatingSupervisor],CONCAT(Code,' - ',Description) [Desc],'0' [Total],'0' [UserId] 
 from Ratings
 ) N
-INNER JOIN Users U ON N.UserId = U.UserId
 GROUP BY N.Question,N.OrderNo,N.RatingSupervisor,N.[Desc]</CommandText>
         <QueryParameters>
           <QueryParameter Name="@Period">

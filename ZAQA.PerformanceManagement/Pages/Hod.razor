@@ -571,8 +571,11 @@ else
                                                                 }
                                                             }
                                                             <tr>
+                                                                @{
+                                                                    float finalTotal = sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal;
+                                                                }
                                                                 <th colspan="3"><b>OVERALL TOTAL</b></th>
-                                                                <th class="col-md-2 text-center">@(sectionATotal + sectionBTotal + sectionCTotal + sectionDTotal)</th>
+                                                                <th class="col-md-2 text-center">@finalTotal.ToString("n2")</th>
                                                             </tr>
                                                         </table>
                                                     }
@@ -784,13 +787,20 @@ else
         loading = true;
         StateHasChanged();
 
-        loggedInUser = 10;
-        settings = settingsRepo.GetAll().FirstOrDefault();
-        sections = sectionRepo.GetallSectionsWithDepartments();
-        departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
-        branches = branchRepo.GetALlWithTowns();
-        positions = positionRepo.GetAllComplete();
-        ratings = ratingRepo.GetAll();
+        try
+        {
+            loggedInUser = 10;
+            settings = settingsRepo.GetAll().FirstOrDefault();
+            sections = sectionRepo.GetallSectionsWithDepartments();
+            departments = deptRepo.GetAllWithBranches().Where(d => d.Active == true);
+            branches = branchRepo.GetALlWithTowns();
+            positions = positionRepo.GetAllComplete();
+            ratings = ratingRepo.GetAll();
+        }
+        catch(Exception ex)
+        {
+            
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -807,7 +817,10 @@ else
 
             if (user != null)
             {
-                UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true).ToList();
+                UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && (
+                    (u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true) 
+                    || (user.Position.Ceo == true && u.User.Position.Hod == true)
+                )).ToList();
 
                 Users = new List<SHARED.User>();
                 foreach (var item in UserKpis)
@@ -902,49 +915,7 @@ else
     {
         showModal2 = false;
 
-        // foreach (var item in UserKpis.Where(u => u.UserId == appraisee.UserId).ToList())
-        // {
-        //     if (string.IsNullOrEmpty(item.CommentSupervisor))
-        //     {
-        //         toastService.ShowWarning($"Please provide a comment for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
-        //         return;
-        //     }
-        //     if (item.WeightedScoreSupervisor == 0)
-        //     {
-        //         toastService.ShowWarning($"Please provide a score for appraisal item ({item.KeyPerformanceIndicatorActivities.PlannedActivity})", "System Information");
-        //         return;
-        //     }
-        //     if (item.WeightedScoreSupervisor > item.KeyPerformanceIndicatorActivities.Weight)
-        //     {
-        //         item.WeightedScoreSupervisor = 0;
-        //         toastService.ShowWarning($"Score for item ({item.KeyPerformanceIndicatorActivities.PlannedActivity}) can not exceed the weight of {item.KeyPerformanceIndicatorActivities.Weight}", "System Information");
-        //         return;
-        //     }
-        // }
-
-        // foreach (var item in FinalAppraisals.Where(u => u.UserId == appraisee.UserId).ToList())
-        // {
-        //     if (string.IsNullOrEmpty(item.AnswerSupervisor) && item.Type < 5)
-        //     {
-        //         toastService.ShowWarning($"Please provide a comment for appraisal item ({item.Question})", "System Information");
-        //         return;
-        //     }
-        //     if (item.RatingSupervisor == 0 && item.Type < 6)
-        //     {
-        //         toastService.ShowWarning($"Please select a rating for appraisal item ({item.Question})", "System Information");
-        //         return;
-        //     }
-        // }
-
-        // foreach (var item in SectionComments.Where(u => u.UserId == appraisee.UserId).ToList())
-        // {
-        //     if (string.IsNullOrEmpty(item.CommentSupervisor))
-        //     {
-        //         toastService.ShowWarning($"Please add comments to all required sections", "System Information");
-        //         return;
-        //     }
-        // }
-
+        
         string module = "HOD";
         int status = 8;
 
@@ -1117,11 +1088,17 @@ else
 
         if (string.IsNullOrEmpty(newValue))
         {
-            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true).ToList();
+            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && (
+                    (u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true)
+                    || (user.Position.Ceo == true && u.User.Position.Hod == true)
+                )).ToList();
         }
         else
         {
-            UserKpis = userKpiRepo.GetAllComplate().Where(u => u.Status == 6 && u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true).ToList();
+            UserKpis = userKpiRepo.GetAllComplate(newValue).Where(u => u.Status == 6 && (
+                    (u.User.DepartmentId == user.DepartmentId && user.Position.Hod == true)
+                    || (user.Position.Ceo == true && u.User.Position.Hod == true)
+                )).ToList();
         }
 
         Users = new List<SHARED.User>();

@@ -11,6 +11,7 @@ namespace ZAQA.SHARED
     public class Mail_Arch
     {
         public int MailId { get; set; }
+        public int AppraisalPeriodId { get; set; }
         public string SendEmailAddress { get; set; }
         public string ReceiverEmailAddress { get; set; }
         public string Subject { get; set; }
