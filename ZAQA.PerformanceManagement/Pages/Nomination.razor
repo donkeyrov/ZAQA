@@ -398,6 +398,7 @@
         {
             feedbackRequest.AppraisalId = appraisal.AppraisalId;
             feedbackRequest.FeedbackRequestId = 0;
+            feedbackRequest.AppraisalPeriodId = appraisalPeriod.AppriasalPeriodId;
             feedbackRequest.CreatedBy = user.Username;
             feedbackRequest.CreatedDate = DateTime.Now;
             feedbackRequest.Status = 1;
@@ -430,6 +431,7 @@
 
             feedbackRequest.Status = 1;
             feedbackRequest.SupervisorId = supervisor.UserId;
+            feedbackRequest.AppraisalPeriodId = appraisalPeriod.AppriasalPeriodId;
             feedbackRequest.UserId = user.UserId;
             feedbackRequest.User = null;
 

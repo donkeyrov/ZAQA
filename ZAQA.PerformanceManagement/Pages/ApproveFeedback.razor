@@ -364,7 +364,9 @@
             return;
         }
 
-        
+        //check for open appraisal period
+        appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
+
         if (feedbackRequest == null)
             feedbackRequest = new FeedbackRequest();
 
@@ -377,9 +379,7 @@
 
     protected void Process()
     {
-        //check for open appraisal period
-        appraisalPeriod = appraisalPeriodRepo.GetAll().Where(p => p.Start <= DateTime.Now && p.End >= DateTime.Now).FirstOrDefault();
-
+        
         if (appraisalPeriod == null || appraisalPeriod.AppriasalPeriodId == 0)
         {
             toastService.ShowWarning("Warning! Can Not Proceed with Nominations, No Appraisal Period is Open", "System Information");
@@ -578,8 +578,6 @@
             toastService.ShowInfo("360 Degree Feedback has been Approved!", "System Information");
         }
 
-
-
         //get feedback nominations
         FeedbackRequests = Service.GetAllComplate().Where(u => u.SupervisorId == user.UserId && u.Status == 1).ToList();
         feedbackRequest = new FeedbackRequest();
@@ -595,6 +593,7 @@
         if (feedbackRequest.UserId > 0)
         {
             comment.AppraisalId = feedbackRequest.FeedbackRequestId;
+            comment.AppraisalPeriodId = appraisalPeriod.AppriasalPeriodId;
             comment.CreatedBy = user.Username;
             comment.DateCreated = DateTime.Now;
             comment.SupervisorCreated = true;

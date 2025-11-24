@@ -246,7 +246,7 @@ else
                                     <th style="border: 1px solid #000000;">Planned delivery date</th>
                                     <th style="border: 1px solid #000000;">Planned Score</th>
                                     <th style="border: 1px solid #000000;">Date Delivered</th>
-                                    <th style="border: 1px solid #000000;">Appraisee Score</th>
+                                    <th style="border: 1px solid #000000;">Agreed Final Score</th>
                                     <th style="border: 1px solid #000000;">Comments / Observations</th>
                                 </tr>
                                 @{
@@ -296,11 +296,11 @@ else
                                     <td colspan="5">
                                         <b>Total Score Out of @totalWeight </b>
                                     </td>
-                                    <td style="padding-left:10px;">
-                                        <b>@totalScore</b>
+                                    <td colspan="2" style="padding-left:10px;">
+                                        <b>@totalScore</b> (Appraisee Score)
                                     </td>
-                                    <td style="padding-left:10px;">
-                                        <b>@totalScoreSupervisor</b>
+                                    <td colspan="2" style="padding-left:10px;">
+                                        <b>@totalScoreSupervisor</b> (Agreed Final Score)
                                     </td>
                                     <td>
                                     </td>

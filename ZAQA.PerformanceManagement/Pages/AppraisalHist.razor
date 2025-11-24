@@ -250,11 +250,11 @@ else
                                     <td colspan="5">
                                         <b>Total Score Out of @totalWeight </b>
                                     </td>
-                                    <td style="padding-left:10px;">
-                                        <b>@totalScore</b>
+                                    <td colspan="2" style="padding-left:10px;">
+                                        <b>@totalScore</b> (Appraisee Score)
                                     </td>
-                                    <td style="padding-left:10px;">
-                                        <b>@totalScoreSupervisor</b>
+                                    <td colspan="2" style="padding-left:10px;">
+                                        <b>@totalScoreSupervisor</b> (Agreed Final Score)
                                     </td>
                                     <td>
                                     </td>
@@ -739,7 +739,6 @@ else
             Users = userRepo.GetAllComplete().ToList();
         }
 
-        UpdateScores();
 
         log = new SystemLog()
             {
@@ -781,26 +780,26 @@ else
         if(hod == null)
             hod = new SHARED.User();
 
-        UserKpis = userKpiRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+        UserKpis = userKpiRepo.GetAll().Where(u => u.UserId == user.UserId && u.AppraisalPeriodId == appraisalPeriodId).ToList();
         foreach (var userKpi in UserKpis)
         {   
-            userKpi.KeyPerformanceIndicator = kpiRepo.GetAll().Where(u=> u.KeyPerformanceIndicatorId == userKpi.KeyPerformanceIndicatorId).FirstOrDefault();
-            userKpi.KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(u=> u.KeyPerformanceIndicatorActivitiesId == userKpi.KeyPerformanceIndicatorActivitiesId).FirstOrDefault();
+            userKpi.KeyPerformanceIndicator = kpiRepo.GetAll().Where(u => u.KeyPerformanceIndicatorId == userKpi.KeyPerformanceIndicatorId && u.AppraisalPeriodId == appraisalPeriodId).FirstOrDefault();
+            userKpi.KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(u => u.KeyPerformanceIndicatorActivitiesId == userKpi.KeyPerformanceIndicatorActivitiesId && u.AppraisalPeriodId == appraisalPeriodId).FirstOrDefault();
             userKpi.User = userRepo.GetAll().Where(u=> u.UserId == userKpi.UserId).FirstOrDefault();            
         }
         finalAppraisals = finalAppraisalArchRepo.GetAll().Where(u => u.UserId == user.UserId && u.Status == 5 && u.AppraisalPeriodId == appraisalPeriodId).ToList();
-        KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(a => a.UserId == user.UserId).ToList();
+        KeyPerformanceIndicatorActivities = kpiactivitiesRepo.GetAll().Where(a => a.UserId == user.UserId && a.AppraisalPeriodId == appraisalPeriodId).ToList();
 
         if (user.Position != null)
-            keyPerformanceIndicators = kpiRepo.GetAll().Where(k => k.PositionId == user.Position.PositionId).ToList();
+            keyPerformanceIndicators = kpiRepo.GetAll().Where(k => k.PositionId == user.Position.PositionId && k.AppraisalPeriodId == appraisalPeriodId).ToList();
 
 
         templates = templateRepo.GetAll().ToList().Where(t => t.Supervisor == user.IsSupervisor).ToList();
         templateCategories = tempCategoryRepo.GetAllComplate();
         templateDetails = Service.GetAll();
-        trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+        trainingAndDevelopments = trainingRepo.GetAll().Where(u => u.UserId == user.UserId && u.AppraisalPeriodId == appraisalPeriodId).ToList();
         template = templates.FirstOrDefault();
-        SectionComments = commentRepo.GetAll().Where(u => u.UserId == user.UserId).ToList();
+        SectionComments = commentRepo.GetAll().Where(u => u.UserId == user.UserId && u.AppraisalPeriodId == appraisalPeriodId).ToList();
 
         if (finalAppraisals.Any())
         {
@@ -809,21 +808,19 @@ else
 
             //load comments
             var appraisalId = finalAppraisals.FirstOrDefault().AppraisalPeriodId;
-            var appraisal = appraisalPeriodRepo.GetAll().Where(a=>a.AppriasalPeriodId == appraisalId).FirstOrDefault();
+            var appraisal = appraisalPeriodRepo.GetAll().Where(a => a.AppriasalPeriodId == appraisalPeriodId).FirstOrDefault();
 
             appraisalPeriod = $"{appraisal.Start} to {appraisal.End}";
             appraisalDate = SectionComments.LastOrDefault().CreatedDate.ToShortDateString();
 
-            hodComment = comRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "HOD" && c.UserId == userId).FirstOrDefault();
-            ceoComment = comRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "CEO" && c.UserId == userId).FirstOrDefault();
+            hodComment = comRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "HOD" && c.UserId == userId && c.AppraisalPeriodId == appraisalPeriodId).FirstOrDefault();
+            ceoComment = comRepo.GetAll().Where(c => c.UserId == user.UserId && c.Module == "CEO" && c.UserId == userId && c.AppraisalPeriodId == appraisalPeriodId).FirstOrDefault();
 
             SalaryScale = jobGradeRepo.Get(user.JobGradeId).Description;
         }
-
-        
        
         loading = false;
-        StateHasChanged();
+        //StateHasChanged();
     }
 
     

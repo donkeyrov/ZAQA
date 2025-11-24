@@ -2,6 +2,6 @@
 {
     public interface IArchiveRepository
     {
-        bool Archive(int appraisalPeriodId);
+        bool Archive();
     }
 }
