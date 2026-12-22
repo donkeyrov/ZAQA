@@ -512,7 +512,7 @@ else{
             user.Section = null;
 
             //generate password hash
-            //user.Password = Component.CreatePassword(confirmPassword);
+            user.Password = Component.CreatePassword(confirmPassword);
 
             bool added = Service.Add(user);
 
@@ -538,13 +538,13 @@ else{
                     return;
                 }
 
-                // if (user.Password == confirmPassword)
-                // {
-                //     //generate password hash
-                //     user.Password = Component.CreatePassword(confirmPassword);
-                //     oldPassword = user.Password;
-                //     confirmPassword = user.Password;
-                // }
+                if (user.Password == confirmPassword)
+                {
+                    //generate password hash
+                    user.Password = Component.CreatePassword(confirmPassword);
+                    oldPassword = user.Password;
+                    confirmPassword = user.Password;
+                }
 
             }
 

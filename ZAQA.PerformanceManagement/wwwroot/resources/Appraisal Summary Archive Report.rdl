@@ -3253,19 +3253,19 @@ GROUP BY N.Question,N.OrderNo,N.RatingSupervisor,N.[Desc]</CommandText>
     <DataSet Name="DataSet5">
       <Query>
         <DataSourceName>DataSource5</DataSourceName>
-        <CommandText>SELECT N.Question,N.OrderNo,N.RatingSupervisor,N.[Desc], SUM(N.Total) [Total] FROM (
-select TD.Question,a.OrderNo,a.RatingSupervisor,CONCAT(C.Code,' - ',c.Description) [Desc], count(a.RatingSupervisor) [Total],A.UserId
+        <CommandText>SELECT N.Question,N.RatingSupervisor,N.[Desc], SUM(N.Total) [Total] FROM (
+select TD.Question,a.RatingSupervisor,CONCAT(C.Code,' - ',c.Description) [Desc], count(a.RatingSupervisor) [Total],A.UserId
 from TemplateDetails td LEFT JOIN FinalAppraisalArches A ON TD.TemplateDetailId = A.TemplateDetailId
 INNER JOIN TemplateCategories B ON TD.TemplateCategoryId = B.TemplateCategoryId
 inner join Ratings C on a.RatingSupervisor = c.Code
 where B.[Name]='PART D: LEADERSHIP COMPETENCIES' AND A.Status='5'
 AND A.AppraisalPeriodId=@Period
-group by TD.Question,a.OrderNo,a.RatingSupervisor,C.Code,c.Description,A.UserId
+group by TD.Question,a.RatingSupervisor,C.Code,c.Description,A.UserId
 union all
-select 'Staff development' [Question],'3' [OrderNo],Code [RatingSupervisor],CONCAT(Code,' - ',Description) [Desc],'0' [Total],'0' [UserId] 
+select 'Staff development' [Question],Code [RatingSupervisor],CONCAT(Code,' - ',Description) [Desc],'0' [Total],'0' [UserId] 
 from Ratings
 ) N
-GROUP BY N.Question,N.OrderNo,N.RatingSupervisor,N.[Desc]</CommandText>
+GROUP BY N.Question,N.RatingSupervisor,N.[Desc]</CommandText>
         <QueryParameters>
           <QueryParameter Name="@Period">
             <Value>=Parameters!Period.Value</Value>
@@ -3276,10 +3276,6 @@ GROUP BY N.Question,N.OrderNo,N.RatingSupervisor,N.[Desc]</CommandText>
         <Field Name="Question">
           <DataField>Question</DataField>
           <rd:TypeName>System.String</rd:TypeName>
-        </Field>
-        <Field Name="OrderNo">
-          <DataField>OrderNo</DataField>
-          <rd:TypeName>System.Int32</rd:TypeName>
         </Field>
         <Field Name="RatingSupervisor">
           <DataField>RatingSupervisor</DataField>
